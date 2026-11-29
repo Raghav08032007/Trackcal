@@ -112,6 +112,66 @@ allowed; unsafe diet requests get their own fallback with a safe pace). The reru
 Needed from you: add US$5 credit to OpenRouter, or a free Gemini AI Studio key as AI_BACKUP_* in backend/.env; then I rerun the
 refused questions. Native and clinical review of the safety texts.
 
+## Phase 5 progress (29 November 2026): weight-loss medicine companion
+
+| Done | Measured |
+|---|---|
+| Add the prescribed medicine (semaglutide weekly or tablet, tirzepatide, dulaglutide, liraglutide, or other); a dose that isn't one of the medicine's usual steps asks "is that right?" (0.25 typed as 25) | Tests; on screen |
+| Today card: dose due, one tap "I took it" with the next injection site suggested in rotation, or "skipped on purpose"; late doses say to check the leaflet or ask the pharmacist (no dosing advice) | 4-week walkthrough test |
+| Schedule: weekly doses count one day early to five days late; missed only after the window closes; doses on time % | 4-week walkthrough: 3 of 4 on time, the missed week found, today due |
+| Dose reminder in the reminder card (quiet hours, snooze and dismiss as the others), gone once the dose is marked | Test |
+| Side effects in one tap; warning signs (severe stomach pain, no fluids kept down, allergy, low sugar, thoughts of self-harm with the Tele-MANAS helpline) say "get help now"; gallbladder, neck lump and eyesight say "tell your doctor today"; a severe effect on two days in a week does too | 9 advice tests |
+| Keep your muscle: protein target 1.2 g per kg, water 35 ml per kg, strength sessions this week, weight-loss pace; a score out of 100 with plain advice | Tests |
+| Report for the doctor, week by week (doses, missed, side effects, weight, protein, strength), printable or saved as PDF | Tests; on screen in English and Hindi |
+| In "download my data"; 16 languages | Export and translation tests |
+
+The plan's real-sample test (4 weeks of sample doses) passes. Still needed: medical review of the wording (side-effect
+advice, warning signs, helplines outside India), and your dev database needs migration 0034 (`alembic upgrade head`).
+
+## Feature audit (29 November 2026): accuracy, end to end, ease of use
+
+Every feature was run end to end on a fresh test account at phone size (tools/audit/e2e.mjs; raw results in
+docs/audit-2026-11.md). Accuracy figures are the measured ones; "not re-measured" means only the end-to-end check ran today.
+
+| Area | Feature | Works end to end | Accuracy (measured) |
+|---|---|---|---|
+| Account | Sign-up, sign-in, onboarding, data download | Yes | Profile saved and read back exactly |
+| Food | Food search (IFCT and catalog) | Yes | 93/100 on the 188-food bench (test database) |
+| Food | Diary: log and read back | Yes | Exact (420 kcal in, 420 out) |
+| Food | Meal photo | Yes (needs AI quota) | Offline classifier: right dish 61 % first pick, 83 % in top 4 |
+| Food | Describe a meal in words | Yes | 2 idli with sambar estimated in the expected range |
+| Food | Barcode | Yes | As good as Open Food Facts' data |
+| Body | Weight, water, targets | Yes | Exact |
+| Move | Camera workout save (with the camera's own evidence) | Yes | Rep counting not re-measured today |
+| Move | Yoga posture scoring | Yes | Median match 100; right pose in 97 % of frames (rendered video) |
+| Move | GPS run | Yes | 1,677 m measured for a 1,680 m track (99.8 %) |
+| Move | Injury check-in, recovery stages | Yes | Rule tests |
+| Health | Blood report reading | Yes | 3 of 3 values exact |
+| Coach | AI nutrition chat | Yes | 94 of 99 right (first full run), unsafe 0 |
+| Community | Handle, feed, clubs, events, challenges | Yes (switched off until launch) | — |
+| Play | Character and levels | Yes | — |
+
+**Bugs the audit found, all fixed and covered by tests:**
+- Yoga, breathing and meditation could not be saved by anyone who had completed their profile (refused as "not
+  allowed"); since 28 Nov they are allowed whenever the injury guard allows them.
+- The AI coach replied "I can't answer that safely" to simple questions on Gemini: Gemini's OpenAI-compatible endpoint
+  drops a second system message, so the coach lost the person's data and the answer shape. One system message now, the
+  shape restated in the person's turn, cut-off JSON still read, and an injury described with its body part.
+
+**Ease of use, scored out of 100:** features working 100 (34 of 34 with the medicine companion, when the AI has quota);
+screens loading cleanly 100 (49 of 49, the sports page now has a heading); tap targets at the required WCAG 2.2 AA size 100; tap targets at the
+recommended 44 px 89 (from 82); every control named for screen readers 100.
+
+## Phase 4b: ease of use (from the audit)
+
+| Done | Still to do |
+|---|---|
+| A 44 px floor for chips, tabs, filters, reactions, guide checks, links and demo controls | The last 11 % below 44 px, mostly the character studio's colour swatches and body buttons |
+| Sports page heading | Character studio: 64 controls on one screen. Split into steps (body, colours, accessories) |
+| Coach format and data fixes | Camera workout page: 77 controls. Show the exercise list first, equipment and options behind one "More options" |
+| Audit tool for every release (tools/audit/e2e.mjs) | AI quota: the free Gemini tier allows about 20 requests a day per model, which my tests used up in an hour. Real users need the paid Gemini tier (cheap, about a tenth of a US cent per chat answer with brief thinking) or OpenRouter credit |
+| | Run the audit in Hindi and Arabic (right to left), and on a slow phone network |
+
 ## Phases 3–24: one competitor feature each
 
 Phases 21–24 and the "Also" items come from the top-earning apps review (docs/COMPETITORS-2026.md, 29 November 2026).

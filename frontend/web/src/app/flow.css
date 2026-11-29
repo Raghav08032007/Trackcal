@@ -729,3 +729,61 @@ html[data-motion="reduced"] .nav-progress-on span { animation: none; transform: 
 .recovery-bar[data-state="ready"] i { background: #22c55e; }
 .recovery-bars strong { grid-area: pct; font-variant-numeric: tabular-nums; }
 .recovery-bars small { grid-area: when; color: var(--ds-muted, #5b6b6b); }
+
+/* Ease of use (end-to-end audit, 29 Nov 2026): every tap target at least 44 x 44 px, the WCAG 2.2 target-size rule used on
+   all phones. These were 24-43 px: exercise and equipment chips, range tabs, sport filters, feed reactions, guide checks,
+   progress links, Home's "Go" and consent rows. A floor, so it is !important: older rules pinned some at 40-42 px with
+   :not(.x-a):not(.x-b) specificity boosts. */
+html body :is(.avatar-studio .studio-moves button, .camera-equipment button, .journal-ranges button, .segmented button,
+  .social-reactions button, .studio-check, .task-go, .consent-row, .scanner-consent) { min-height: 44px !important; }
+html body :is(.social-menu-button, .social-reactions button) { min-width: 44px !important; }
+html body .pa-link { display: inline-flex; align-items: center; min-height: 44px !important; }
+html body :is(.consent-row, .scanner-consent) { display: flex; align-items: center; gap: 8px; }
+html body :is(.camera-equipment label, .journal-ranges label, .segmented label, .studio-check, .avatar-studio button, .avatar-studio label,
+  .studio-label, .social-reactions button, .social-menu-button) { min-height: 44px !important; }
+html body :is(.avatar-studio [class*="swatch"] button, .avatar-studio button[style*="background"]) { min-width: 44px !important; }
+html body :is(.demo-bigger, .exercise-demo figcaption > button, .journal-links a, .coach-guide .coach-tabs button[role="tab"], .journal-plan > button,
+  .site-links > a, .app-section-pages a, .guide-questions button, .guide-step-actions button) { min-height: 44px !important; }
+html body .journal-links a { display: inline-flex; align-items: center; }
+
+/* Weight-loss medicine page (Phase 5, components/medicine-companion.tsx). */
+.medicine-page .account-card { margin: 14px 0; }
+.medicine-form { display: grid; gap: 12px; }
+.medicine-form label { display: grid; gap: 6px; font-weight: 600; }
+.medicine-form :is(select, input) { min-height: 44px; }
+.medicine-today.is-due { border: 2px solid #0d9488; background: color-mix(in srgb, #14b8a6 10%, var(--surface, #fff)); }
+.medicine-due { font-size: 1.15rem; font-weight: 700; }
+.medicine-sites { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 10px 0; }
+.medicine-sites legend { margin-bottom: 8px; font-weight: 600; }
+.medicine-sites label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--tc-line, #ddd); border-radius: 999px; cursor: pointer; }
+.medicine-sites label.is-on { background: #0f766e; border-color: #0f766e; color: #fff; }
+.medicine-sites input { position: absolute; opacity: 0; pointer-events: none; }
+.medicine-sites label:has(input:focus-visible) { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.medicine-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+.medicine-facts div { padding: 10px 12px; border-radius: 12px; background: var(--surface-2, #f1f5f9); }
+.medicine-facts dt { font-size: .8rem; opacity: .8; } .medicine-facts dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 700; }
+.medicine-score { display: flex; align-items: center; gap: 14px; }
+.medicine-score p { margin: 4px 0 0; }
+.medicine-nudges { display: grid; gap: 8px; padding-left: 18px; }
+.medicine-chips, .medicine-severity { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.medicine-chips button, .medicine-severity button { min-height: 44px; padding: 0 14px; border: 1px solid var(--tc-line, #ddd); border-radius: 999px; background: var(--surface, #fff); color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.medicine-chips button[aria-pressed="true"], .medicine-severity button[aria-pressed="true"] { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+.medicine-chips button.is-warning { border-color: #c2410c; }
+.medicine-warning summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: #c2410c; cursor: pointer; }
+.medicine-advice { margin: 12px 0; padding: 12px 14px; border-radius: 14px; border-left: 6px solid; }
+.medicine-advice p { margin: 6px 0 0; }
+.medicine-advice.is-urgent { border-color: #b91c1c; background: color-mix(in srgb, #ef4444 14%, var(--surface, #fff)); }
+.medicine-advice.is-doctor { border-color: #c2410c; background: color-mix(in srgb, #f97316 12%, var(--surface, #fff)); }
+.medicine-advice.is-watch { border-color: #ca8a04; background: color-mix(in srgb, #eab308 12%, var(--surface, #fff)); }
+.medicine-advice.is-ok { border-color: #0d9488; background: color-mix(in srgb, #14b8a6 10%, var(--surface, #fff)); }
+.medicine-list { display: grid; gap: 6px; padding: 0; list-style: none; }
+.medicine-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--tc-line, #eee); }
+.medicine-page .link-button { min-height: 44px; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
+.medicine-report { margin-top: 14px; }
+.medicine-report-warn { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #ef4444 12%, transparent); }
+@media print {
+  body * { visibility: hidden; }
+  .medicine-report, .medicine-report * { visibility: visible; }
+  .medicine-report { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .medicine-report button { display: none; }
+}

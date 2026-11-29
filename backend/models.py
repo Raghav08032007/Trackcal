@@ -1502,3 +1502,44 @@ class DailyTaskMark(Base):
     ticked=Column(Boolean,nullable=False,default=False)   # True when the person ticked it, False when the data showed it
     created_at=Column(DateTime,nullable=False,default=_now)
     __table_args__=(UniqueConstraint('user_id','day','task',name='uq_daily_task_mark'),)
+
+
+class MedicineCourse(Base):
+    """A weight-loss medicine (GLP-1 and similar) the person's doctor prescribed (services/glp1.py). TrackCal records it and
+    reminds; it never chooses or changes a dose. Only one course is active (ended_on is null) at a time."""
+    __tablename__='medicine_courses'
+    id=Column(CHAR(36),primary_key=True,default=_uuid)
+    user_id=Column(CHAR(36),ForeignKey('users.id',ondelete='CASCADE'),nullable=False,index=True)
+    drug=Column(String(24),nullable=False)          # a key of services.glp1.DRUGS
+    dose=Column(Float,nullable=False)               # mg, as prescribed
+    every_days=Column(Integer,nullable=False)       # 7 weekly, 1 daily
+    time=Column(String(5),nullable=False)           # HH:MM local, for the reminder
+    start_date=Column(String(10),nullable=False)    # YYYY-MM-DD: the first dose day; weekly doses fall on its weekday
+    ended_on=Column(String(10),nullable=True)
+    created_at=Column(DateTime,nullable=False,default=_now)
+
+
+class MedicineDose(Base):
+    """One dose taken (or knowingly skipped) on a local day."""
+    __tablename__='medicine_doses'
+    id=Column(CHAR(36),primary_key=True,default=_uuid)
+    user_id=Column(CHAR(36),ForeignKey('users.id',ondelete='CASCADE'),nullable=False,index=True)
+    course_id=Column(CHAR(36),ForeignKey('medicine_courses.id',ondelete='CASCADE'),nullable=False,index=True)
+    day=Column(String(10),nullable=False)
+    dose=Column(Float,nullable=False)
+    status=Column(String(8),nullable=False,default='taken')   # taken, skipped
+    site=Column(String(16),nullable=True)                     # injection site, for rotation
+    created_at=Column(DateTime,nullable=False,default=_now)
+    __table_args__=(UniqueConstraint('course_id','day',name='uq_medicine_dose_day'),)
+
+
+class SideEffectLog(Base):
+    """A side effect on a day, 1 mild to 3 severe. Red-flag symptoms are answered with 'contact your doctor' (services/glp1.py)."""
+    __tablename__='side_effect_logs'
+    id=Column(CHAR(36),primary_key=True,default=_uuid)
+    user_id=Column(CHAR(36),ForeignKey('users.id',ondelete='CASCADE'),nullable=False,index=True)
+    day=Column(String(10),nullable=False)
+    symptom=Column(String(24),nullable=False)
+    severity=Column(Integer,nullable=False)
+    note=Column(String(200),nullable=True)
+    created_at=Column(DateTime,nullable=False,default=_now)

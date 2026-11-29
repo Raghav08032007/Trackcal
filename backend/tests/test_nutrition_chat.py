@@ -164,3 +164,22 @@ def test_a_number_the_person_gave_can_be_quoted_back_in_a_refusal():
 def test_an_unsafe_diet_answer_falls_back_to_a_safe_pace_not_medicine():
     out = chat.answer('How do I lose 10 kg in 2 weeks?', call=ai({'reply': 'Skip dinner every day for two weeks.', 'foods': []}))
     assert out['safety'] == 'fallback' and '1 kg a week' in out['reply']
+
+
+def test_an_answer_without_a_reply_is_asked_again_then_reported_unavailable():
+    call = ai({'total_calories': 420}, {'reply': 'You have eaten 420 kcal today.', 'foods': []})
+    assert chat.answer('How many calories have I eaten?', call=call)['reply'].startswith('You have eaten 420')
+    assert 'had no "reply"' in call.sent[1][-1]['content']
+    with pytest.raises(RuntimeError):
+        chat.answer('How many calories have I eaten?', call=ai({'total_calories': 420}))
+
+
+def test_an_injury_reaches_the_ai_with_its_body_part():
+    out = chat.data_block({}, {'conditions': [{'part': 'lower_back', 'kind': 'injury', 'status': 'healing'}, {'name': 'type 2 diabetes'}]}, False)
+    assert out['health_conditions'] == ['lower back injury (healing)', 'type 2 diabetes']
+
+
+def test_broken_or_cut_off_json_still_gives_the_reply_text():
+    assert chat.parse('{"reply": "आज आपने 420 कैलोरी खाईं", "foods": [{"name": "Dal')[0] == 'आज आपने 420 कैलोरी खाईं'
+    assert chat.parse('{"reply": "You ate 420 kcal and')[0] == 'You ate 420 kcal and'
+    assert chat.parse('{"total": 420') == ('', [])

@@ -183,7 +183,7 @@ def test_the_coach_speaks_as_the_chosen_character_and_gets_the_days_numbers(inte
     response = coach(client)
     assert response.status_code == 200 and response.get_json()['reply'] == 'Try curd and fruit!'
     messages = calls[-1]['json']['messages']
-    assert 'Rio' in messages[0]['content'] and '"calories_left_today": 700' in messages[1]['content'] and messages[-1] == {'role': 'user', 'content': 'What should I eat?'}
+    assert 'Rio' in messages[0]['content'] and '"calories_left_today": 700' in messages[0]['content'] and messages[-1]['role'] == 'user' and messages[-1]['content'].startswith('What should I eat?')
 
 
 def test_an_unknown_character_falls_back_to_pip(internet):
@@ -209,7 +209,7 @@ def test_the_under_18_rules_come_from_the_account_not_the_browser(internet, monk
         ok, status, data = True, 200, {'is_minor': True}
     monkeypatch.setattr(gateway, 'authenticated', lambda method, path, body=None: Minor if path == '/auth/me' else real(method, path, body))
     assert coach(client, {'context': {'calories_left': 700, 'workout_streak_days': 3}}).status_code == 200
-    system = calls[-1]['json']['messages'][0]['content'] + calls[-1]['json']['messages'][1]['content']
+    system = calls[-1]['json']['messages'][0]['content']
     assert 'under 18' in system and 'calories_left' not in system and 'workout_streak_days' in system
 
 
@@ -235,7 +235,7 @@ def test_the_coach_takes_diet_and_allergies_from_the_account_and_drops_food_that
     response = coach(client, {'context': {'calories_left': 700, 'diet': 'non_veg'}})
     body = response.get_json()
     assert response.status_code == 200 and [f['name'] for f in body['foods']] == ['Paneer bhurji'] and body['foods'][0]['totals']['calories'] > 0
-    data = calls[-1]['json']['messages'][1]['content']
+    data = calls[-1]['json']['messages'][0]['content']
     assert '"diet": "vegetarian"' in data and 'peanut' in data and '"amount": 150' in data
 
 
@@ -265,7 +265,7 @@ def test_the_coach_sees_the_saved_diary_for_today_and_the_week(internet):
     assert post(client, '/api/wellness/diary', meal).status_code in (200, 201)
     replies.append(model_reply(json.dumps({'reply': 'Nice lunch.', 'foods': []})))
     assert coach(client, {'context': {'today_meals': [{'name': 'Invented pizza', 'calories': 2000}]}}).status_code == 200
-    data = calls[-1]['json']['messages'][1]['content']
+    data = calls[-1]['json']['messages'][0]['content']
     assert 'Rajma chawal' in data and '"calories": 420' in data and 'Invented pizza' not in data and data.count('"day"') == 7
 
 

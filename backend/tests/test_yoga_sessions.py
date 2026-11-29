@@ -31,3 +31,25 @@ def test_logged_only_entries_never_enter_generated_plans():
     prefs = Preferences(interests=['yoga', 'mobility'], setting='home')
     keys = rules.eligible_templates(prefs, include_camera=True)
     assert keys and not any(k.startswith(('yoga_', 'breath_', 'meditation_')) for k in keys)
+
+
+def test_yoga_saves_for_someone_with_a_profile_and_the_injury_guard_still_applies():
+    """Regression: with a saved profile every yoga, breathing and meditation save was refused (409)."""
+    from services.personalization_inputs import Condition
+    calm = Preferences(conditions=[Condition(part='lower_back', kind='injury', when='6to12w', status='healing')])
+    keys = rules.loggable_templates(calm)
+    assert 'yoga_vrikshasana' in keys and 'breath_nadi-shodhana' in keys and 'meditation_body-scan' in keys
+    hurt = Preferences(conditions=[Condition(part='lower_back', kind='surgery', when='under6w', status='avoid')])
+    assert 'yoga_bhujangasana' not in rules.loggable_templates(hurt)   # a backbend with a fresh back operation
+    strict = Preferences(professional_restrictions='No exercise until review')
+    assert all(k.startswith(('breath_', 'meditation_')) for k in rules.loggable_templates(strict))
+
+
+def test_yoga_session_saves_through_the_api_after_onboarding():
+    from tests.test_wellness import client
+    _, h = account(); init(h)
+    state = client.get('/api/v1/personalization/state', headers=h).json()
+    prefs = {**state['preferences'], 'conditions': [{'part': 'lower_back', 'kind': 'injury', 'when': '6to12w', 'status': 'healing'}]}
+    assert client.post('/api/v1/personalization/onboarding', headers=h, json={'preferences': prefs, 'step': 2, 'revision': state['revision']}).status_code == 200
+    s = session(h, ['yoga_vrikshasana'], tracking_method='manual')
+    assert update(h, s, exercises=[{'exercise_id': 'yoga_vrikshasana', 'sets': [{'reps': 0, 'load': 0, 'minutes': 1}]}]).status_code == 200

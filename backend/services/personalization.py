@@ -145,6 +145,18 @@ def eligible_templates(prefs,include_camera=False):
   result.append(key)
  return sorted(result,key=lambda k:(-len(set(TEMPLATES[k]['interests'])&set(prefs.interests)),k))
 
+def loggable_templates(prefs):
+    """Yoga, breathing and meditation the person may log from their own pages: never in generated plans (eligible_templates
+    skips them), but saving one must not be refused (it was, for everyone with a profile, until 29 Nov 2026). The injury
+    guard still applies; with a clinician's restrictions only the zero-load breathing and meditation stay open."""
+    from services import body_load
+    guard = body_load.protected(prefs.conditions)
+    keys = [k for k, t in TEMPLATES.items() if t.get('logged_only')]
+    if prefs.professional_restrictions:
+        return [k for k in keys if k.startswith(('breath_', 'meditation_'))]
+    return [k for k in keys if body_load.allowed(k, guard)]
+
+
 def recommendations(prefs):
  allergens=set(prefs.allergies)
  if 'gluten' in allergens:allergens|={'wheat','oats'}

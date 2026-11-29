@@ -248,6 +248,9 @@ ACCOUNT_RECORDS = [
     ('segment_ranking_setting', models.SegmentSetting, ()),
     ('lab_reports', models.LabReport, ()),
     ('lab_results', models.LabResult, ()),
+    ('medicine_courses', models.MedicineCourse, ()),     # the weight-loss medicine companion (Phase 5)
+    ('medicine_doses', models.MedicineDose, ()),
+    ('side_effects', models.SideEffectLog, ()),
 ]
 EXPORTED_TABLES = {
     'users', 'meal_logs', 'recipes', 'user_profiles', 'user_settings', 'water_entries', 'custom_foods', 'user_workspaces',

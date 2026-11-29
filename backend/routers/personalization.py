@@ -167,7 +167,22 @@ def due_reminders(user=Depends(get_current_active_user),db:Session=Depends(get_d
   if not delivery:delivery=models.ReminderDelivery(user_id=user.id,category=category,local_day=day);db.add(delivery);db.flush()
   if delivery.status=='dismissed' or delivery.snoozed_until and delivery.snoozed_until>utc:continue
   items.append({'id':delivery.id,'category':category,'message':tr(message)})
+ items+=medicine_reminder(db,user,now,day,clock,utc)
  db.commit();return {'items':items[:5],'timezone':prefs.timezone,'delivery':'in-app while open; no external push'}
+
+MEDICINE_DUE=msg('Time for your weight-loss medicine, as your doctor prescribed. Mark it on the medicine page when it’s done.')
+def medicine_reminder(db,user,now,day,clock,utc):
+ """The prescribed dose, on its day and after its time, until it is marked (Phase 5, routers/medicine.py)."""
+ from services import glp1
+ course=db.query(models.MedicineCourse).filter_by(user_id=user.id,ended_on=None).first()
+ if not course or clock<course.time:return []
+ doses=[{'day':d.day,'status':d.status} for d in db.query(models.MedicineDose).filter_by(course_id=course.id).all()]
+ plan=glp1.schedule({'start_date':course.start_date,'every_days':course.every_days,'ended_on':None},doses,now.date())
+ if not plan['due_today']:return []
+ delivery=db.query(models.ReminderDelivery).filter_by(user_id=user.id,category='medicine',local_day=day).with_for_update().first()
+ if not delivery:delivery=models.ReminderDelivery(user_id=user.id,category='medicine',local_day=day);db.add(delivery);db.flush()
+ if delivery.status=='dismissed' or delivery.snoozed_until and delivery.snoozed_until>utc:return []
+ return [{'id':delivery.id,'category':'medicine','message':tr(MEDICINE_DUE),'href':'/medicine'}]
 
 def reminder_action(identifier:uuid.UUID,data:ReminderAction,user=Depends(get_current_active_user),db:Session=Depends(get_db)):
  lock(db,user);delivery=db.query(models.ReminderDelivery).filter_by(id=str(identifier),user_id=user.id).with_for_update().first()

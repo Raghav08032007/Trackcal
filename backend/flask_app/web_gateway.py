@@ -420,6 +420,28 @@ def health_routes(path):
         return error('Reports are unavailable right now. Nothing was saved; retry in a moment.', 503)
 
 
+MEDICINE = [('GET', r''), ('GET', r'report'), ('POST', r'course'), ('POST', r'course/end'), ('POST', r'doses'), ('POST', r'effects'),
+            ('DELETE', r'doses/[0-9a-f-]{36}'), ('DELETE', r'effects/[0-9a-f-]{36}')]
+
+
+@bp.route('/medicine', defaults={'path': ''}, methods=['GET'])
+@bp.route('/medicine/<path:path>', methods=['GET', 'POST', 'DELETE'])
+def medicine_routes(path):
+    """The weight-loss medicine companion (routers/medicine.py), signed in only."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in MEDICINE): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(20_000, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        query = f'?{urlencode(request.args)}' if request.args else ''
+        return forward(authenticated(method, '/medicine' + (f'/{path}' if path else '') + query, body))
+    except Exception:
+        return error(msg('Your medicine record is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
 @bp.post('/health-photo')
 def health_photo():
     """A photo of a report, read by the AI only with the person's consent for this photo. The values come back for them to check

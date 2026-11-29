@@ -27,6 +27,9 @@ export const TRANSLATED_FILES = [
   "src/components/quick-log.tsx",
   "src/lib/coach.ts",
   "src/lib/nutrition-chat.ts",
+  "src/lib/medicine.ts",
+  "src/components/medicine-companion.tsx",
+  "src/app/medicine/page.tsx",
   // Food
   "src/components/nutrition-dashboard.tsx",
   "src/components/food-workspace.tsx",
@@ -325,6 +328,7 @@ export const CORE_PHASES = [
     "src/components/circuit-builder.tsx",
     "src/components/recovery-map.tsx",
     "src/lib/muscle-recovery.ts",
+    "src/lib/medicine.ts", "src/components/medicine-companion.tsx", "src/app/medicine/page.tsx",   // Phase 5: weight-loss medicine
     "src/components/personal-dashboard.tsx",
     "src/components/workout-dashboard.tsx",
     "src/lib/pose/types.ts",

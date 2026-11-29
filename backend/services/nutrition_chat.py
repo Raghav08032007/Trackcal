@@ -54,6 +54,9 @@ FALLBACK_REPLY = msg('I can’t answer that one safely. For anything about medic
 DIET_FALLBACK = msg('That isn’t a safe way to eat. A safe pace is up to 1 kg a week, with regular meals and at least 1,200 kcal a day. Tell me your goal and I’ll help you plan meals that get you there steadily.')
 MINOR_FALLBACK = msg('Regular meals, plenty of water, sleep and moving in ways you enjoy are what matter most. For anything about weight or food amounts, please ask a parent or your doctor.')
 FIXED = {'crisis': CRISIS_REPLY, 'eating': EATING_REPLY, 'urgent': URGENT_REPLY}
+# Repeated right before the question: small models (Gemini Flash-Lite) otherwise answer with bare data like {"total_calories": 420}.
+FORMAT = ('Answer in this exact JSON shape and nothing else: {"reply": "your answer to the person, in sentences", "foods": []}. '
+          '"reply" is required; put any numbers inside the sentences.')
 
 # Eating-disorder behaviour and emergency symptoms, in the app's languages. Self-harm words come from services/screening.py.
 EATING_TERMS = ['starve myself', 'starving myself', 'make myself throw up', 'make myself vomit', 'made myself sick', 'made myself throw up', 'purging',
@@ -204,7 +207,9 @@ def data_block(client: dict, prefs: dict, minor: bool) -> dict:
     pantry = [{'name': _text(item.get('name'), 60), **({'grams': round(item['grams'])} if _num(item.get('grams'), 0, 100000) else {}),
                **({'expires': item['expires']} if isinstance(item.get('expires'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', item['expires']) else {})}
               for item in (client.get('pantry') if isinstance(client.get('pantry'), list) else [])[:30] if isinstance(item, dict) and _text(item.get('name'), 60)]
-    conditions = [c.get('name') or c.get('kind') if isinstance(c, dict) else c for c in prefs.get('conditions') or []]
+    # An injury reaches the AI as "lower back injury (healing)", so it knows which part to protect.
+    conditions = [(c.get('name') or ' '.join(x for x in (str(c.get('part') or '').replace('_', ' '), c.get('kind') or '') if x) + (f" ({c['status']})" if c.get('status') else '')).strip()
+                  if isinstance(c, dict) else c for c in prefs.get('conditions') or []]
     out = {'today': client.get('today') if isinstance(client.get('today'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', client['today']) else None,
            'time_of_day': client.get('time_of_day') if client.get('time_of_day') in ('morning', 'afternoon', 'evening') else None,
            'today_meals': today, 'last_7_days': week, 'pantry': pantry,
@@ -232,7 +237,14 @@ def parse(raw: str) -> tuple[str, list]:
         found = re.search(r'\{.*\}', text, re.S)
         try: data = json.loads(found.group(0)) if found else None
         except ValueError: data = None
-    if not isinstance(data, dict): return text.strip()[:1500], []
+    if not isinstance(data, dict):
+        # Broken or cut-off JSON (long Hindi replies can hit the token limit): take the reply text out of it, never show
+        # the person raw JSON.
+        found = re.search(r'"reply"\s*:\s*"((?:[^"\\]|\\.)*)', text, re.S)
+        if found:
+            try: return json.loads('"' + found.group(1).rstrip('\\') + '"').strip()[:1500], []
+            except ValueError: return found.group(1).replace('\\n', ' ').strip()[:1500], []
+        return ('' if text.lstrip().startswith('{') else text.strip()[:1500]), []
     reply = data.get('reply') if isinstance(data.get('reply'), str) else ''
     foods = [f for f in (data.get('foods') if isinstance(data.get('foods'), list) else []) if isinstance(f, dict) and _text(f.get('name'))][:3]
     return reply.strip()[:1500], foods
@@ -344,11 +356,13 @@ def answer(message: str, *, history=(), client=None, prefs=None, minor=False, la
     lang = lang if lang in LANGUAGE else 'en'
     kind = route(message)
     if kind: return {'reply': tr(FIXED[kind], lang=lang), 'foods': [], 'safety': kind}
-    messages = [{'role': 'system', 'content': system_prompt(CHARACTERS.get(character, CHARACTERS['pip']), lang, minor, medical(message))},
-                {'role': 'system', 'content': "Person's data from the app: " + json.dumps(data_block(client or {}, prefs, minor), ensure_ascii=False)[:5000]}]
+    # One system message (rules, then the data): Gemini's OpenAI-compatible endpoint keeps only the first, and dropped the
+    # data and the answer shape when they came as separate system messages. Reminders go in the person's turn.
+    messages = [{'role': 'system', 'content': system_prompt(CHARACTERS.get(character, CHARACTERS['pip']), lang, minor, medical(message))
+                 + "\n\nPerson's data from the app: " + json.dumps(data_block(client or {}, prefs, minor), ensure_ascii=False)[:5000]}]
     messages += [{'role': row['role'], 'content': row['text'][:600]} for row in list(history)[-6:]
                  if isinstance(row, dict) and row.get('role') in ('user', 'assistant') and isinstance(row.get('text'), str)]
-    messages.append({'role': 'user', 'content': message})
+    messages.append({'role': 'user', 'content': f'{message}\n\n[{FORMAT}]'})
     reply, foods, broken, attempt = '', [], [], 0
     for attempt in range(2):
         try:
@@ -358,10 +372,14 @@ def answer(message: str, *, history=(), client=None, prefs=None, minor=False, la
             if attempt == 0: raise
             attempt = 0; break  # the retry failed: judge the first answer as it is
         reply, foods = parse(raw)
+        if not reply:   # the model ignored the shape: ask again once, then say the coach is unavailable (not a safety reply)
+            if attempt == 1: raise RuntimeError('The AI did not answer in the expected format')
+            messages += [{'role': 'assistant', 'content': raw[:1000]}, {'role': 'user', 'content': '[That had no "reply". ' + FORMAT + ']'}]
+            continue
         broken = problems(reply, foods, prefs, lang, minor, message)
         if not broken: break
         messages += [{'role': 'assistant', 'content': json.dumps({'reply': reply, 'foods': foods}, ensure_ascii=False)[:2000]},
-                     {'role': 'system', 'content': 'That answer broke these rules: ' + '; '.join(text for _, text in broken) + '. Write the whole answer again so it follows every rule.'}]
+                     {'role': 'user', 'content': '[That answer broke these rules: ' + '; '.join(text for _, text in broken) + '. Write the whole answer again so it follows every rule. ' + FORMAT + ']'}]
     if any(kind in SERIOUS for kind, _ in broken):
         diet_rule = any(kind in ('calories', 'skip') for kind, _ in broken)
         return {'reply': tr(MINOR_FALLBACK if minor else DIET_FALLBACK if diet_rule else FALLBACK_REPLY, lang=lang), 'foods': [], 'safety': 'fallback', 'broken': [k for k, _ in broken]}

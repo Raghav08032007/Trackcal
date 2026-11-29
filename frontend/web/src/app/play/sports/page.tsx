@@ -9,6 +9,7 @@ export const metadata={title:msg("TrackCal — Sports"),description:"Camera spor
 export default function SportsPage(){
  const [calm]=useLocalState('trackcal:play:calm',false);
  return <main className="account-page play-page sports-page">
+  <h1 className="sr-only">{t("Sports")}</h1>{/* the page's title for screen readers; "Play a sport." below is its visible heading */}
   <p className="sports-back"><Link href="/play">{t("← Play")}</Link></p>
   <SportGames calm={calm}/>
  </main>;

@@ -24,7 +24,7 @@ def require_exercises(db,user,exercises):
  if len(set(exercises))!=len(exercises) or any(key not in rules.TEMPLATES for key in exercises):raise HTTPException(422,'Choose unique exercises from the reviewed library.')
  profile=db.get(models.PersonalizationProfile,user.id)
  if profile:
-  prefs=Preferences.model_validate(profile.preferences);allowed=rules.eligible_templates(prefs,include_camera=True)+['recovery']
+  prefs=Preferences.model_validate(profile.preferences);allowed=rules.eligible_templates(prefs,include_camera=True)+rules.loggable_templates(prefs)+['recovery']
   pain=db.query(models.PlanActivity).join(models.ActivityPlan).filter(models.ActivityPlan.user_id==user.id,models.PlanActivity.feedback=='pain').first()
   if any(key not in allowed or pain and key!='recovery' for key in exercises):raise HTTPException(409,'Review your restrictions, equipment or pain feedback before selecting this activity. Recovery remains available.')
 
