@@ -156,6 +156,21 @@ def fetch(code):
 _inflight, _inflight_lock = {}, threading.Lock()
 
 
+def from_catalog(db, code):
+    """A product imported into the food catalog (scripts/import_off.py), as a lookup result, or None."""
+    food = db.query(models.Food).filter_by(data_source=models.NutritionDataSource.open_food_facts, external_id=code).first()
+    if not food: return None
+    by_slug = {n.nutrient_def.slug: n.amount_per_100g for n in food.nutrients if n.nutrient_def}
+    values = {field: by_slug.get(slug) for field, slug in (("energy_kcal", "energy_kcal"), ("protein_g", "protein"), ("carbs_g", "carbohydrates"),
+              ("fat_g", "fat"), ("fiber_g", "fiber"), ("sugar_g", "sugar"), ("saturated_fat_g", "saturated_fat"), ("sodium_mg", "sodium"))}
+    portion = food.portions[0] if food.portions else None
+    return {"barcode": code, "product_name": food.name, "brand": food.brand.name if food.brand else None,
+            "serving_size": portion.label if portion else None, "serving_g": portion.grams if portion else None, "nova_group": None,
+            "nutrients_per_100g": values, "complete": all(values[k] is not None for k in ("energy_kcal", "protein_g", "carbs_g", "fat_g")),
+            "consistency_warning": None, "allergens": [], "ingredients_text": None, "details": food_codes.details(code, {}),
+            "source": "Open Food Facts", "attribution": ATTRIBUTION, "community_data": True}
+
+
 def lookup(db, raw_code, now=None):
     """Product dict (with 'cached'), or raises LookupError_. Concurrent lookups of one code make one live call."""
     code, now = normalize(raw_code), now or utcnow()
@@ -171,7 +186,12 @@ def lookup(db, raw_code, now=None):
             if row and row.expires_at > now:
                 if not row.found: raise LookupError_("not_found", msg("Product not found in Open Food Facts. Enter its nutrition from the label."))
                 return {**row.product, "cached": True}
-            product = fetch(code)
+            try:
+                product = fetch(code)
+            except LookupError_ as failure:
+                saved = from_catalog(db, code) if failure.status == "unavailable" else None
+                if saved: return {**saved, "cached": True}   # Open Food Facts is down: our imported copy answers
+                raise
             mapped = map_product(code, product) if product else None
             values = {"found": mapped is not None, "product": mapped, "fetched_at": now, "expires_at": now + (FOUND_TTL if mapped else MISSING_TTL)}
             # Upsert: safe even if another server process cached the same code meanwhile.

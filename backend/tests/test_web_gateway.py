@@ -284,7 +284,7 @@ def test_barcode_reports_not_found_and_timeouts(internet):
     import httpx
     _, replies = internet; replies += [Fake(200, {'status': 0}), httpx.ReadTimeout('slow'), httpx.ReadTimeout('slow')]
     assert browser().get('/api/barcode?code=3017620422003').status_code == 404
-    assert browser().get('/api/barcode?code=5449000000996').status_code == 502  # a timeout, retried once
+    assert browser().get('/api/barcode?code=4006381333931').status_code == 502  # a timeout, retried once; a code not in the catalog
 
 
 def test_food_search_validates_and_keeps_only_complete_records(internet, monkeypatch):

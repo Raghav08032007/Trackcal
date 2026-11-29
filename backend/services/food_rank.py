@@ -103,7 +103,11 @@ def candidates(db, terms, category='', all_words=True):
     head = terms[0]
     starts = [models.Food.name_normalized.like(f'{stem(w)}%') for t in terms for w in t.split() if len(w) >= 3 and w not in COOKING]
     named = [models.Food.id.in_(db.query(models.FoodAlias.food_id).filter(models.FoodAlias.alias.like(f'{t}%'))) for t in terms] +             [models.Food.id.in_(db.query(models.FoodTranslation.food_id).filter(models.FoodTranslation.name.like(f'%{t}%'))) for t in terms]
-    early = case((or_(models.Food.name_normalized.like(f'{head}%'), *named), 0), *([(or_(*starts), 1)] if starts else []), else_=2)
+    # A name holding every typed word comes first: "McDONALD'S, Chicken McNUGGETS" for "chicken mcnuggets" was crowded out of
+    # the pool by hundreds of names starting "Chicken, ..." (restaurant test, 29 Nov 2026).
+    every = _fulltext(head, True) if len(_words(head)) >= 2 else ''
+    all_words = [(text('MATCH (foods.name) AGAINST (:every IN BOOLEAN MODE)').bindparams(every=every), -1)] if every else []
+    early = case(*all_words, (or_(models.Food.name_normalized.like(f'{head}%'), *named), 0), *([(or_(*starts), 1)] if starts else []), else_=2)
     return q.order_by(early, func.char_length(models.Food.name)).limit(POOL).all()
 
 
@@ -114,10 +118,15 @@ def relevance(food, phrase, words, alias_names, favourite=False, recent=False):
     s = 1000.0 if favourite else 500.0 if recent else 0.0
     aliases = {a.lower() for a in alias_names}
     core = set(_words(' '.join(parts[:3])))
-    if name == phrase or parts[0] == phrase:
+    recipe = (getattr(food, 'external_id', None) or '').startswith('recipe:')
+    if phrase in aliases and recipe:
+        # An Indian everyday name ("dal", "tea") on a TrackCal recipe is the dish as eaten, ahead of USDA's "Dal" (a US
+        # restaurant version) or "Tea, bubble" (29 Nov 2026, after the USDA import).
+        s += 132
+    elif name == phrase or parts[0] == phrase:
         s += 120
     elif phrase in aliases:
-        # An Indian everyday name ("dal", "chai", "sugar") on an IFCT food or TrackCal recipe is as exact as a name.
+        # An Indian everyday name ("chai", "sugar") on an IFCT food is as exact as a name.
         s += 120 if getattr(food, 'data_source', None) == models.NutritionDataSource.ifct else 110
     elif words and {stem(w) for w in words} <= {stem(c) for c in core} and len(core) <= len(words) + 2:
         s += 95                                        # "Milk, whole" for "whole milk", "Egg, white, raw" for "egg white"

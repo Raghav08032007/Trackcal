@@ -28,6 +28,8 @@ export const TRANSLATED_FILES = [
   "src/lib/coach.ts",
   "src/lib/nutrition-chat.ts",
   "src/lib/medicine.ts",
+  "src/lib/grocery.ts",
+  "src/components/grocery-order.tsx",
   "src/components/medicine-companion.tsx",
   "src/app/medicine/page.tsx",
   // Food
@@ -304,6 +306,8 @@ export const CORE_PHASES = [
     "src/components/legacy-onboarding.tsx", "src/components/nutrition-dashboard.tsx", "src/components/device-journal-import.tsx",
     // Phase 4: the AI nutrition chat, with voice in and out
     "src/components/coach-chat.tsx", "src/lib/nutrition-chat.ts", "src/app/coach/page.tsx", "src/components/voice-input.tsx",
+    // Phase 6: grocery ordering and per-meal goals in the diary
+    "src/lib/grocery.ts", "src/components/grocery-order.tsx",
   ],
   [ // 3: Move, Play and Me: camera workouts and the live coach, routes, journal, progress, sports games, your character, account, Premium
     "src/lib/pose/exercise-config.ts",

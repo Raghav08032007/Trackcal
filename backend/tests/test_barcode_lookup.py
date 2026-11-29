@@ -165,7 +165,7 @@ def test_breaker_opens_after_three_failures_and_fails_fast(provider):
     with database.SessionLocal() as db:
         for _ in range(3):
             with pytest.raises(bl.LookupError_): bl.lookup(db, NUTELLA)
-        with pytest.raises(bl.LookupError_) as raised: bl.lookup(db, "5449000000996")
+        with pytest.raises(bl.LookupError_) as raised: bl.lookup(db, "4006381333931")
     assert raised.value.status == "unavailable" and len(calls) == 3  # the fourth lookup never reached the provider
 
 
@@ -174,7 +174,7 @@ def test_concurrent_lookups_of_one_code_make_one_live_call(monkeypatch):
     def slow(url):
         calls.append(url); release.wait(5); return found()
     monkeypatch.setattr(bl, "_http_get", slow); monkeypatch.setattr(bl, "breaker", bl._Breaker())
-    code, results, errors = "5449000000996", [], []
+    code, results, errors = "4006381333931", [], []
     def worker():
         try:
             with Session(database.engine) as db: results.append(bl.lookup(db, code)["cached"])

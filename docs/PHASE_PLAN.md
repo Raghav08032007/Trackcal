@@ -172,6 +172,18 @@ recommended 44 px 89 (from 82); every control named for screen readers 100.
 
 Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a slow-network audit.
 
+## Phase 6 progress (29 November 2026): packaged, restaurant and grocery
+
+| Done | Measured with real samples |
+|---|---|
+| Open Food Facts India import (scripts/import_off.py): products, brands, barcodes, a polite rate limit; the barcode lookup falls back to the imported catalogue when Open Food Facts is down | 736 of India's most-scanned products imported (the site rate-limited page 11; rerun to continue). 74 % of the top 999 have usable nutrition. 10 of 10 everyday Indian packaged foods found by name |
+| USDA restaurant and fast-food foods (scripts/import_usda.py), 7 restaurant-style Indian dishes (butter chicken, paneer butter masala, dal makhani, kadai paneer, chole, palak paneer, butter naan) with typical restaurant ghee, cream and oil | 92 of 100 restaurant dishes typed the way people say them are within ±20 % of the lab value (target 90). The search now ranks names holding every typed word first (McNuggets was losing to ground chicken). With USDA loaded, plain "dal" and "tea" had turned into USDA's restaurant dal and bubble tea; our Indian recipes now come first, and the 188 everyday Indian foods score 97/100 (from 96) |
+| "Order what's left": the shopping list minus your pantry opens Blinkit, Zepto, BigBasket, Instamart, Amazon (India) or Instacart and Amazon (other countries) with the item searched; or share the list to WhatsApp. Labelled plain links: no affiliate tracking yet | Unit tests for what to buy, pack sizes and links |
+| Calorie and protein goals per meal (breakfast 25 %, lunch 35 %, dinner 30 %, snacks 10 %) in the diary | Unit tests |
+| Recipe import from a web page (already built) | 4 of 6 real Indian recipe sites; 2 block automated readers |
+
+Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
+
 ## Phase 4b: ease of use (from the audit)
 
 | Done | Still to do |

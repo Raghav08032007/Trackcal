@@ -796,3 +796,18 @@ html body .avatar-studio .studio-panel { display: grid; gap: 14px; }
 html body .avatar-studio .studio-next { justify-self: end; min-height: 44px; margin-top: 12px; }
 html body .avatar-studio .studio-swatches button { width: 44px; height: 44px; }
 html body .avatar-studio .studio-steps button { white-space: nowrap; font-size: .9rem; padding: 0 6px; }
+
+/* Order what's left (Phase 6, components/grocery-order.tsx). */
+.grocery-order label { display: grid; gap: 6px; font-weight: 600; margin-bottom: 10px; }
+.grocery-order select { min-height: 44px; }
+.grocery-items { display: grid; gap: 6px; padding: 0; margin: 0 0 12px; list-style: none; }
+.grocery-items li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--tc-line, #eee); }
+.grocery-items small { opacity: .75; }
+.grocery-items a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #0f766e; color: #fff; font-weight: 700; text-decoration: none; }
+.grocery-order > button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+/* Macro goal per meal (Phase 6). */
+.meal-goal { display: grid; gap: 4px; margin: -4px 0 10px; }
+.meal-goal small { opacity: .8; }
+.meal-goal-bar { display: block; height: 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); overflow: hidden; }
+.meal-goal-bar > span { display: block; height: 100%; border-radius: inherit; background: #0d9488; transition: width .5s ease; }
+.meal-goal-bar > span[data-over] { background: #ca8a04; }

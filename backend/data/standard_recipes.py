@@ -150,6 +150,24 @@ RECIPES = [
       {}, ['bhaji', 'bhaji only']),
     R('lauki-sabzi', 'Lauki sabzi (bottle gourd)', 'Vegetables', [('D007', 400), ('D076', 40), ('T005', 10)], 380, [KATORI],
       {'hi': 'लौकी की सब्ज़ी'}, ['ghiya', 'doodhi', 'sorakaya', 'bottle gourd curry']),
+    # ── Restaurant style (Phase 6: eating out) ──────────────────────────────────
+    # Restaurants and dhabas cook the same dishes with about twice the fat of a home kitchen, and finish curries with cream,
+    # butter and cashew paste. Butter is counted as ghee for its fat (40 g ghee for 50 g butter); cream as reduced buffalo
+    # milk, as above. Search finds these for "restaurant ...", "hotel ..." and "dhaba ...".
+    R('butter-chicken-restaurant', 'Butter chicken (restaurant style)', 'Non-vegetarian', [('N001', 500), ('D076', 150), ('T013', 60), ('L001', 200), ('H005', 30)], 750, [KATORI],
+      {'hi': 'बटर चिकन (रेस्टोरेंट)'}, ['restaurant butter chicken', 'hotel butter chicken', 'dhaba butter chicken', 'butter chicken restaurant']),
+    R('paneer-butter-masala-restaurant', 'Paneer butter masala (restaurant style)', 'Vegetables', [('L003', 200), ('D076', 150), ('G017', 50), ('H005', 30), ('T013', 50), ('L001', 150)], 520, [KATORI],
+      {'hi': 'पनीर बटर मसाला (रेस्टोरेंट)'}, ['restaurant paneer butter masala', 'hotel paneer butter masala', 'restaurant paneer makhani', 'restaurant shahi paneer']),
+    R('dal-makhani-restaurant', 'Dal makhani (restaurant style)', 'Dal and curries', [('B004', 100), ('B020', 30), ('D076', 80), ('T013', 50), ('L001', 150)], 650, [KATORI],
+      {'hi': 'दाल मखनी (रेस्टोरेंट)'}, ['restaurant dal makhani', 'hotel dal makhani', 'dhaba dal makhani']),
+    R('kadai-paneer-restaurant', 'Kadai paneer (restaurant style)', 'Vegetables', [('L003', 200), ('D033', 100), ('G017', 80), ('D076', 100), ('T012', 50)], 480, [KATORI],
+      {'hi': 'कड़ाही पनीर (रेस्टोरेंट)'}, ['restaurant kadai paneer', 'hotel kadai paneer']),
+    R('chole-restaurant', 'Chole (restaurant style)', 'Dal and curries', [('B002', 150), ('G017', 80), ('D076', 100), ('T012', 45)], 650, [KATORI],
+      {'hi': 'छोले (रेस्टोरेंट)'}, ['restaurant chole', 'dhaba chole', 'hotel chana masala', 'chole bhature chole']),
+    R('palak-paneer-restaurant', 'Palak paneer (restaurant style)', 'Vegetables', [('C033', 300), ('L003', 150), ('G017', 50), ('D076', 50), ('T013', 30), ('L001', 100)], 520, [KATORI],
+      {'hi': 'पालक पनीर (रेस्टोरेंट)'}, ['restaurant palak paneer', 'hotel palak paneer', 'restaurant saag paneer']),
+    R('butter-naan', 'Butter naan', 'Breads', [('A018', 100), ('L002', 30), ('T013', 10)], 140, [('1 naan (90 g)', 90)],
+      {'hi': 'बटर नान'}, ['naan', 'butter nan', 'restaurant naan', 'tandoori naan']),
     # ── Non-vegetarian ──────────────────────────────────────────────────────────
     R('chicken-curry', 'Chicken curry', 'Non-vegetarian', [('N001', 500), ('G017', 100), ('D076', 100), ('G014', 10), ('G011', 10), ('T012', 25)], 700, [KATORI, ('1 cup (200 g)', 200)],
       {'hi': 'चिकन करी', 'bn': 'মুরগির ঝোল', 'ta': 'கோழிக் குழம்பு', 'te': 'చికెన్ కూర'}, ['murgh curry', 'chicken masala', 'kozhi kuzhambu']),
