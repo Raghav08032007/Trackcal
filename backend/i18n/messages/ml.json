@@ -94,6 +94,7 @@
  "Yogurt, fruit and oats": "തൈര്, പഴം, ഓട്സ്",
  "You can mark it done on its day.": "അതിന്റെ ദിവസം തന്നെ പൂർത്തിയായതായി അടയാളപ്പെടുത്താം.",
  "You have reached your target weight, so this keeps you there.": "നിങ്ങൾ ലക്ഷ്യഭാരത്തിൽ എത്തി, അതിനാൽ ഇത് നിങ്ങളെ അവിടെത്തന്നെ നിലനിർത്തും.",
+ "You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.": "ഇന്ന് നിങ്ങളുടെ {goal} ml വെള്ളത്തിൽ {today} കുടിച്ചു. ഇപ്പോൾ ഒരു ഗ്ലാസ് കുടിച്ചാൽ വേഗം കൃത്യമാകും.",
  "Your body uses about {kcal} kcal a day at rest (Mifflin-St Jeor, from your age, height, weight and sex).": "വിശ്രമാവസ്ഥയിൽ നിങ്ങളുടെ ശരീരം ദിവസം ഏകദേശം {kcal} കി.കലോ ഉപയോഗിക്കുന്നു (Mifflin-St Jeor, പ്രായം, ഉയരം, ഭാരം, ലിംഗം എന്നിവയിൽ നിന്ന്).",
  "Your daily pain score moves your recovery stage safely.": "നിങ്ങളുടെ ദിവസ വേദന സ്കോർ വീണ്ടെടുപ്പ് ഘട്ടം സുരക്ഷിതമായി മുന്നോട്ട് നീക്കും.",
  "Your daily targets (Mifflin-St Jeor energy; ICMR-NIN 2020 protein)": "നിങ്ങളുടെ ദിവസ ലക്ഷ്യങ്ങൾ (Mifflin-St Jeor ഊർജം; ICMR-NIN 2020 പ്രോട്ടീൻ)",

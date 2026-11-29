@@ -31,4 +31,5 @@ route(bp, 'POST', '/plans/<identifier>', handlers.update_plan)
 route(bp, 'POST', '/activities/<identifier>', handlers.update_activity)
 route(bp, 'POST', '/education', handlers.education)
 route(bp, 'GET', '/reminders', handlers.due_reminders)
+route(bp, 'GET', '/habits', handlers.habit_view)   # Phase 7: the habit lessons' own-data lines and the water goal
 route(bp, 'POST', '/reminders/<identifier>', handlers.reminder_action)

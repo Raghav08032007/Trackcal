@@ -21,7 +21,7 @@ await server.listen();
 const SCREENS = ['/', '/journal', '/food', '/nutrition', '/food-library', '/barcode', '/scanner', '/describe', '/menu', '/recipes', '/meal-plans', '/tools',
   '/fasting', '/move', '/workouts', '/workouts/camera', '/workouts/gps', '/workouts/holds', '/workouts/muscles', '/yoga', '/programs', '/plan', '/routine',
   '/recovery', '/progress', '/weekly', '/tracker', '/activities', '/segments', '/play', '/play/sports', '/feed', '/communities', '/events', '/challenges',
-  '/coach', '/health', '/medicine', '/me', '/me/character', '/account', '/premium', '/accuracy', '/body-preview', '/guide', '/help', '/privacy', '/terms', '/credits'];
+  '/coach', '/health', '/medicine', '/habits', '/me', '/me/character', '/account', '/premium', '/accuracy', '/body-preview', '/guide', '/help', '/privacy', '/terms', '/credits'];
 
 const browser = await chromium.launch({executablePath: config.chrome, headless: true});
 const ctx = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 1});
@@ -72,6 +72,10 @@ try {
     ['Food', 'Week of meals for the coach', async () => { const r = await api('GET', 'wellness/diary-week'); return [r.status === 404 || r.status === 200, `status ${r.status} (internal; the chat reads it on the server)`]; }],
     ['Body', 'Save weight', async () => { const r = await api('POST', 'personalization/measurements', {kind: 'weight', value: 72.5, unit: 'kg', recorded_at: iso()}); return [r.status === 200, `status ${r.status}`]; }],
     ['Body', 'Water', async () => { const r = await api('POST', 'personalization/measurements', {kind: 'hydration', value: 250, unit: 'ml', recorded_at: iso()}); return [r.status === 200, `status ${r.status}`]; }],
+    ['Habits', 'Water goal and own-data lesson lines', async () => {
+      const w = await api('POST', 'personalization/measurements', {kind: 'hydration', value: 500, unit: 'ml', recorded_at: iso()});
+      const r = await api('GET', 'personalization/habits'); const b = r.body ?? {};
+      return [w.status === 200 && r.status === 200 && b.water_goal_ml >= 2000 && b.water_today_ml >= 750 && b.weight_known, `goal ${b.water_goal_ml} ml, today ${b.water_today_ml} ml, ${b.days_logged} days logged`]; }],
     ['Body', 'Targets worked out', async () => { const r = await api('GET', 'personalization/targets'); return [r.status === 200 && r.body?.calories > 1000, `status ${r.status}, ${r.body?.calories} kcal`]; }],
     ['Move', 'Start the adventure (needed for workouts)', async () => { const r = await api('POST', 'adventure/initialize', {timezone: 'Asia/Kolkata'}); return [r.status === 200, `status ${r.status}`]; }],
     ['Move', 'Save a camera workout (squats)', async () => {

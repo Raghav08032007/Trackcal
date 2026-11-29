@@ -811,3 +811,49 @@ html body .avatar-studio .studio-steps button { white-space: nowrap; font-size: 
 .meal-goal-bar { display: block; height: 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); overflow: hidden; }
 .meal-goal-bar > span { display: block; height: 100%; border-radius: inherit; background: #0d9488; transition: width .5s ease; }
 .meal-goal-bar > span[data-over] { background: #ca8a04; }
+
+/* Phase 7: habits and water (components/habits-page.tsx) and the fasting phases (fasting-page.tsx, gym-tools.tsx). */
+.water-card h2 { display: flex; align-items: center; gap: 8px; }
+.water-card h2 svg { color: #0284c7; }
+.water-meter { position: relative; height: 18px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, #0ea5e9 14%, transparent); margin: 6px 0 8px; }
+.water-meter > span { display: block; height: 100%; min-width: 10px; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #0284c7 60%, #0d9488); background-size: 200% 100%; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.course-meter { background: color-mix(in srgb, #8b5cf6 14%, transparent); }
+.course-meter > span { background: linear-gradient(90deg, #a78bfa, #7c3aed 60%, #db2777); background-size: 200% 100%; }
+.water-total { margin: 0 0 12px; }
+.habit-days { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.habit-days button { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; text-align: start; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent); background: color-mix(in srgb, Canvas 92%, #8b5cf6); color: inherit; font: inherit; cursor: pointer; }
+.habit-days button:disabled { opacity: .55; cursor: default; }
+.habit-days button > span:last-child { display: grid; gap: 2px; }
+.habit-days small { opacity: .75; }
+.habit-day-number { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  background: color-mix(in srgb, #8b5cf6 18%, transparent); color: #6d28d9; }
+.habit-days .is-done .habit-day-number { background: #0d9488; color: #fff; }
+.habit-days .is-next button { border-color: #7c3aed; box-shadow: 0 0 0 3px color-mix(in srgb, #7c3aed 18%, transparent); }
+.habit-lesson .eyebrow { display: block; margin-top: 10px; }
+.habit-back { margin-bottom: 4px; }
+.habit-steps { display: flex; gap: 6px; margin: 4px 0 14px; }
+.habit-steps span { flex: 1; height: 5px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); transition: background .3s; }
+.habit-steps span.on { background: linear-gradient(90deg, #7c3aed, #db2777); }
+.habit-card > p { font-size: 1.08rem; line-height: 1.55; }
+.habit-options { display: grid; gap: 8px; margin: 10px 0; }
+.habit-options button { min-height: 48px; padding: 10px 14px; border-radius: 12px; text-align: start; font: inherit; color: inherit; cursor: pointer;
+  border: 2px solid color-mix(in srgb, currentColor 16%, transparent); background: transparent; }
+.habit-options button.is-right { border-color: #0d9488; background: color-mix(in srgb, #0d9488 12%, transparent); }
+.habit-options button.is-wrong { border-color: #c2410c; background: color-mix(in srgb, #c2410c 10%, transparent); }
+.habit-right { color: #0f766e; } .habit-wrong { color: #c2410c; }
+.habit-action { padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, #f59e0b 14%, transparent); border-inline-start: 4px solid #f59e0b; }
+.fast-phase { margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, #f97316 10%, transparent); border-inline-start: 4px solid #f97316; }
+.fast-phase p { margin: 6px 0 0; }
+.fast-phases { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.fast-phases li { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, currentColor 5%, transparent); }
+.fast-phases li p { margin: 0; }
+.fast-hours { font-size: .8rem; font-weight: 800; letter-spacing: .04em; color: #c2410c; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .water-meter > span { animation: water-flow 4s linear infinite; }
+  html:not([data-motion="reduced"]) .habit-card { animation: habit-in .35s ease both; }
+  html:not([data-motion="reduced"]) .habit-days button { transition: transform .15s, box-shadow .2s; }
+  html:not([data-motion="reduced"]) .habit-days button:not(:disabled):hover { transform: translateY(-1px); }
+}
+@keyframes water-flow { from { background-position: 0 0; } to { background-position: -200% 0; } }
+@keyframes habit-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

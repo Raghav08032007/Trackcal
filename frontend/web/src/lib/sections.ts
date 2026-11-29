@@ -3,7 +3,7 @@
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
 import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
-  Pill, Trophy, UserRound, Utensils, Wand2, type LucideIcon } from "lucide-react";
+  Droplets, Pill, Trophy, UserRound, Utensils, Wand2, type LucideIcon } from "lucide-react";
 
 export type Destination = { href: string; title: string; text: string; icon: LucideIcon };
 export type Group = { title: string; items: Destination[] };
@@ -16,7 +16,7 @@ export const SECTIONS: Section[] = [
   { id: "today", label: "Today", href: "/", icon: House, pages: [["/", "Today"], ["/tracker", "Journal"], ["/coach", "Coach"]], also: [] },
   { id: "food", label: "Food", href: "/food", icon: Utensils,
     pages: [["/food", "Overview"], ["/nutrition", "Diary"], ["/scanner", "Log food"], ["/meal-plans", "Meal plans"], ["/recipes", "Recipes"]],
-    also: ["/barcode", "/describe", "/food-library", "/fasting", "/journal", "/tools", "/menu"],
+    also: ["/barcode", "/describe", "/food-library", "/fasting", "/habits", "/journal", "/tools", "/menu"],
     groups: [
       { title: "Log food", items: [
         { href: "/scanner", title: "Snap a photo", text: "Take a picture of your plate and check what it found.", icon: Camera },
@@ -25,7 +25,8 @@ export const SECTIONS: Section[] = [
         { href: "/food-library", title: "Search foods", text: "Find a food by name, including regional names.", icon: Search } ] },
       { title: "Your diary", items: [
         { href: "/nutrition", title: "Today's diary", text: "Your meals, targets and how the day is going.", icon: BookOpen },
-        { href: "/fasting", title: "Fasting timer", text: "Start, pause and see your fasting window.", icon: Timer } ] },
+        { href: "/fasting", title: "Fasting timer", text: "Start, pause and see your fasting window.", icon: Timer },
+        { href: "/habits", title: "Habits and water", text: "Five-minute lessons on hunger, sleep and portions, and your water goal.", icon: Droplets } ] },
       { title: "Plan and cook", items: [
         { href: "/meal-plans", title: "Meal plans", text: "Plan the week's meals within your targets and budget.", icon: CalendarDays },
         { href: "/menu", title: "Eating out", text: "Photograph a menu and see which dishes fit your day.", icon: Utensils },

@@ -184,6 +184,20 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 7 progress (29 November 2026): habits, water and fasting
+
+| Done | Measured |
+|---|---|
+| "Small habits, week 1" on a new Habits and water page (Food menu): seven five-minute lessons (portions with your hand, hunger or habit, stress eating, sleep and appetite, protein, festivals and eating out, water and small wins), each with three short cards, a quiz question that must be answered right to go on, a line from your own last 7 days (biggest meal, snacks, meals after 9 pm, average sleep, protein against target, water today) and one small habit for the day. Progress is saved with the account | 10 synthetic people with different data (no data, late eater, short sleeper, 45 to 110 kg, Hindi, Arabic, German) each finished all 7 lessons in the real app at phone size: 10 of 10, no page errors, no blank or broken data lines |
+| A water goal from your weight (35 ml per kg, 2 to 3.5 litres; 2 litres until a weight is known), one-tap glass and bottle with undo, and "behind the day's pace" | Unit and API tests; the audit's new journey passes |
+| The water reminder is now gentle: with a goal it speaks only when you're a glass or more behind the steady pace (8 am to 10 pm) and says by how much; on pace, it stays quiet | API test with a frozen clock |
+| Fasting: what happens in your body at 0-4, 4-12, 12-16 and 16+ hours, the current stage live on the timer, and when you can eat again. The safety check stays | Unit tests |
+| All of it in 16 languages (drafts) | Translation tests pass |
+
+**Scores:** lessons working end to end 100 (10 of 10 simulated people finished week 1); features 100 (35 of 35 in the audit); screens 100 (50 of 50); the new page has no tap target under 44 px.
+
+Still open: real testers for week 1 (the plan's target is 10 people); a nutritionist's read of the lesson wording; native-speaker review; push reminders outside the app need the Play Store app (Phase 10).
+
 ## Phase 4b: ease of use (from the audit)
 
 | Done | Still to do |

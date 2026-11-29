@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n";
+import { t, date } from "@/lib/i18n";
 import {useEffect,useMemo,useState} from "react";
 import { useTarget } from "@/lib/targets";
 import {useWorkspaceScope} from "./account-session";
@@ -6,6 +6,7 @@ import type {MealLog} from "./journal-tools";
 import {adaptiveGoal,oneRepMax,platesPerSide,type GoalDay} from "@/lib/gym-math";
 import {exportLocalEntries,useLocalState} from "@/lib/use-local-state";
 import {FAST_MODES} from "@/lib/fitness-plans";
+import {eatingFrom,phaseAt} from "@/lib/fasting-phases";
 import {weeklyStep} from "@/lib/gym-math";
 
 const PLATES=[25,20,15,10,5,2.5,1.25];
@@ -27,7 +28,7 @@ export function FastingTimer(){
  useEffect(()=>{if(!running)return;setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),30000);return ()=>clearInterval(timer);},[running]);
  const elapsed=fast?now-fast.start:0,goal=fast?fast.hours*3600000:0;
  return <section className="account-card"><h2>{t("Fasting timer")}</h2><p>{t("Optional. Fasting isn't right for everyone. Skip it if you are pregnant, have diabetes, take medicine with food, or have a history of eating disorders, and ask your doctor if you are unsure.")}</p>
-  {fast?<><p className="gym-result" role="status">{clock(elapsed)} of {fast.hours}h{elapsed>=goal?t(" · goal reached"):""}</p><progress max={1} value={Math.min(1,goal?elapsed/goal:0)} aria-label={t("Fasting progress")}/><button className="account-secondary" onClick={()=>setFast(null)}>{t("End fast")}</button></>
+  {fast?<><p className="gym-result" role="status">{clock(elapsed)} of {fast.hours}h{elapsed>=goal?t(" · goal reached"):""}</p><progress max={1} value={Math.min(1,goal?elapsed/goal:0)} aria-label={t("Fasting progress")}/>{(()=>{const phase=phaseAt(elapsed/3600000);return <div className="fast-phase"><strong>{t("Now: {phase}", { phase: t(phase.title) })}</strong><p>{t(phase.text)}</p><p>{t("You can eat again at {time}.", { time: date(eatingFrom(fast.start,fast.hours), { hour: "numeric", minute: "2-digit" }) })}</p></div>;})()}<button className="account-secondary" onClick={()=>setFast(null)}>{t("End fast")}</button></>
   :<><label>{t("Kind of fast")}<select value={modeId} onChange={e=>{setModeId(e.target.value);setHours(FAST_MODES.find(row=>row.id===e.target.value)?.hours??14);}}>{FAST_MODES.map(row=><option key={row.id} value={row.id}>{t(row.label)}</option>)}</select></label>{mode.id!=="time"&&<div className="fast-guide"><p><strong>{t("Often eaten:")}</strong> {t(mode.eat)}</p><p><strong>{t("Often avoided:")}</strong> {t(mode.skip)}</p><p>{t("Customs differ by family and community, so follow yours.")}</p></div>}<label>{t("Fasting window")}<select value={hours} onChange={e=>setHours(Number(e.target.value))}>{PLANS.map(h=><option key={h} value={h}>{t("{count} hours", { count: h })}</option>)}</select></label><label><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)}/> {t("This is right for me")}</label><button className="account-primary" disabled={!agreed} onClick={()=>setFast({start:Date.now(),hours})}>{t("Start fast")}</button></>}
  </section>;
 }

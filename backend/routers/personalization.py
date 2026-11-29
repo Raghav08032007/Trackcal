@@ -8,7 +8,7 @@ from flask_app.params import Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
 from routers.auth import get_current_active_user
-from services import adventure,gamification,personalization as rules
+from services import adventure,gamification,habits,personalization as rules
 from services.personalization_inputs import SaveProgress,Preferences,MeasurementInput,GeneratePlan,ActivityAction,PlanAction,ReminderAction,EducationInput
 from services.abuse_limits import consume
 import models
@@ -158,17 +158,46 @@ def due_reminders(user=Depends(get_current_active_user),db:Session=Depends(get_d
  prefs=prefs_for(row);now=local_now(prefs);day=str(now.date());clock=now.strftime('%H:%M');utc=now.astimezone(timezone.utc).replace(tzinfo=None)
  if rules.quiet(clock,prefs.reminders.quiet_start,prefs.reminders.quiet_end):return {'items':[]}
  messages={'hydration':msg('Consider a hydration break if it suits your needs. No universal amount is prescribed.'),'workout':msg('Review your optional planned activity. Rest or reschedule whenever needed.'),'recovery':msg('Make room for a comfortable pause.'),'sleep':msg('A reminder for your chosen wind-down routine.'),'motivation':msg('A small step or a fresh start both count.')}
- items=[]
+ items=[];water=water_today(db,user,prefs,now)
  for category,message in messages.items():
   setting=getattr(prefs.reminders,category)
   if not setting.enabled or now.weekday() not in setting.days or clock<setting.time:continue
   if category=='motivation' and not prefs.motivation:continue
+  if category=='hydration' and water['weight_known']:
+   # Phase 7: with a water goal, only when behind the day's steady pace, and saying by how much; on pace, no reminder.
+   if not habits.behind(water['today_ml'],water['goal_ml'],clock):continue
+   message=WATER_BEHIND
   delivery=db.query(models.ReminderDelivery).filter_by(user_id=user.id,category=category,local_day=day).with_for_update().first()
   if not delivery:delivery=models.ReminderDelivery(user_id=user.id,category=category,local_day=day);db.add(delivery);db.flush()
   if delivery.status=='dismissed' or delivery.snoozed_until and delivery.snoozed_until>utc:continue
-  items.append({'id':delivery.id,'category':category,'message':tr(message)})
+  items.append({'id':delivery.id,'category':category,'message':tr(message,today=round(water['today_ml']),goal=water['goal_ml']) if message is WATER_BEHIND else tr(message),**({'href':'/habits'} if category=='hydration' else {})})
  items+=medicine_reminder(db,user,now,day,clock,utc)
  db.commit();return {'items':items[:5],'timezone':prefs.timezone,'delivery':'in-app while open; no external push'}
+
+WATER_BEHIND=msg("You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.")
+def water_today(db,user,prefs,now):
+ """Today's logged water (hydration measurements, local day) and the goal from the latest weight (services/habits.py)."""
+ zone=ZoneInfo(prefs.timezone);start=datetime.combine(now.date(),datetime.min.time(),zone).astimezone(timezone.utc).replace(tzinfo=None)
+ rows=db.query(models.WellnessMeasurement).filter(models.WellnessMeasurement.user_id==user.id,models.WellnessMeasurement.kind=='hydration',models.WellnessMeasurement.recorded_at>=start,models.WellnessMeasurement.recorded_at<start+timedelta(days=1)).all()
+ weight=latest_weight(db,user) or getattr(prefs,'weight_kg',None)
+ return {'today_ml':sum(r.canonical_value for r in rows),'goal_ml':habits.water_goal(weight),'weight_known':bool(weight)}
+
+def habit_view(user=Depends(get_current_active_user),db:Session=Depends(get_db)):
+ """The week-1 habit lessons' view of your own last 7 days, and today's water against your goal (Phase 7)."""
+ from routers.cloud_nutrition import diary_view
+ from services import targets as calc
+ row=db.get(models.PersonalizationProfile,user.id);prefs=prefs_for(row);now=local_now(prefs);zone=ZoneInfo(prefs.timezone)
+ first=datetime.combine(now.date()-timedelta(days=7),datetime.min.time(),zone).astimezone(timezone.utc).replace(tzinfo=None)
+ end=datetime.combine(now.date(),datetime.min.time(),zone).astimezone(timezone.utc).replace(tzinfo=None)
+ logs=db.query(models.MealLog).filter_by(user_id=user.id,is_deleted=False).filter(models.MealLog.logged_at>=first,models.MealLog.logged_at<end).limit(400).all()
+ meals=[]
+ for log in logs:
+  view=diary_view(log,prefs.timezone);meals.append({'day':view['day'],'time':view['time'],'meal_type':view['meal_type'],'calories':view['totals']['calories'] or 0,'protein':view['totals']['protein'] or 0})
+ sleep=[r.canonical_value for r in db.query(models.WellnessMeasurement).filter_by(user_id=user.id,kind='sleep').filter(models.WellnessMeasurement.recorded_at>=first).order_by(models.WellnessMeasurement.recorded_at.desc()).limit(7)]
+ water=water_today(db,user,prefs,now);weight=latest_weight(db,user) or getattr(prefs,'weight_kg',None)
+ protein=calc.compute(prefs,weight,None,minor=bool(user.is_minor)).get('protein')
+ data=habits.insights(meals,sleep,protein,water['today_ml'],water['goal_ml'])
+ return {**data,'weight_known':water['weight_known'],'water_expected_ml':habits.expected_by(water['goal_ml'],now.strftime('%H:%M')),'today':str(now.date())}
 
 MEDICINE_DUE=msg('Time for your weight-loss medicine, as your doctor prescribed. Mark it on the medicine page when it’s done.')
 def medicine_reminder(db,user,now,day,clock,utc):

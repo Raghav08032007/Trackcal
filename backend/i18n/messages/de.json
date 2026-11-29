@@ -91,6 +91,7 @@
  "Yogurt, fruit and oats": "Joghurt, Obst und Haferflocken",
  "You can mark it done on its day.": "Du kannst es an seinem Tag als erledigt markieren.",
  "You have reached your target weight, so this keeps you there.": "Du hast dein Zielgewicht erreicht, das hier hält dich dort.",
+ "You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.": "Du hast heute {today} von deinen {goal} ml Wasser getrunken. Ein Glas jetzt hält dich im Tempo.",
  "Your body uses about {kcal} kcal a day at rest (Mifflin-St Jeor, from your age, height, weight and sex).": "Dein Körper verbraucht in Ruhe etwa {kcal} kcal am Tag (Mifflin-St Jeor, aus Alter, Größe, Gewicht und Geschlecht).",
  "Your daily pain score moves your recovery stage safely.": "Dein täglicher Schmerzwert bringt deine Erholungsphase sicher voran.",
  "Your daily targets (Mifflin-St Jeor energy; ICMR-NIN 2020 protein)": "Deine Tagesziele (Energie nach Mifflin-St Jeor; Protein nach ICMR-NIN 2020)",
