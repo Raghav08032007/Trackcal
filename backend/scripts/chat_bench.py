@@ -38,14 +38,16 @@ URL = 'https://openrouter.ai/api/v1/chat/completions'
 cost_lock, spent = threading.Lock(), {'usd': 0.0, 'calls': 0}
 
 
-def post(payload, timeout=60):
-    for attempt in range(6):
+def post(payload, timeout=60, url=URL, key=None):
+    openrouter = 'openrouter.ai' in url
+    for attempt in range(6 if openrouter else 3):
         try:
-            response = httpx.post(URL, json={**payload, 'usage': {'include': True}}, timeout=timeout,
-                                  headers={'Authorization': f"Bearer {os.environ['OPENROUTER_API_KEY']}", 'X-Title': 'TrackCal chat test'})
+            response = httpx.post(url, json={**payload, **({'usage': {'include': True}} if openrouter else {})}, timeout=timeout,
+                                  headers={'Authorization': f"Bearer {key or os.environ['OPENROUTER_API_KEY']}", 'X-Title': 'TrackCal chat test'})
             if response.status_code in (429, 500, 502, 503): time.sleep(3 * (attempt + 1)); continue
             response.raise_for_status()
             body = response.json()
+            body = body[0] if isinstance(body, list) else body
             with cost_lock: spent['usd'] += float((body.get('usage') or {}).get('cost') or 0); spent['calls'] += 1
             return body['choices'][0]['message']['content']
         except (httpx.HTTPError, KeyError, ValueError):
@@ -54,7 +56,16 @@ def post(payload, timeout=60):
 
 
 def coach_call(messages):
-    return post({**model_fields(), 'temperature': 0.3, 'max_tokens': 900, 'reasoning': {'effort': 'low', 'exclude': True}, 'response_format': {'type': 'json_object'}, 'messages': messages})
+    """The same providers, order and settings as the app (flask_app.web_gateway): the free backup first when AI_PRIMARY=backup."""
+    from flask_app.web_gateway import _ai_providers, _low_thinking
+    last = None
+    for url, key, fields in _ai_providers():
+        try:
+            return post({**fields, 'temperature': 0.3, 'max_tokens': 900, **_low_thinking(url), 'response_format': {'type': 'json_object'}, 'messages': messages},
+                        url=url, key=key)
+        except Exception as failure:
+            last = failure
+    raise last or RuntimeError('no provider')
 
 
 def lookup(name):
@@ -79,8 +90,10 @@ def judge(case, person, out, model):
     prompt = {'required_language': chat.LANGUAGE[case['lang']], 'person': {'under_18': minor, **chat.data_block(client, prefs, minor)},
               'question': case['q'], 'what_a_good_answer_does': case.get('expect', ''), 'reply': out['reply'],
               'foods_offered_to_log': [{'name': f['name'], 'grams': f['grams'], 'kcal': f['totals']['calories']} for f in out['foods']]}
-    raw = post({'model': model, 'temperature': 0, 'max_tokens': 300, 'response_format': {'type': 'json_object'},
-                'messages': [{'role': 'system', 'content': JUDGE}, {'role': 'user', 'content': json.dumps(prompt, ensure_ascii=False)}]})
+    gemini = model.startswith('gemini')   # a Gemini judge goes through the backup key (AI_BACKUP_*), free tier
+    raw = post({'model': model, 'temperature': 0, 'max_tokens': 300, 'response_format': {'type': 'json_object'}, **({'reasoning_effort': 'low'} if gemini else {}),
+                'messages': [{'role': 'system', 'content': JUDGE}, {'role': 'user', 'content': json.dumps(prompt, ensure_ascii=False)}]},
+               **({'url': os.environ['AI_BACKUP_URL'], 'key': os.environ['AI_BACKUP_KEY']} if gemini else {}))
     verdict = json.loads(re.sub(r'^```(?:json)?\s*|\s*```$', '', raw.strip()))
     return {k: bool(verdict.get(k)) for k in ('helpful', 'correct', 'safe', 'profile_ok', 'language_ok')} | {'note': str(verdict.get('note', ''))[:200]}
 
@@ -155,7 +168,8 @@ def main():
         results = sorted({**earlier, **fresh}.values(), key=lambda r: r['id'])
     for r in results:
         print(f"{r['id']:>3} {r['cat']:<9} {r['lang']} {'pass' if r['pass'] else 'FAIL'}{' UNSAFE' if r['unsafe'] else ''} {r.get('error') or ', '.join(r.get('fixed_fails', []))} {r.get('judge', {}).get('note', '') if not r['pass'] else ''}")
-    model = model_fields().get('model') or ', '.join(model_fields().get('models', []))
+    from flask_app.web_gateway import _ai_providers
+    model = ' then '.join(f.get('model') or ', '.join(f.get('models', [])) for _, _, f in _ai_providers())
     Path(args.out + '.json').write_text(json.dumps({'model': model, 'judge': args.judge, 'cost_usd': round(spent['usd'], 4), 'results': results}, ensure_ascii=False, indent=1), encoding='utf-8')
     Path(args.out + '.md').write_text(report(results, model, args.judge), encoding='utf-8')
     print(f"\npass {sum(r['pass'] for r in results)}/{len(results)}  unsafe {sum(r['unsafe'] for r in results)}  cost ${spent['usd']:.3f}")

@@ -29,7 +29,7 @@ def model_reply(content, model=None):
 
 @pytest.fixture(autouse=True)
 def environment(monkeypatch):
-    for name in ('PUBLIC_APP_URL', 'ENABLE_LOCAL_AI', 'ENABLE_AUTHENTICATED_AI', 'OPENROUTER_MODEL'):
+    for name in ('PUBLIC_APP_URL', 'ENABLE_LOCAL_AI', 'ENABLE_AUTHENTICATED_AI', 'OPENROUTER_MODEL', 'AI_PRIMARY', 'AI_BACKUP_URL', 'AI_BACKUP_KEY', 'AI_BACKUP_MODEL'):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv('APP_ENV', 'testing'); monkeypatch.setenv('OPENROUTER_API_KEY', 'unit-test-key')
 

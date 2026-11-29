@@ -267,3 +267,15 @@ def test_the_coach_sees_the_saved_diary_for_today_and_the_week(internet):
     assert coach(client, {'context': {'today_meals': [{'name': 'Invented pizza', 'calories': 2000}]}}).status_code == 200
     data = calls[-1]['json']['messages'][1]['content']
     assert 'Rajma chawal' in data and '"calories": 420' in data and 'Invented pizza' not in data and data.count('"day"') == 7
+
+
+def test_a_free_backup_provider_can_go_first_and_chat_asks_each_for_brief_thinking(monkeypatch):
+    import flask_app.web_gateway as gateway
+    monkeypatch.setenv('AI_BACKUP_URL', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')
+    monkeypatch.setenv('AI_BACKUP_KEY', 'test-key'); monkeypatch.setenv('AI_BACKUP_MODEL', 'gemini-3.5-flash')
+    assert 'openrouter.ai' in gateway._ai_providers()[0][0]
+    monkeypatch.setenv('AI_PRIMARY', 'backup')
+    first = gateway._ai_providers()[0]
+    assert 'googleapis' in first[0] and first[2] == {'model': 'gemini-3.5-flash'}
+    assert gateway._low_thinking(first[0]) == {'reasoning_effort': 'low'}
+    assert gateway._low_thinking('https://openrouter.ai/api/v1/chat/completions') == {'reasoning': {'effort': 'low', 'exclude': True}}

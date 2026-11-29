@@ -53,3 +53,16 @@ export function nearest(rgb:[number,number,number],swatches:string[]){
  const hex=(h:string):[number,number,number]=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)) as [number,number,number];
  const a=lab(rgb);let best=swatches[0],d=Infinity;for(const s of swatches){const b=lab(hex(s)),e=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(e<d){d=e;best=s;}}return best;
 }
+
+/** The coach who demonstrates for you: the man for men, the woman for women (from "Sex" in your profile), the woman when it
+ *  isn't set. Read once per visit and shared by every demo; "Change model" on a demo or your character still wins. */
+let sexModel:'f'|'m'|null=null,asked=false;const sexListeners=new Set<()=>void>();
+export function coachForSex(sex:unknown):'f'|'m'{return sex==='male'?'m':'f';}
+export function useProfileCoach():'f'|'m'{
+ const model=useSyncExternalStore(l=>{sexListeners.add(l);return()=>sexListeners.delete(l);},()=>sexModel,()=>null);
+ if(!asked&&typeof window!=='undefined'){asked=true;void import('./personalization').then(({personalRequest})=>personalRequest<{preferences?:{sex?:string}}>('state'))
+  .then(state=>{sexModel=coachForSex(state?.preferences?.sex);sexListeners.forEach(l=>l());}).catch(()=>{/* signed out: the default coach */});}
+ return model??'f';
+}
+/** For tests. */
+export function resetProfileCoach(){sexModel=null;asked=false;}

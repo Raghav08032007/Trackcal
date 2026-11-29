@@ -54,9 +54,11 @@ export function Avatar3D({move,gear,title,playing,onFail,speed=1,model='f',joint
    body.traverse(o=>{const mesh=o as Three.Mesh;if(!mesh.isMesh)return;mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
     const swap=(m:Three.Material)=>{const s=m as Three.MeshStandardMaterial,p=new THREE.MeshPhysicalMaterial({color:s.color,roughness:s.roughness,metalness:0,map:s.map,normalMap:s.normalMap,side:s.side});
      // Hair and eyelash cards: a cut-out mask drawn from both sides (blending would show the cards in the wrong order).
-     if(m.name==='hair'||m.name==='hair_brows'||m.name==='lashes'){p.alphaTest=.3;p.transparent=false;p.side=THREE.DoubleSide;p.depthWrite=true;}
+     // Brows a little finer (a higher cut-out keeps only the dense strands); head hair keeps its softer edge.
+     if(m.name==='hair'||m.name==='hair_brows'||m.name==='lashes'){p.alphaTest=m.name==='hair_brows'?.5:.22;p.transparent=false;p.side=THREE.DoubleSide;p.depthWrite=true;}
      if(m.name==='skin'&&!s.map){p.sheen=.35;p.sheenRoughness=.6;p.sheenColor=new THREE.Color(0xffd6c4);p.roughness=.55;}
-     else if(m.name==='top'||m.name==='shorts'){p.sheen=.8;p.sheenRoughness=.45;p.sheenColor=new THREE.Color(m.name==='top'?0xd8ccff:0x6366f1);}
+     else if(m.name==='skin'||m.name==='skin_face'){p.sheen=.25;p.sheenRoughness=.7;p.sheenColor=new THREE.Color(0xffc9b0);}   // a soft skin glow at the edges
+     else if(m.name==='top'||m.name==='shorts'){p.sheen=.6;p.sheenRoughness=.5;p.sheenColor=s.color.clone().lerp(new THREE.Color(0xffffff),.35);p.normalScale.set(.6,.6);}   // the fabric's own colour, lightened
      else if(m.name==='iris'||m.name==='eye'){p.clearcoat=1;p.clearcoatRoughness=.05;}
      p.name=m.name;(mats[m.name]??=[]).push(p);m.dispose();return p;};
     mesh.material=Array.isArray(mesh.material)?mesh.material.map(swap):swap(mesh.material);});
@@ -75,13 +77,16 @@ export function Avatar3D({move,gear,title,playing,onFail,speed=1,model='f',joint
    const CHILD:Record<string,string>={thigh_l:'calf_l',calf_l:'foot_l',foot_l:'ball_l',thigh_r:'calf_r',calf_r:'foot_r',foot_r:'ball_r',upperarm_l:'lowerarm_l',lowerarm_l:'hand_l',upperarm_r:'lowerarm_r',lowerarm_r:'hand_r'};
    /** Each chain bone's pointing direction, in its own space at the bind pose. */
    const dirLocal=new Map(CHAINS.map(([b])=>{const me=bones[b]!,child=bones[CHILD[b]]??bone(CHILD[b])!;return [b,wp(child).sub(wp(me)).normalize().applyQuaternion(wq(me).invert())];}));
+   /** Each foot's top (world up at the bind pose, when it stands flat), in its own space: the foot is later rolled so its
+    *  top faces up the shin, or it could roll onto its side (the sole stood on edge in Downward Dog). */
+   const footUp=new Map(['foot_l','foot_r'].map(n=>[n,new THREE.Vector3(0,1,0).applyQuaternion(wq(bones[n]!).invert())]));
    const v=(a:[number,number,number])=>new THREE.Vector3(...a);
    const legOf=(p:Record<number,[number,number,number]>)=>(v(p[23]).distanceTo(v(p[25]))+v(p[25]).distanceTo(v(p[27]))+v(p[24]).distanceTo(v(p[26]))+v(p[26]).distanceTo(v(p[28])))/2;
    const avatarLeg=(wp(bones.thigh_l!).distanceTo(wp(bones.calf_l!))+wp(bones.calf_l!).distanceTo(wp(bones.foot_l!))+wp(bones.thigh_r!).distanceTo(wp(bones.calf_r!))+wp(bones.calf_r!).distanceTo(wp(bones.foot_r!)))/2;
    body.scale.setScalar(legOf(pose3dOf(move,0))/avatarLeg);
    // Your character: colours from your look (the originals are kept to go back), and an accessory that follows the head or wrists.
    const original=Object.fromEntries(Object.entries(mats).map(([k,v])=>[k,{color:v[0].color.clone(),sheen:v[0].sheenColor.clone()}]));
-   const PART:Record<string,keyof AvatarLook>={skin:'skin',hair:'hair',hair_brows:'hair',top:'top',shorts:'shorts',shoes:'shoes'};let applied:AvatarLook|null|undefined;
+   const PART:Record<string,keyof AvatarLook>={skin:'skin',hair:'hair',hair_brows:'hair',scalp:'hair',top:'top',shorts:'shorts',shoes:'shoes'};let applied:AvatarLook|null|undefined;
    const applyLook=(l:AvatarLook|null)=>{applied=l;for(const [name,key] of Object.entries(PART))for(const m of mats[name]??[]){if(name==='skin'&&m.map)continue;
     if(!l){m.color.copy(original[name].color);m.sheenColor.copy(original[name].sheen);continue;}
     // The studio light and filmic tone mapping lift colours a lot (the model's own skin is #af7a58 and reads light tan), so a
@@ -142,7 +147,16 @@ export function Avatar3D({move,gear,title,playing,onFail,speed=1,model='f',joint
     for(const [name,from,to] of CHAINS){const b=bones[name]!,target=q(to).sub(q(from));if(target.lengthSq()<1e-8)continue;target.normalize();
      b.parent!.getWorldQuaternion(parentQ);cur.copy(parentQ).multiply(b.quaternion);
      delta.setFromUnitVectors(dirLocal.get(name)!.clone().applyQuaternion(cur),target);
-     b.quaternion.copy(parentQ.clone().invert().multiply(delta.multiply(cur)));b.updateMatrixWorld(true);}
+     b.quaternion.copy(parentQ.clone().invert().multiply(delta.multiply(cur)));b.updateMatrixWorld(true);
+     if(name==='foot_l'||name==='foot_r'){
+      const knee=q(name==='foot_l'?25:26),ankle=q(from),want=knee.sub(ankle),now=footUp.get(name)!.clone().applyQuaternion(wq(b));
+      want.sub(target.clone().multiplyScalar(want.dot(target)));now.sub(target.clone().multiplyScalar(now.dot(target)));
+      if(want.lengthSq()>1e-4&&now.lengthSq()>1e-4){   // a foot pointed in line with the shin has no "up the shin" to roll to
+       want.normalize();now.normalize();
+       // A pure twist about the foot's own line (signed angle), so the toes still point where the keyframes say; a
+       // shortest-arc turn could tip the foot when a roll near half a turn was needed.
+       const roll=new THREE.Quaternion().setFromAxisAngle(target,Math.atan2(new THREE.Vector3().crossVectors(now,want).dot(target),now.dot(want)));
+       b.parent!.getWorldQuaternion(parentQ);b.quaternion.copy(parentQ.clone().invert().multiply(roll.multiply(wq(b))));b.updateMatrixWorld(true);}}}
     // Alive, not a mannequin: the chest rises with each breath, and the head stays level so the eyes look ahead
     // (chest up, eyes forward) whenever the body is upright or leaning, and in line with the spine when lying down.
     if(chest&&playing){chest.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.sin(now/1500)*.018));chest.updateMatrixWorld(true);}

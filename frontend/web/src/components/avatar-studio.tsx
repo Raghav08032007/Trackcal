@@ -5,7 +5,7 @@
 import { t } from "@/lib/i18n";
 import {lazy,Suspense,useCallback,useRef,useState} from 'react';
 import {Lock,Sparkles,Camera,RotateCcw} from 'lucide-react';
-import {ACCESSORIES,DEFAULT_LOOK,HAIR,OUTFIT,SKIN,avatarLevel,clearLook,saveLook,saveSnapshot,unlocked,useAvatarLook,type AvatarLook} from '@/lib/avatar-look';
+import {ACCESSORIES,DEFAULT_LOOK,HAIR,OUTFIT,SKIN,avatarLevel,clearLook,saveLook,saveSnapshot,unlocked,useAvatarLook,useProfileCoach,type AvatarLook} from '@/lib/avatar-look';
 import {MOVES} from '@/lib/pose/exercise-motions';
 import {useActiveDays} from '@/lib/workouts';
 
@@ -21,7 +21,7 @@ function Swatches({label,colors,value,level,onPick}:{label:string;colors:{color:
 }
 
 export function AvatarStudio(){
- const saved=useAvatarLook(),look=saved??DEFAULT_LOOK,days=useActiveDays(),{level,next}=avatarLevel(days.length);
+ const saved=useAvatarLook(),profileModel=useProfileCoach(),look=saved??{...DEFAULT_LOOK,model:profileModel},days=useActiveDays(),{level,next}=avatarLevel(days.length);
  const [move,setMove]=useState<(typeof PREVIEW)[number][0]>('squat'),[failed,setFailed]=useState(false),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
  const file=useRef<HTMLInputElement>(null);
  const failed3d=useCallback(()=>setFailed(true),[]);   // stable, so a colour change never rebuilds the 3D scene

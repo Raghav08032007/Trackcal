@@ -772,13 +772,22 @@ def analyze():
 
 
 def _ai_providers():
-    """Where meal requests go, in order: OpenRouter, then an optional backup with an OpenAI-compatible API (for example
-    Groq or Gemini's OpenAI endpoint), set with AI_BACKUP_URL, AI_BACKUP_KEY and AI_BACKUP_MODEL in backend/.env."""
+    """Where AI requests go, in order: OpenRouter and an optional backup with an OpenAI-compatible API (for example Gemini's
+    OpenAI endpoint or Groq), set with AI_BACKUP_URL, AI_BACKUP_KEY and AI_BACKUP_MODEL in backend/.env. AI_PRIMARY=backup
+    tries the backup first: a free-tier key then serves every request at no cost and OpenRouter only covers its outages."""
     out = [('https://openrouter.ai/api/v1/chat/completions', os.environ['OPENROUTER_API_KEY'], model_fields())]
     url, key, model = os.getenv('AI_BACKUP_URL', ''), os.getenv('AI_BACKUP_KEY', ''), os.getenv('AI_BACKUP_MODEL', '')
     if url.startswith('https://') and key and model:
         out.append((url, key, {'model': model}))
+        if os.getenv('AI_PRIMARY') == 'backup':
+            out.reverse()
     return out
+
+
+def _low_thinking(url):
+    """Ask for brief thinking, in each provider's own field (Gemini rejects OpenRouter's). A chat answer then costs about a
+    tenth of the tokens; photo estimates keep full thinking, where accuracy matters most."""
+    return {'reasoning': {'effort': 'low', 'exclude': True}} if 'openrouter.ai' in url else {'reasoning_effort': 'low'}
 
 
 def _food_vision():
@@ -926,7 +935,7 @@ def coach_chat():
     def call(messages):
         for url, key, fields in _ai_providers():  # OpenRouter first, then the optional backup provider
             try:
-                response = _external('POST', url, json={**fields, 'temperature': 0.3, 'max_tokens': 900, 'reasoning': {'effort': 'low', 'exclude': True}, 'response_format': {'type': 'json_object'}, 'messages': messages},
+                response = _external('POST', url, json={**fields, 'temperature': 0.3, 'max_tokens': 900, **_low_thinking(url), 'response_format': {'type': 'json_object'}, 'messages': messages},
                                      timeout=30, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'X-Title': 'TrackCal'})
                 if response.status_code >= 400: continue  # never forward provider bodies: they can echo request details
                 text = (response.json().get('choices') or [{}])[0].get('message', {}).get('content')

@@ -19,5 +19,13 @@ revenue). Confirm the current MetaHuman EULA wording on export to the web before
   eyes; writes `frontend/web/public/avatar/coach-<f|m>.glb` (about 3-4 MB). The app loads it first and falls back to the
   lighter `athlete-<f|m>.glb`.
 
-Known limits: Unreal normal maps made the face look metallic in three.js, so the face uses colour only (FACE_NORMAL=1 to
+Clothes and shoes (to_web.py): cut by coach, so the man wears a crew-neck T-shirt and athletic shorts and the woman a
+scoop-neck sports tee and 7/8 leggings. Each garment is the body surface under it, smoothed until the muscles and chest no
+longer show, inflated a few millimetres (looser towards a T-shirt hem) and given a knit normal map. Shoes are the feet
+smoothed into a trainer upper on a solid sole cut to the footprint, so no toes show. Above the hairline the scalp takes the
+hair colour; the scalp shell shares that "scalp" material so the hair cards keep the name "hair" (the app's cut-out and
+colour apply to it). The app shows the man to men and the woman to women (profile "Sex"); "Change model" still wins.
+
+Known limits: a small grey patch shows under the raised arm in Downward Dog (it was there before the clothes; not the
+texture, normal map, clothes or hair).  Unreal normal maps made the face look metallic in three.js, so the face uses colour only (FACE_NORMAL=1 to
 try again); no facial animation yet; shoes are shaped from the feet (no separate shoe model).
