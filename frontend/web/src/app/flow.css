@@ -787,3 +787,12 @@ html body .journal-links a { display: inline-flex; align-items: center; }
   .medicine-report { position: absolute; inset: 0 auto auto 0; width: 100%; }
   .medicine-report button { display: none; }
 }
+
+/* Character studio in three steps (Phase 4b). */
+html body .avatar-studio .studio-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; margin-bottom: 14px; border-radius: 14px; background: var(--tc-soft, #f4f2ff); }
+html body .avatar-studio .studio-steps button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+html body .avatar-studio .studio-steps button[aria-selected="true"] { background: #6d28d9; color: #fff; }
+html body .avatar-studio .studio-panel { display: grid; gap: 14px; }
+html body .avatar-studio .studio-next { justify-self: end; min-height: 44px; margin-top: 12px; }
+html body .avatar-studio .studio-swatches button { width: 44px; height: 44px; }
+html body .avatar-studio .studio-steps button { white-space: nowrap; font-size: .9rem; padding: 0 6px; }

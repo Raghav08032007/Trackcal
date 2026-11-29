@@ -162,6 +162,16 @@ docs/audit-2026-11.md). Accuracy figures are the measured ones; "not re-measured
 screens loading cleanly 100 (49 of 49, the sports page now has a heading); tap targets at the required WCAG 2.2 AA size 100; tap targets at the
 recommended 44 px 89 (from 82); every control named for screen readers 100.
 
+## Phase 4b progress (29 November 2026)
+
+| Done | Measured |
+|---|---|
+| Character studio in three steps (You, Clothes, Extras) with a Next button; "Woman" and "Man" instead of "Body A/B"; 44 px colour swatches | 27 controls on screen instead of 64 |
+| Camera workout page: the builder, filters and settings were already folded behind one tap each; the audit had counted their hidden contents (Chrome gives closed details a size) and now skips them | About 44 controls on screen, not 77 |
+| The audit in Hindi and Arabic (right to left) as well as English | Each: 34 of 34 features, 49 of 49 screens, no sideways scroll; tap targets at 44 px 93 (English), 94 (Hindi), 92 (Arabic), at the required 24 px 100 |
+
+Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a slow-network audit.
+
 ## Phase 4b: ease of use (from the audit)
 
 | Done | Still to do |

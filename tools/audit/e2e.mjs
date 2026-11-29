@@ -25,6 +25,8 @@ const SCREENS = ['/', '/journal', '/food', '/nutrition', '/food-library', '/barc
 
 const browser = await chromium.launch({executablePath: config.chrome, headless: true});
 const ctx = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 1});
+// LOCALE=hi or ar (right to left) runs the same audit as someone who picked that language.
+if (process.env.LOCALE) await ctx.addInitScript(code => { try { localStorage.setItem('trackcal:locale', code); } catch { /* storage blocked */ } }, process.env.LOCALE);
 const page = await ctx.newPage();
 const errors = [], serverErrors = [];
 page.on('pageerror', e => errors.push({url: page.url(), message: e.message.slice(0, 200)}));
@@ -120,7 +122,9 @@ try {
     await page.waitForLoadState('networkidle', {timeout: 15000}).catch(() => {});
     const ms = Date.now() - t;
     const check = await page.evaluate(() => {
-      const visible = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+      // Inside a closed <details> only the summary shows (Chrome still gives the hidden content a size, so check it).
+      const folded = el => { const d = el.closest('details'); return !!d && !d.open && !el.closest('summary'); };
+      const visible = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !folded(el); };
       // Visually hidden inputs (a file picker opened through its label) are not tap targets themselves.
       const taps = [...document.querySelectorAll('main a, main button, main input:not([type=hidden]), main select, main [role=button]')].filter(visible)
         .filter(el => !(el.tagName === 'INPUT' && el.getBoundingClientRect().width <= 2));
@@ -152,7 +156,7 @@ try {
 const s = results.screens, j = results.journeys, pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 const clean = s.filter(r => !r.crash.length && !r.server.length && r.overflow <= 0 && r.heading);
 const taps = s.reduce((a, r) => a + r.taps, 0), small = s.reduce((a, r) => a + r.small, 0), tiny = s.reduce((a, r) => a + (r.tiny ?? 0), 0), unnamed = s.reduce((a, r) => a + r.unnamed, 0);
-const lines = [`# TrackCal end-to-end audit`, '', `Run ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC on a fresh test account, phone size (390 x 844), test database.`, '',
+const lines = [`# TrackCal end-to-end audit${process.env.LOCALE ? ` (${process.env.LOCALE})` : ''}`, '', `Run ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC on a fresh test account, phone size (390 x 844), test database.`, '',
   '| Check | Result | Score /100 |', '|---|---|---|',
   `| Features working end to end | ${j.filter(x => x.ok).length} of ${j.length} | ${pct(j.filter(x => x.ok).length, j.length)} |`,
   `| Screens that load cleanly (no crash, no server error, no sideways scroll, a heading) | ${clean.length} of ${s.length} | ${pct(clean.length, s.length)} |`,
