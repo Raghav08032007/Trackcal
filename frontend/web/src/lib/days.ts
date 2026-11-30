@@ -9,9 +9,10 @@ import type { Checkin } from "@/lib/coach";
 
 export type Day = { day: string; water_ml: number; water_goal_ml: number; water_goal_set: boolean; water_goal_basis?: "yours" | "weight" | "general"; steps: number; active_minutes: number; activity: string;
   burn_kcal: number; route_kcal: number; burned_total: number; weight_kg: number | null; sleep_hours: number | null; sleep_quality: "poor" | "ok" | "good" | null;
-  energy: Checkin["energy"] | null; sore: Checkin["sore"] | null; saved: boolean; meals?: number };
+  energy: Checkin["energy"] | null; sore: Checkin["sore"] | null; saved: boolean; meals?: number;
+  bed_time?: string | null; wake_time?: string | null; awakenings?: number | null; resting_hr?: number | null };   // Phase 8: last night
 type Counter = "water_ml" | "steps" | "active_minutes" | "burn_kcal";
-type Settable = Partial<Pick<Day, "water_ml" | "steps" | "active_minutes" | "activity" | "burn_kcal" | "weight_kg" | "sleep_hours" | "sleep_quality" | "energy" | "sore">> & { water_goal_ml?: number | null };
+type Settable = Partial<Pick<Day, "water_ml" | "steps" | "active_minutes" | "activity" | "burn_kcal" | "weight_kg" | "sleep_hours" | "sleep_quality" | "energy" | "sore" | "bed_time" | "wake_time" | "awakenings" | "resting_hr">> & { water_goal_ml?: number | null };
 export type DayUpdate = { set?: Settable; add?: Partial<Record<Counter, number>> };
 type Pending = { day: string; update: DayUpdate };
 

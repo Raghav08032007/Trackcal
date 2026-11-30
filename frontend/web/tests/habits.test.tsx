@@ -1,7 +1,8 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-vi.mock("../src/components/account-session", () => ({ useAccount: () => ({ ready: true, user: { id: "member", email_verified: true } }), useWorkspaceScope: () => "guest" }));
+vi.mock("../src/components/account-session", () => ({ useAccount: () => ({ ready: true, user: { id: "member", email_verified: true } }), useWorkspaceScope: () => "member" }));
+import { resetDays } from "../src/lib/days";
 import { HabitsPage } from "../src/components/habits-page";
 import { LESSONS, courseScore, doneToday, nextLesson, yourData, type Insights } from "../src/lib/habit-course";
 import { PHASES, eatingFrom, phaseAt } from "../src/lib/fasting-phases";
@@ -44,13 +45,17 @@ describe("fasting phases", () => {
 });
 
 describe("the habits page", () => {
-  let posted: Record<string, unknown>[] = [];
+  let posted: Record<string, unknown>[] = [], water = 750;
   beforeEach(() => {
-    posted = []; localStorage.clear();
+    posted = []; water = 750; localStorage.clear(); resetDays();
     vi.stubGlobal("fetch", vi.fn(async (url: string, options?: RequestInit) => {
-      if (url === "/api/personalization/measurements") { posted.push(JSON.parse(options!.body as string)); return Response.json({ id: "11111111-1111-1111-1111-111111111111" }); }
-      if (url.startsWith("/api/personalization/measurements/")) return Response.json({ status: "removed" });
-      return Response.json({ ...data, water_today_ml: 750 + posted.reduce((s, p) => s + Number(p.value), 0) });
+      const day = () => Response.json({ day: "2026-11-29", water_ml: water, water_goal_ml: 2800, water_goal_set: false, water_goal_basis: "weight", steps: 0, active_minutes: 0,
+        activity: "", burn_kcal: 0, route_kcal: 0, burned_total: 0, weight_kg: null, sleep_hours: null, sleep_quality: null, energy: null, sore: null, saved: true });
+      if (url === "/api/personalization/days/2026-11-29") {
+        if (options?.method === "POST") { const b = JSON.parse(options.body as string); posted.push(b); water += b.add?.water_ml ?? 0; }
+        return day();
+      }
+      return Response.json({ ...data, water_today_ml: water });
     }));
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -58,12 +63,12 @@ describe("the habits page", () => {
   it("adds a glass of water in one tap and can undo it", async () => {
     render(<HabitsPage />);
     expect(await screen.findByText("750 of 2,800 ml")).toBeTruthy();
-    expect(screen.getByText(/About 650 ml behind the day's pace/)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "+ Glass (250 ml)" }));
     await waitFor(() => expect(screen.getByText("1,000 of 2,800 ml")).toBeTruthy());
-    expect(posted[0]).toMatchObject({ kind: "hydration", value: 250, unit: "ml" });
+    await waitFor(() => expect(posted[0]).toEqual({ add: { water_ml: 250 } }));   // the same day record the Today card uses
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(await screen.findByText("Removed.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("750 of 2,800 ml")).toBeTruthy());
   });
 
   it("walks through day 1: cards, a quiz that must be right, your data, then done", async () => {
@@ -83,6 +88,6 @@ describe("the habits page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(await screen.findByText("1 of 7 lessons")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Day 2: Hunger or habit?" }) as HTMLButtonElement).disabled).toBe(false);
-    expect(JSON.parse(localStorage.getItem("trackcal:habit-course")!)).toEqual({ portions: { done: "2026-11-29", right: false } });
+    expect(JSON.parse(localStorage.getItem("trackcal:account:member:trackcal:habit-course")!)).toEqual({ portions: { done: "2026-11-29", right: false } });
   });
 });

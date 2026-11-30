@@ -474,3 +474,12 @@ def test_blood_reports_end_to_end(inner, internet):
     assert c.delete(f'/api/health/reports/{report_id}', headers={'Origin': 'http://localhost'}).status_code == 204
     assert c.get('/api/health/summary').get_json()['latest'] is None
     assert post(c, '/api/health/read', {'kind': 'pdf', 'data': pdf}, origin='https://evil.example').status_code == 403
+
+
+def test_readiness_passes_the_muscle_recovery_number_through(inner):
+    """Phase 8: the app sends the recovery map's average as ?muscles=; it must reach the server, not be dropped."""
+    c = browser(); signed_up(c)
+    r = c.get('/api/personalization/readiness?muscles=42')
+    assert r.status_code == 200 and r.get_json()['muscles'] == 42
+    assert ('GET', '/personalization/readiness?muscles=42') in [(m, p) for m, p, _ in inner]
+    assert c.get('/api/personalization/readiness?muscles=999').status_code == 422

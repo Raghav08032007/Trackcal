@@ -237,7 +237,7 @@ DAY_ITEM = re.compile(r'^(\d{4}-\d{2}-\d{2}|import)$')
 @bp.route('/personalization/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE'])
 def personalization(path):
     parts = path.split('/'); resource, item = parts[0], parts[1] if len(parts) > 1 else None
-    if len(parts) > 2 or resource not in ('state', 'targets', 'days', 'exercise-safety', 'exercise-ack', 'recovery', 'pain-checkin', 'today', 'task-done', 'history-summary', 'progress', 'onboarding', 'measurements', 'plans', 'activities', 'education', 'reminders', 'habits') or \
+    if len(parts) > 2 or resource not in ('state', 'targets', 'days', 'exercise-safety', 'exercise-ack', 'recovery', 'pain-checkin', 'today', 'task-done', 'history-summary', 'progress', 'onboarding', 'measurements', 'plans', 'activities', 'education', 'reminders', 'habits', 'readiness') or \
             (item and not (resource == 'targets' and item == 'adaptive') and not (UUID.match(item) if resource != 'days' else DAY_ITEM.match(item))):
         return error('Not found', 404)
     method = request.method
@@ -247,7 +247,7 @@ def personalization(path):
     elif resource in ('today', 'task-done'): allowed = not item and method == ('GET' if resource == 'today' else 'POST')
     elif resource in ('history-summary', 'progress'): allowed = not item and method == 'GET'
     elif resource == 'targets' and item == 'adaptive': allowed = method == 'GET'   # the adaptive calorie target (read only)
-    else: allowed = (resource in ('state', 'reminders', 'targets', 'habits') and not item) if method == 'GET' else (resource == 'measurements' and bool(item)) if method == 'DELETE' else \
+    else: allowed = (resource in ('state', 'reminders', 'targets', 'habits', 'readiness') and not item) if method == 'GET' else (resource == 'measurements' and bool(item)) if method == 'DELETE' else \
         (resource == 'targets' and not item) if method == 'PUT' else \
         (resource in ('onboarding', 'education', 'measurements', 'plans') and (not item or resource == 'plans')) or (resource in ('activities', 'reminders') and bool(item))
     if not allowed: return error('Not found', 404)
@@ -257,7 +257,8 @@ def personalization(path):
         if method in ('POST', 'PUT'):
             body, failed = json_object(16000, (msg('Request too large'), 413), msg('Invalid input'))
             if failed: return failed
-        return forward(authenticated(method, '/personalization/' + path, body))
+        query = f'?{urlencode(request.args)}' if request.args and resource == 'readiness' else ''   # readiness?muscles= (Phase 8)
+        return forward(authenticated(method, '/personalization/' + path + query, body))
     except Exception:
         return error('Personalization service unavailable. Your draft remains on screen; retry when connected.', 503)
 

@@ -184,6 +184,21 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 8 progress (29 November 2026): sleep, heart rate and readiness
+
+| Done | Measured |
+|---|---|
+| A new Sleep and readiness page (Move menu). Log last night in a few taps: bed and wake time (hours worked out), times woken, how rested, and the resting heart rate counted on waking | API and app tests |
+| Sleep score out of 100: duration 50 (7-9 hours, 8-10 for under-18s), restfulness 30, a regular bedtime 20 (against your last 7 nights, across midnight) | Unit tests |
+| Readiness out of 100: sleep 40, resting heart rate against your own 14-morning normal 25, training load (acute:chronic ratio) 20, the recovery map's muscles and how sore and tired you feel 15. A poor night caps it at the sleep score plus 15; a resting heart rate 7+ beats above normal caps it at 55 (go easy) | Two weeks of nights for four kinds of sleeper: a good sleeper scores 85+ every night and is ready to train; a short, broken, irregular sleeper averages under 55 and is told to go easy on the worst days; someone falling ill (heart +9, worse sleep) drops from 80+ to under 60 with a warning; a sudden load jump lowers readiness |
+| Morning sleep report: score, hours against your week's average, and one tip for the weakest part | Tests |
+| Good sleep grows your character: 10 XP once a day for a night scoring 70 or more | API test (14 good nights, 14 awards, none twice) |
+| Smart alarm: wakes you in a 15-45 minute window at the end of a 90-minute sleep cycle, or earlier when the phone on the mattress feels you move (lighter sleep); never after your wake-by time. Keeps the screen awake and plays a soft rising chime | Unit tests for the timing; needs a real night on a phone |
+| Fixed: the habits page's water (Phase 7) read a separate counter from the Today card. Both now use the same day record and the same goal; the water reminder counts both | Tests |
+| Fixed: the gateway dropped the recovery map's number on its way to readiness | Gateway test |
+
+Migration 0035 adds the sleep fields and the sleep XP rule: run `alembic upgrade head` on the dev DB. Automatic sleep and heart rate from a watch come with Health Connect (Phase 11).
+
 ## Phase 7 progress (29 November 2026): habits, water and fasting
 
 | Done | Measured |

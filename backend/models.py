@@ -11,7 +11,7 @@ from typing import Optional
 
 from sqlalchemy import (
     BigInteger, Boolean, Column, DateTime, Enum, Float,
-    ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint,
+    ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.mysql import CHAR, LONGTEXT, MEDIUMTEXT
@@ -1406,6 +1406,10 @@ class DailyWellness(Base):
     sleep_quality=Column(String(8),nullable=True)       # poor, ok, good
     energy=Column(String(8),nullable=True)              # low, ok, great
     sore=Column(String(8),nullable=True)                # no, bit, very
+    bed_time=Column(String(5),nullable=True)            # HH:MM went to sleep, the night before this day (Phase 8)
+    wake_time=Column(String(5),nullable=True)           # HH:MM woke up on this day
+    awakenings=Column(SmallInteger,nullable=True)       # times woken in the night
+    resting_hr=Column(SmallInteger,nullable=True)       # beats a minute, measured on waking
     updated_at=Column(DateTime,nullable=False,default=_now,onupdate=_now)
     __table_args__=(UniqueConstraint('user_id','day',name='uq_daily_wellness_user_day'),)
 

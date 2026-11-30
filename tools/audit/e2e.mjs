@@ -21,7 +21,7 @@ await server.listen();
 const SCREENS = ['/', '/journal', '/food', '/nutrition', '/food-library', '/barcode', '/scanner', '/describe', '/menu', '/recipes', '/meal-plans', '/tools',
   '/fasting', '/move', '/workouts', '/workouts/camera', '/workouts/gps', '/workouts/holds', '/workouts/muscles', '/yoga', '/programs', '/plan', '/routine',
   '/recovery', '/progress', '/weekly', '/tracker', '/activities', '/segments', '/play', '/play/sports', '/feed', '/communities', '/events', '/challenges',
-  '/coach', '/health', '/medicine', '/habits', '/me', '/me/character', '/account', '/premium', '/accuracy', '/body-preview', '/guide', '/help', '/privacy', '/terms', '/credits'];
+  '/coach', '/health', '/medicine', '/habits', '/sleep', '/me', '/me/character', '/account', '/premium', '/accuracy', '/body-preview', '/guide', '/help', '/privacy', '/terms', '/credits'];
 
 const browser = await chromium.launch({executablePath: config.chrome, headless: true});
 const ctx = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 1});
@@ -76,6 +76,10 @@ try {
       const w = await api('POST', 'personalization/measurements', {kind: 'hydration', value: 500, unit: 'ml', recorded_at: iso()});
       const r = await api('GET', 'personalization/habits'); const b = r.body ?? {};
       return [w.status === 200 && r.status === 200 && b.water_goal_ml >= 2000 && b.water_today_ml >= 750 && b.weight_known, `goal ${b.water_goal_ml} ml, today ${b.water_today_ml} ml, ${b.days_logged} days logged`]; }],
+    ['Sleep', 'Log last night and get a sleep score and readiness', async () => {
+      const w = await api('POST', `personalization/days/${today}`, {set: {bed_time: '23:15', wake_time: '06:45', awakenings: 1, sleep_quality: 'good', resting_hr: 62}});
+      const r = await api('GET', 'personalization/readiness?muscles=90'); const b = r.body ?? {};
+      return [w.status === 200 && w.body?.sleep_hours === 7.5 && r.status === 200 && b.sleep?.score >= 70 && b.readiness?.score > 0 && b.report?.tip, `sleep ${b.sleep?.score}, readiness ${b.readiness?.score} (${b.readiness?.label}), XP ${w.body?.awarded_xp ?? 0}`]; }],
     ['Body', 'Targets worked out', async () => { const r = await api('GET', 'personalization/targets'); return [r.status === 200 && r.body?.calories > 1000, `status ${r.status}, ${r.body?.calories} kcal`]; }],
     ['Move', 'Start the adventure (needed for workouts)', async () => { const r = await api('POST', 'adventure/initialize', {timezone: 'Asia/Kolkata'}); return [r.status === 200, `status ${r.status}`]; }],
     ['Move', 'Save a camera workout (squats)', async () => {

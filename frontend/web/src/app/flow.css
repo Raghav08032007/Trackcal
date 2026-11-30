@@ -857,3 +857,37 @@ html body .avatar-studio .studio-steps button { white-space: nowrap; font-size: 
 }
 @keyframes water-flow { from { background-position: 0 0; } to { background-position: -200% 0; } }
 @keyframes habit-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Phase 8: sleep and readiness (components/sleep-page.tsx). */
+.sleep-page h2 { display: flex; align-items: center; gap: 8px; }
+.sleep-page h2 svg { color: #6366f1; }
+.sleep-headline { display: flex; align-items: center; gap: 16px; margin: 4px 0 12px; }
+.sleep-headline p { margin: 4px 0 0; }
+.sleep-ring { flex: none; }
+.sleep-label { font-size: 1.35rem; font-weight: 800; }
+.sleep-part { display: grid; grid-template-columns: minmax(7.5rem, 38%) 1fr 2.2rem; align-items: center; gap: 10px; margin: 6px 0; font-size: .95rem; }
+.sleep-part strong { text-align: end; }
+.sleep-part-bar { height: 10px; border-radius: 999px; background: color-mix(in srgb, currentColor 10%, transparent); overflow: hidden; }
+.sleep-part-bar > span { display: block; height: 100%; border-radius: inherit; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.sleep-note { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, #ea580c 12%, transparent); border-inline-start: 4px solid #ea580c; }
+.sleep-xp { font-weight: 700; color: #7c3aed; }
+.sleep-times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sleep-times input, .sleep-times select { width: 100%; }
+.sleep-stepper { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.sleep-stepper > span { flex: 1; }
+.sleep-stepper button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); background: transparent; color: inherit; cursor: pointer; }
+.sleep-stepper strong { min-width: 1.5rem; text-align: center; font-size: 1.2rem; }
+.sleep-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.sleep-edit > summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.sleep-nights { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: end; height: 140px; }
+.sleep-nights li { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.sleep-night-bar { width: 100%; max-width: 22px; border-radius: 6px 6px 3px 3px; }
+.sleep-nights small { font-size: .7rem; opacity: .7; }
+.sleep-ringing { padding: 16px; border-radius: 16px; background: linear-gradient(135deg, #fde68a, #fdba74); color: #1f2937; text-align: center; }
+.sleep-ringing strong { display: block; font-size: 1.6rem; margin-bottom: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .sleep-night-bar { animation: night-grow .6s ease both; transform-origin: bottom; }
+  html:not([data-motion="reduced"]) .sleep-ringing { animation: ring-pulse 1.2s ease-in-out infinite alternate; }
+}
+@keyframes night-grow { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes ring-pulse { from { box-shadow: 0 0 0 0 rgba(249, 115, 22, .5); } to { box-shadow: 0 0 0 14px rgba(249, 115, 22, 0); } }

@@ -8,9 +8,9 @@ from tests.client import client
 from tests.test_adventure import account, init
 
 
-def test_water_goal_is_35_ml_per_kg_between_2_and_3_5_litres():
-    assert habits.water_goal(None) == 2000 and habits.water_goal(50) == 2000      # 1750 rounds up to the 2 L floor
-    assert habits.water_goal(80) == 2800 and habits.water_goal(120) == 3500      # 4200 capped at 3.5 L
+def test_water_goal_is_the_today_cards_35_ml_per_kg_between_1_5_and_4_litres():
+    assert habits.water_goal(None) == 2000 and habits.water_goal(50) == 1750 and habits.water_goal(40) == 1500
+    assert habits.water_goal(80) == 2800 and habits.water_goal(130) == 4000      # 4550 capped at 4 L
 
 
 def test_pace_spreads_the_goal_from_8_am_to_10_pm():

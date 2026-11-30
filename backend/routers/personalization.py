@@ -176,11 +176,13 @@ def due_reminders(user=Depends(get_current_active_user),db:Session=Depends(get_d
 
 WATER_BEHIND=msg("You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.")
 def water_today(db,user,prefs,now):
- """Today's logged water (hydration measurements, local day) and the goal from the latest weight (services/habits.py)."""
+ """Today's water: what was added on the Today card or the habits page (the day's own counter) plus any hydration
+ measurements, against the same goal the Today card shows (your own, or about 35 ml per kg; services/wellness_days.py)."""
  zone=ZoneInfo(prefs.timezone);start=datetime.combine(now.date(),datetime.min.time(),zone).astimezone(timezone.utc).replace(tzinfo=None)
  rows=db.query(models.WellnessMeasurement).filter(models.WellnessMeasurement.user_id==user.id,models.WellnessMeasurement.kind=='hydration',models.WellnessMeasurement.recorded_at>=start,models.WellnessMeasurement.recorded_at<start+timedelta(days=1)).all()
- weight=latest_weight(db,user) or getattr(prefs,'weight_kg',None)
- return {'today_ml':sum(r.canonical_value for r in rows),'goal_ml':habits.water_goal(weight),'weight_known':bool(weight)}
+ _,weight=day_context(db,user);key=str(now.date())
+ day=days_rules.view(key,db.query(models.DailyWellness).filter_by(user_id=user.id,day=key).first(),weight)
+ return {'today_ml':day['water_ml']+sum(r.canonical_value for r in rows),'goal_ml':day['water_goal_ml'],'weight_known':day['water_goal_basis']!='general','basis':day['water_goal_basis']}
 
 def habit_view(user=Depends(get_current_active_user),db:Session=Depends(get_db)):
  """The week-1 habit lessons' view of your own last 7 days, and today's water against your goal (Phase 7)."""
@@ -197,7 +199,7 @@ def habit_view(user=Depends(get_current_active_user),db:Session=Depends(get_db))
  water=water_today(db,user,prefs,now);weight=latest_weight(db,user) or getattr(prefs,'weight_kg',None)
  protein=calc.compute(prefs,weight,None,minor=bool(user.is_minor)).get('protein')
  data=habits.insights(meals,sleep,protein,water['today_ml'],water['goal_ml'])
- return {**data,'weight_known':water['weight_known'],'water_expected_ml':habits.expected_by(water['goal_ml'],now.strftime('%H:%M')),'today':str(now.date())}
+ return {**data,'weight_known':water['weight_known'],'water_goal_basis':water['basis'],'water_expected_ml':habits.expected_by(water['goal_ml'],now.strftime('%H:%M')),'today':str(now.date())}
 
 MEDICINE_DUE=msg('Time for your weight-loss medicine, as your doctor prescribed. Mark it on the medicine page when it’s done.')
 def medicine_reminder(db,user,now,day,clock,utc):
@@ -319,8 +321,13 @@ def get_day(day:str,user=Depends(get_current_active_user),db:Session=Depends(get
 def update_day(day:str,data:DayUpdate,user=Depends(get_current_active_user),db:Session=Depends(get_db)):
     if day=='import':raise HTTPException(404,'Not found')
     tz,_=day_context(db,user);day=checked_day(day,tz)
-    row=days_rules.row_for(db,user.id,day);days_rules.apply(row,data);db.commit()
-    return day_view(db,user,day,row)
+    row=days_rules.row_for(db,user.id,day);days_rules.apply(row,data)
+    xp=0
+    if {'sleep_hours','sleep_quality','awakenings','bed_time','wake_time'}&data.set.model_fields_set:
+        from routers.readiness import award_good_night
+        xp=award_good_night(db,user,day)   # Phase 8: a good night grows your character
+    db.commit()
+    return {**day_view(db,user,day,row),**({'awarded_xp':xp,'summary':adventure.summary(db,user)} if xp else {})}
 
 
 def import_days(data:DayImport,user=Depends(get_current_active_user),db:Session=Depends(get_db)):

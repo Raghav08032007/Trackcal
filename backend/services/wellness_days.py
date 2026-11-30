@@ -32,6 +32,10 @@ class DaySet(BaseModel):
     sleep_quality: Optional[Literal['poor', 'ok', 'good']] = None
     energy: Optional[Literal['low', 'ok', 'great']] = None
     sore: Optional[Literal['no', 'bit', 'very']] = None
+    bed_time: Optional[str] = Field(None, pattern=r'^(?:[01]\d|2[0-3]):[0-5]\d$')     # Phase 8: the night before this day
+    wake_time: Optional[str] = Field(None, pattern=r'^(?:[01]\d|2[0-3]):[0-5]\d$')
+    awakenings: Optional[int] = Field(None, ge=0, le=20)
+    resting_hr: Optional[int] = Field(None, ge=25, le=220)
 
 
 class DayAdd(BaseModel):
@@ -108,7 +112,9 @@ def view(day, row, weight, routes_kcal=0.0):
             'steps': row.steps if row else 0, 'active_minutes': row.active_minutes if row else 0, 'activity': row.activity if row else '',
             'burn_kcal': logged, 'route_kcal': half_up(routes_kcal), 'burned_total': half_up(logged + routes_kcal),
             'weight_kg': row.weight_kg if row else None, 'sleep_hours': row.sleep_hours if row else None, 'sleep_quality': row.sleep_quality if row else None,
-            'energy': row.energy if row else None, 'sore': row.sore if row else None, 'saved': bool(row)}
+            'energy': row.energy if row else None, 'sore': row.sore if row else None,
+            'bed_time': row.bed_time if row else None, 'wake_time': row.wake_time if row else None, 'awakenings': row.awakenings if row else None,
+            'resting_hr': row.resting_hr if row else None, 'saved': bool(row)}
 
 
 def row_for(db, user_id, day, create=True):
@@ -124,6 +130,10 @@ def apply(row, update: DayUpdate):
         if field in COUNTERS and value is None: value = 0
         if field == 'activity': value = (value or '').strip()
         setattr(row, field, value)
+    given = update.set.model_fields_set
+    if {'bed_time', 'wake_time'} & given and 'sleep_hours' not in given and row.bed_time and row.wake_time:
+        from services.sleep import duration
+        row.sleep_hours = duration(row.bed_time, row.wake_time)   # bed and wake times give the hours, unless typed separately
     for field, amount in update.add.model_dump().items():
         if amount: setattr(row, field, min(LIMITS[field], max(0, (getattr(row, field) or 0) + amount)))
     if isinstance(row.burn_kcal, float): row.burn_kcal = round(row.burn_kcal, 1)

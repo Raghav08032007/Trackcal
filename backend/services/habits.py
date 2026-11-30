@@ -10,10 +10,9 @@ MEALS = ('breakfast', 'lunch', 'dinner', 'snack')
 
 
 def water_goal(weight_kg: float | None) -> int:
-    """About 35 ml per kg of body weight, between 2 and 3.5 litres, to the nearest 100 ml; 2 litres when no weight is known.
-    The same rule as the medicine companion (services/glp1.py targets)."""
-    if not weight_kg: return 2000
-    return int(min(3500, max(2000, round(35 * weight_kg / 100) * 100)))
+    """The Today card's goal (services/wellness_days.py): about 35 ml per kg, between 1.5 and 4 litres; 2 litres without a weight."""
+    from services.wellness_days import water_goal as day_goal
+    return day_goal(weight_kg)
 
 
 def _minutes(clock: str) -> int:

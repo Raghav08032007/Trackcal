@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronLeft, Droplets, GlassWater, Undo2 } from "lucide-react";
 import Link from "@/lib/navigation";
 import { useAccount } from "./account-session";
-import { personalRequest } from "@/lib/personalization";
+import { useDay } from "@/lib/days";
 import { localDate, useLocalState } from "@/lib/use-local-state";
 import { COURSE_KEY, LESSONS, courseScore, doneToday, habitData, nextLesson, yourData, type CourseProgress, type Insights } from "@/lib/habit-course";
 
@@ -33,35 +33,34 @@ function Habits() {
 
 const GLASSES = [250, 500] as const;
 
+/** Today's water from the same day record the Today card uses (lib/days.ts), so both always show one number and one goal. */
 function WaterCard({ data, onChange }: { data: Insights | null; onChange: () => void }) {
-  const [last, setLast] = useState<string | null>(null), [busy, setBusy] = useState(false), [note, setNote] = useState("");
-  if (!data) return <section className="account-card water-card" aria-busy="true"><h2>{t("Water today")}</h2><p>{t("Loading…")}</p></section>;
-  const share = Math.min(1, data.water_today_ml / data.water_goal_ml), behind = data.water_expected_ml - data.water_today_ml;
-  const add = async (ml: number) => {
-    setBusy(true);
-    try { const saved = await personalRequest<{ id: string }>("measurements", { kind: "hydration", value: ml, unit: "ml", recorded_at: new Date().toISOString() });
-      setLast(saved.id); setNote(t("Added {ml} ml.", { ml })); onChange(); }
-    catch (e) { setNote((e as Error).message); } finally { setBusy(false); }
-  };
-  const undo = async () => {
-    if (!last) return; setBusy(true);
-    try { await personalRequest(`measurements/${last}`, undefined, "DELETE"); setLast(null); setNote(t("Removed.")); onChange(); }
-    catch (e) { setNote((e as Error).message); } finally { setBusy(false); }
-  };
+  const { day, update } = useDay(data?.today ?? ""), [last, setLast] = useState<number | null>(null), [note, setNote] = useState("");
+  if (!data || !day) return <section className="account-card water-card" aria-busy="true"><h2>{t("Water today")}</h2><p>{t("Loading…")}</p></section>;
+  const share = Math.min(1, day.water_ml / day.water_goal_ml), behind = expectedBy(day.water_goal_ml) - day.water_ml;
+  const add = (ml: number) => { update({ add: { water_ml: ml } }); setLast(ml); setNote(t("Added {ml} ml.", { ml })); window.setTimeout(onChange, 1500); };
+  const undo = () => { if (last === null) return; update({ add: { water_ml: -last } }); setLast(null); setNote(t("Removed.")); window.setTimeout(onChange, 1500); };
   return <section className="account-card water-card"><h2><Droplets size={20} aria-hidden="true" /> {t("Water today")}</h2>
-    <div className="water-meter" role="progressbar" aria-valuemin={0} aria-valuemax={data.water_goal_ml} aria-valuenow={Math.round(data.water_today_ml)} aria-label={t("Water today")}>
+    <div className="water-meter" role="progressbar" aria-valuemin={0} aria-valuemax={day.water_goal_ml} aria-valuenow={day.water_ml} aria-label={t("Water today")}>
       <span style={{ width: `${share * 100}%` }} /></div>
-    <p className="water-total"><strong>{t("{today} of {goal} ml", { today: number(data.water_today_ml), goal: number(data.water_goal_ml) })}</strong>
+    <p className="water-total"><strong>{t("{today} of {goal} ml", { today: number(day.water_ml), goal: number(day.water_goal_ml) })}</strong>
       {" · "}{share >= 1 ? t("Goal reached. Well done!") : behind >= 300 ? t("About {ml} ml behind the day's pace.", { ml: number(Math.round(behind / 50) * 50) }) : t("On pace for today.")}</p>
-    <div className="account-actions">{GLASSES.map(ml => <button key={ml} type="button" className="account-primary" disabled={busy} onClick={() => void add(ml)}>
+    <div className="account-actions">{GLASSES.map(ml => <button key={ml} type="button" className="account-primary" onClick={() => add(ml)}>
       <GlassWater size={16} aria-hidden="true" /> {ml === 250 ? t("+ Glass (250 ml)") : t("+ Bottle (500 ml)")}</button>)}
-      {last && <button type="button" className="account-secondary" disabled={busy} onClick={() => void undo()}><Undo2 size={16} aria-hidden="true" /> {t("Undo")}</button>}</div>
+      {last !== null && <button type="button" className="account-secondary" onClick={undo}><Undo2 size={16} aria-hidden="true" /> {t("Undo")}</button>}</div>
     {note && <p role="status">{note}</p>}
-    <p className="account-fine">{data.weight_known ? t("Your goal is about 35 ml for each kg you weigh, between 2 and 3.5 litres. Drink more in hot weather or when you exercise.")
+    <p className="account-fine">{day.water_goal_basis === "yours" ? t("This is the water goal you set on the Today card.")
+      : day.water_goal_basis === "weight" ? t("Your goal is about 35 ml for each kg you weigh, between 1.5 and 4 litres. Drink more in hot weather or when you exercise.")
       : t("Add your weight on the Me page for a goal that fits you. Until then, 2 litres is a common starting point.")}{" "}
       {t("If you have kidney or heart problems, ask your doctor how much to drink.")}{" "}
       <Link href="/routine">{t("Water reminders")}</Link></p>
   </section>;
+}
+
+/** Water a steady drinker would have had by now, spread from 8 am to 10 pm (services/habits.expected_by). */
+function expectedBy(goal: number) {
+  const d = new Date(), now = Math.min(22 * 60, Math.max(8 * 60, d.getHours() * 60 + d.getMinutes()));
+  return Math.round(goal * (now - 8 * 60) / (14 * 60));
 }
 
 function Course({ data }: { data: Insights | null }) {

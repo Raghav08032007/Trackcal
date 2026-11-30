@@ -3,7 +3,7 @@
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
 import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
-  Droplets, Pill, Trophy, UserRound, Utensils, Wand2, type LucideIcon } from "lucide-react";
+  BedDouble, Droplets, Pill, Trophy, UserRound, Utensils, Wand2, type LucideIcon } from "lucide-react";
 
 export type Destination = { href: string; title: string; text: string; icon: LucideIcon };
 export type Group = { title: string; items: Destination[] };
@@ -35,7 +35,7 @@ export const SECTIONS: Section[] = [
         { href: "/tools", title: "Recipe import and smart tools", text: "Bring in a recipe from a link, plan within a budget.", icon: Wand2 } ] } ] },
   { id: "move", label: "Move", href: "/move", icon: Activity,
     pages: [["/move", "Overview"], ["/workouts/muscles", "By muscle"], ["/workouts/camera", "Camera"], ["/workouts/gps", "Record"], ["/workouts", "Workouts"]],
-    also: ["/yoga", "/workouts/*", "/activities", "/activities/*", "/segments", "/segments/*", "/weekly", "/programs", "/recovery", "/plan"],
+    also: ["/yoga", "/workouts/*", "/activities", "/activities/*", "/segments", "/segments/*", "/weekly", "/programs", "/recovery", "/plan", "/sleep"],
     groups: [
       { title: "Train", items: [
         { href: "/workouts/muscles", title: "Plan by muscle", text: "Pick the muscles to train; get a plan that leaves out anything not suitable for your injuries.", icon: Search },
@@ -55,7 +55,8 @@ export const SECTIONS: Section[] = [
         { href: "/segments", title: "Segments", text: "Your favourite stretches, timed on every run and ride.", icon: Flag } ] },
       { title: "Plan and recover", items: [
         { href: "/plan", title: "My 7-day plan", text: "A week of workouts that protects any injuries.", icon: CalendarDays },
-        { href: "/recovery", title: "Recovery", text: "Which muscles are rested and ready.", icon: Moon } ] } ] },
+        { href: "/recovery", title: "Recovery", text: "Which muscles are rested and ready.", icon: Moon },
+        { href: "/sleep", title: "Sleep and readiness", text: "Your sleep score, today's readiness and a smart alarm.", icon: BedDouble } ] } ] },
   { id: "play", label: "Play", href: "/play", icon: Sparkles,
     pages: [["/play", "Quests"], ["/communities", "Community"], ["/feed", "Feed"], ["/events", "Events"], ["/challenges", "Challenges"]],
     also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy"] },

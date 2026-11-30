@@ -33,6 +33,9 @@ export const TRANSLATED_FILES = [
   "src/lib/fasting-phases.ts",
   "src/components/habits-page.tsx",
   "src/app/habits/page.tsx",
+  "src/lib/sleep.ts",
+  "src/components/sleep-page.tsx",
+  "src/app/sleep/page.tsx",
   "src/components/grocery-order.tsx",
   "src/components/medicine-companion.tsx",
   "src/app/medicine/page.tsx",
@@ -314,6 +317,8 @@ export const CORE_PHASES = [
     "src/lib/grocery.ts", "src/components/grocery-order.tsx",
     // Phase 7: habit lessons, the water goal and the fasting body phases
     "src/lib/habit-course.ts", "src/lib/fasting-phases.ts", "src/components/habits-page.tsx", "src/app/habits/page.tsx",
+    // Phase 8: sleep score, readiness and the smart alarm
+    "src/lib/sleep.ts", "src/components/sleep-page.tsx", "src/app/sleep/page.tsx",
   ],
   [ // 3: Move, Play and Me: camera workouts and the live coach, routes, journal, progress, sports games, your character, account, Premium
     "src/lib/pose/exercise-config.ts",

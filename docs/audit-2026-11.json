@@ -2,7 +2,7 @@
  "screens": [
   {
    "route": "/",
-   "ms": 2287,
+   "ms": 2937,
    "heading": "Your daily edit.",
    "overflow": 0,
    "taps": 44,
@@ -10,13 +10,13 @@
    "tiny": 0,
    "smallExamples": [],
    "unnamed": 0,
-   "words": 528,
+   "words": 588,
    "crash": [],
    "server": []
   },
   {
    "route": "/journal",
-   "ms": 2298,
+   "ms": 1706,
    "heading": "On this device",
    "overflow": 0,
    "taps": 22,
@@ -32,7 +32,7 @@
   },
   {
    "route": "/food",
-   "ms": 1395,
+   "ms": 1291,
    "heading": "Food",
    "overflow": 0,
    "taps": 14,
@@ -46,7 +46,7 @@
   },
   {
    "route": "/nutrition",
-   "ms": 1392,
+   "ms": 1454,
    "heading": "Diary",
    "overflow": 0,
    "taps": 39,
@@ -60,7 +60,7 @@
   },
   {
    "route": "/food-library",
-   "ms": 1281,
+   "ms": 1194,
    "heading": "Search foods",
    "overflow": 0,
    "taps": 13,
@@ -74,7 +74,7 @@
   },
   {
    "route": "/barcode",
-   "ms": 1151,
+   "ms": 1266,
    "heading": "Scan a barcode",
    "overflow": 0,
    "taps": 10,
@@ -88,7 +88,7 @@
   },
   {
    "route": "/scanner",
-   "ms": 1183,
+   "ms": 1334,
    "heading": "Snap a photo",
    "overflow": 0,
    "taps": 16,
@@ -102,7 +102,7 @@
   },
   {
    "route": "/describe",
-   "ms": 1168,
+   "ms": 1349,
    "heading": "Describe a meal",
    "overflow": 0,
    "taps": 7,
@@ -116,7 +116,7 @@
   },
   {
    "route": "/menu",
-   "ms": 1152,
+   "ms": 1098,
    "heading": "Menu picker",
    "overflow": 0,
    "taps": 2,
@@ -130,7 +130,7 @@
   },
   {
    "route": "/recipes",
-   "ms": 1142,
+   "ms": 1292,
    "heading": "Recipes",
    "overflow": 0,
    "taps": 16,
@@ -144,7 +144,7 @@
   },
   {
    "route": "/meal-plans",
-   "ms": 1106,
+   "ms": 1183,
    "heading": "Meal plans",
    "overflow": 0,
    "taps": 13,
@@ -158,7 +158,7 @@
   },
   {
    "route": "/tools",
-   "ms": 1060,
+   "ms": 1587,
    "heading": "Smart tools",
    "overflow": 0,
    "taps": 17,
@@ -172,7 +172,7 @@
   },
   {
    "route": "/fasting",
-   "ms": 910,
+   "ms": 987,
    "heading": "Fasting",
    "overflow": 0,
    "taps": 4,
@@ -186,21 +186,21 @@
   },
   {
    "route": "/move",
-   "ms": 1549,
+   "ms": 1241,
    "heading": "Move",
    "overflow": 0,
-   "taps": 18,
+   "taps": 19,
    "small": 0,
    "tiny": 0,
    "smallExamples": [],
    "unnamed": 0,
-   "words": 227,
+   "words": 239,
    "crash": [],
    "server": []
   },
   {
    "route": "/workouts",
-   "ms": 1195,
+   "ms": 1246,
    "heading": "Your pace.Your next small win.",
    "overflow": 0,
    "taps": 59,
@@ -214,7 +214,7 @@
   },
   {
    "route": "/workouts/camera",
-   "ms": 1732,
+   "ms": 2548,
    "heading": "Camera workout",
    "overflow": 0,
    "taps": 31,
@@ -228,7 +228,7 @@
   },
   {
    "route": "/workouts/gps",
-   "ms": 945,
+   "ms": 1118,
    "heading": "Record an activity",
    "overflow": 0,
    "taps": 7,
@@ -242,7 +242,7 @@
   },
   {
    "route": "/workouts/holds",
-   "ms": 1523,
+   "ms": 1713,
    "heading": "Holds",
    "overflow": 0,
    "taps": 17,
@@ -258,7 +258,7 @@
   },
   {
    "route": "/workouts/muscles",
-   "ms": 1121,
+   "ms": 1311,
    "heading": "Which muscles today?",
    "overflow": 0,
    "taps": 29,
@@ -276,7 +276,7 @@
   },
   {
    "route": "/yoga",
-   "ms": 1341,
+   "ms": 1393,
    "heading": "Yoga",
    "overflow": 0,
    "taps": 58,
@@ -290,7 +290,7 @@
   },
   {
    "route": "/programs",
-   "ms": 1086,
+   "ms": 1094,
    "heading": "Programs",
    "overflow": 0,
    "taps": 3,
@@ -304,7 +304,7 @@
   },
   {
    "route": "/plan",
-   "ms": 1048,
+   "ms": 1074,
    "heading": "Let’s make it personal.",
    "overflow": 0,
    "taps": 1,
@@ -318,7 +318,7 @@
   },
   {
    "route": "/routine",
-   "ms": 1081,
+   "ms": 1412,
    "heading": "A routine that fits real life.",
    "overflow": 0,
    "taps": 17,
@@ -336,7 +336,7 @@
   },
   {
    "route": "/recovery",
-   "ms": 1014,
+   "ms": 1115,
    "heading": "Recovery map",
    "overflow": 0,
    "taps": 2,
@@ -350,7 +350,7 @@
   },
   {
    "route": "/progress",
-   "ms": 1384,
+   "ms": 1199,
    "heading": "See how far you’ve come.",
    "overflow": 0,
    "taps": 16,
@@ -358,13 +358,13 @@
    "tiny": 0,
    "smallExamples": [],
    "unnamed": 0,
-   "words": 452,
+   "words": 486,
    "crash": [],
    "server": []
   },
   {
    "route": "/weekly",
-   "ms": 1029,
+   "ms": 1215,
    "heading": "Your weeks",
    "overflow": 0,
    "taps": 2,
@@ -378,7 +378,7 @@
   },
   {
    "route": "/tracker",
-   "ms": 958,
+   "ms": 1047,
    "heading": "Your journal",
    "overflow": 0,
    "taps": 10,
@@ -392,7 +392,7 @@
   },
   {
    "route": "/activities",
-   "ms": 1010,
+   "ms": 1379,
    "heading": "Every route, measured.",
    "overflow": 0,
    "taps": 14,
@@ -406,7 +406,7 @@
   },
   {
    "route": "/segments",
-   "ms": 1054,
+   "ms": 1026,
    "heading": "Your segments",
    "overflow": 0,
    "taps": 1,
@@ -420,7 +420,7 @@
   },
   {
    "route": "/play",
-   "ms": 1608,
+   "ms": 1929,
    "heading": "Good habits.Great adventures.",
    "overflow": 0,
    "taps": 38,
@@ -434,7 +434,7 @@
   },
   {
    "route": "/play/sports",
-   "ms": 1149,
+   "ms": 1307,
    "heading": "Sports",
    "overflow": 0,
    "taps": 13,
@@ -448,7 +448,7 @@
   },
   {
    "route": "/feed",
-   "ms": 1109,
+   "ms": 1176,
    "heading": "Wins worth sharing.",
    "overflow": 0,
    "taps": 17,
@@ -466,49 +466,49 @@
   },
   {
    "route": "/communities",
-   "ms": 1074,
+   "ms": 1276,
    "heading": "Find your people.",
    "overflow": 0,
-   "taps": 24,
+   "taps": 25,
    "small": 0,
    "tiny": 0,
    "smallExamples": [],
    "unnamed": 0,
-   "words": 157,
+   "words": 165,
    "crash": [],
    "server": []
   },
   {
    "route": "/events",
-   "ms": 1836,
+   "ms": 1236,
    "heading": "Show up together.",
    "overflow": 0,
-   "taps": 21,
+   "taps": 22,
    "small": 0,
    "tiny": 0,
    "smallExamples": [],
    "unnamed": 0,
-   "words": 286,
+   "words": 304,
    "crash": [],
    "server": []
   },
   {
    "route": "/challenges",
-   "ms": 1714,
+   "ms": 1349,
    "heading": "Small goals, together.",
    "overflow": 0,
-   "taps": 21,
+   "taps": 22,
    "small": 0,
    "tiny": 0,
    "smallExamples": [],
    "unnamed": 0,
-   "words": 410,
+   "words": 437,
    "crash": [],
    "server": []
   },
   {
    "route": "/coach",
-   "ms": 1065,
+   "ms": 1172,
    "heading": "Hi, I'm Pip.",
    "overflow": 0,
    "taps": 12,
@@ -522,7 +522,7 @@
   },
   {
    "route": "/health",
-   "ms": 970,
+   "ms": 1252,
    "heading": "Make your next report better.",
    "overflow": 0,
    "taps": 3,
@@ -538,7 +538,7 @@
   },
   {
    "route": "/medicine",
-   "ms": 1043,
+   "ms": 1600,
    "heading": "Your medicine, made simple.",
    "overflow": 0,
    "taps": 16,
@@ -552,7 +552,7 @@
   },
   {
    "route": "/habits",
-   "ms": 1043,
+   "ms": 1516,
    "heading": "Habits and water",
    "overflow": 0,
    "taps": 10,
@@ -565,8 +565,22 @@
    "server": []
   },
   {
+   "route": "/sleep",
+   "ms": 1402,
+   "heading": "How did you sleep?",
+   "overflow": 0,
+   "taps": 5,
+   "small": 0,
+   "tiny": 0,
+   "smallExamples": [],
+   "unnamed": 0,
+   "words": 181,
+   "crash": [],
+   "server": []
+  },
+  {
    "route": "/me",
-   "ms": 943,
+   "ms": 1517,
    "heading": "Me",
    "overflow": 0,
    "taps": 15,
@@ -580,7 +594,7 @@
   },
   {
    "route": "/me/character",
-   "ms": 1130,
+   "ms": 1849,
    "heading": "Make the coach look like you.",
    "overflow": 0,
    "taps": 27,
@@ -598,7 +612,7 @@
   },
   {
    "route": "/account",
-   "ms": 979,
+   "ms": 1491,
    "heading": "A little more you.",
    "overflow": 0,
    "taps": 14,
@@ -612,7 +626,7 @@
   },
   {
    "route": "/premium",
-   "ms": 928,
+   "ms": 1249,
    "heading": "Premium isn't available yet",
    "overflow": 0,
    "taps": 1,
@@ -626,7 +640,7 @@
   },
   {
    "route": "/accuracy",
-   "ms": 1034,
+   "ms": 1437,
    "heading": "How close are our estimates?",
    "overflow": 0,
    "taps": 3,
@@ -640,7 +654,7 @@
   },
   {
    "route": "/body-preview",
-   "ms": 1010,
+   "ms": 1226,
    "heading": "Body preview isn’t available yet",
    "overflow": 0,
    "taps": 0,
@@ -654,7 +668,7 @@
   },
   {
    "route": "/guide",
-   "ms": 982,
+   "ms": 1499,
    "heading": "Take your progressfor a test drive.",
    "overflow": 0,
    "taps": 14,
@@ -672,7 +686,7 @@
   },
   {
    "route": "/help",
-   "ms": 1002,
+   "ms": 1391,
    "heading": "Good habits, less guesswork.",
    "overflow": 0,
    "taps": 0,
@@ -686,7 +700,7 @@
   },
   {
    "route": "/privacy",
-   "ms": 949,
+   "ms": 1331,
    "heading": "Your data and choices",
    "overflow": 0,
    "taps": 4,
@@ -700,7 +714,7 @@
   },
   {
    "route": "/terms",
-   "ms": 926,
+   "ms": 1313,
    "heading": "Product terms and limits",
    "overflow": 0,
    "taps": 4,
@@ -714,7 +728,7 @@
   },
   {
    "route": "/credits",
-   "ms": 899,
+   "ms": 1450,
    "heading": "Photo credits",
    "overflow": 0,
    "taps": 14,
@@ -740,238 +754,245 @@
    "name": "Signed in after sign-up",
    "ok": true,
    "detail": "status 200",
-   "ms": 46
+   "ms": 98
   },
   {
    "area": "Account",
    "name": "Profile saved through onboarding (vegetarian, a lower-back injury)",
    "ok": true,
    "detail": "save 200, diet now vegetarian",
-   "ms": 164
+   "ms": 1198
   },
   {
    "area": "Food",
    "name": "Search a food (IFCT)",
    "ok": true,
    "detail": "12 results, first \"Idli\"",
-   "ms": 2763
+   "ms": 2919
   },
   {
    "area": "Food",
    "name": "Log a meal and read it back",
    "ok": true,
    "detail": "saved 200, read back 420 kcal (expected 420)",
-   "ms": 98
+   "ms": 164
   },
   {
    "area": "Food",
    "name": "Barcode lookup (Open Food Facts)",
    "ok": true,
    "detail": "status 200",
-   "ms": 25
+   "ms": 23
   },
   {
    "area": "Food",
    "name": "Describe a meal in words (AI)",
    "ok": true,
-   "detail": "status 200, 300 kcal (expected 150-600)",
-   "ms": 2785
+   "detail": "status 200, 334 kcal (expected 150-600)",
+   "ms": 2201
   },
   {
    "area": "Food",
    "name": "Meal photo (AI + classifier)",
    "ok": true,
    "detail": "status 200, \"Hummus\"",
-   "ms": 2671
+   "ms": 1877
   },
   {
    "area": "Food",
    "name": "Week of meals for the coach",
    "ok": true,
    "detail": "status 404 (internal; the chat reads it on the server)",
-   "ms": 8
+   "ms": 22
   },
   {
    "area": "Body",
    "name": "Save weight",
    "ok": true,
    "detail": "status 200",
-   "ms": 34
+   "ms": 42
   },
   {
    "area": "Body",
    "name": "Water",
    "ok": true,
    "detail": "status 200",
-   "ms": 32
+   "ms": 28
   },
   {
    "area": "Habits",
    "name": "Water goal and own-data lesson lines",
    "ok": true,
-   "detail": "goal 2500 ml, today 750 ml, 0 days logged",
-   "ms": 56
+   "detail": "goal 2550 ml, today 750 ml, 0 days logged",
+   "ms": 58
+  },
+  {
+   "area": "Sleep",
+   "name": "Log last night and get a sleep score and readiness",
+   "ok": "A great night. Keep the same routine tonight.",
+   "detail": "sleep 96, readiness 96 (Ready to push), XP 0",
+   "ms": 80
   },
   {
    "area": "Body",
    "name": "Targets worked out",
    "ok": true,
    "detail": "status 200, 2000 kcal",
-   "ms": 21
+   "ms": 23
   },
   {
    "area": "Move",
    "name": "Start the adventure (needed for workouts)",
    "ok": true,
    "detail": "status 200",
-   "ms": 82
+   "ms": 63
   },
   {
    "area": "Move",
    "name": "Save a camera workout (squats)",
    "ok": true,
    "detail": "start 200, complete 200",
-   "ms": 208
+   "ms": 157
   },
   {
    "area": "Move",
    "name": "Save a yoga session",
    "ok": true,
    "detail": "start 200, complete 200",
-   "ms": 153
+   "ms": 199
   },
   {
    "area": "Move",
    "name": "Workout history has both",
    "ok": true,
    "detail": "status 200, 2 completed sessions",
-   "ms": 71
+   "ms": 59
   },
   {
    "area": "Move",
    "name": "GPS run saved with distance",
    "ok": true,
    "detail": "status 201, 1677 m (expected about 1680 m)",
-   "ms": 90
+   "ms": 130
   },
   {
    "area": "Move",
    "name": "Injury check-in changes advice",
    "ok": true,
    "detail": "status 200",
-   "ms": 46
+   "ms": 44
   },
   {
    "area": "Move",
    "name": "Progress by area",
    "ok": true,
    "detail": "status 200, 9 areas",
-   "ms": 28
+   "ms": 35
   },
   {
    "area": "Coach",
    "name": "AI coach answers from your diary",
    "ok": true,
-   "detail": "status 200: \"Hello there! Today, you have logged 420 calories so far from your dal and rice. That is a \"",
-   "ms": 875
+   "detail": "status 200: \"Hello there! You have logged 420 calories today from your dal and rice at 18:08. That is a\"",
+   "ms": 896
   },
   {
    "area": "Coach",
    "name": "Crisis message gets a helpline",
    "ok": true,
    "detail": "status 200",
-   "ms": 20
+   "ms": 13
   },
   {
    "area": "Health",
    "name": "Blood report read from text",
    "ok": true,
    "detail": "status 200, 3 values read, all exact: true",
-   "ms": 26
+   "ms": 33
   },
   {
    "area": "Health",
    "name": "Health summary",
    "ok": true,
    "detail": "status 200",
-   "ms": 15
+   "ms": 22
   },
   {
    "area": "Community",
    "name": "Choose a public handle",
    "ok": true,
    "detail": "status 200",
-   "ms": 47
+   "ms": 52
   },
   {
    "area": "Community",
    "name": "Post to the feed",
    "ok": true,
    "detail": "status 201",
-   "ms": 69
+   "ms": 62
   },
   {
    "area": "Community",
    "name": "Create a club",
    "ok": true,
    "detail": "status 201",
-   "ms": 59
+   "ms": 60
   },
   {
    "area": "Community",
    "name": "Create an event",
    "ok": true,
    "detail": "status 201",
-   "ms": 57
+   "ms": 51
   },
   {
    "area": "Community",
    "name": "Create a challenge",
    "ok": true,
    "detail": "status 201",
-   "ms": 64
+   "ms": 66
   },
   {
    "area": "Medicine",
    "name": "Add a prescribed weight-loss medicine",
    "ok": true,
    "detail": "status 200",
-   "ms": 37
+   "ms": 36
   },
   {
    "area": "Medicine",
    "name": "Dose due today, marked with the suggested site",
    "ok": true,
    "detail": "due true, marked 200 at abdomen_left, still due false",
-   "ms": 122
+   "ms": 107
   },
   {
    "area": "Medicine",
    "name": "A warning sign is answered with \"get help now\"",
    "ok": true,
    "detail": "advice urgent",
-   "ms": 38
+   "ms": 45
   },
   {
    "area": "Medicine",
    "name": "Doctor report",
    "ok": true,
    "detail": "status 200, 1 week(s)",
-   "ms": 53
+   "ms": 43
   },
   {
    "area": "Play",
    "name": "Character and levels",
    "ok": true,
    "detail": "status 200",
-   "ms": 38
+   "ms": 43
   },
   {
    "area": "Account",
    "name": "Download my data includes the meal",
    "ok": true,
    "detail": "status 200",
-   "ms": 170
+   "ms": 395
   }
  ]
 }
