@@ -84,7 +84,8 @@ try {
     ['Move', 'Finish a class and see the leaderboard', async () => {
       const w = await api('POST', 'classes/core-10/results', {reps: 90, seconds: 540, steps: [15, 10, 20, 20, 10, 5, 10]});
       const b = w.body ?? {};
-      return [w.status === 200 && b.you?.reps === 90 && b.people >= 1 && b.top?.some(r => r.you), `saved ${w.status}, place ${b.you?.place} of ${b.people}`]; }],
+      // The board shows the top places only: with others' results this week you may be further down, but you always have a place.
+      return [w.status === 200 && b.you?.reps === 90 && b.you.place >= 1 && b.you.place <= b.people, `saved ${w.status}, place ${b.you?.place} of ${b.people}`]; }],
     ['Body', 'Targets worked out', async () => { const r = await api('GET', 'personalization/targets'); return [r.status === 200 && r.body?.calories > 1000, `status ${r.status}, ${r.body?.calories} kcal`]; }],
     ['Move', 'Start the adventure (needed for workouts)', async () => { const r = await api('POST', 'adventure/initialize', {timezone: 'Asia/Kolkata'}); return [r.status === 200, `status ${r.status}`]; }],
     ['Move', 'Save a camera workout (squats)', async () => {
@@ -134,6 +135,8 @@ try {
     await page.goto(base + route, {waitUntil: 'domcontentloaded'});
     await page.waitForLoadState('networkidle', {timeout: 15000}).catch(() => {});
     const ms = Date.now() - t;
+    // Cards arrive as they scroll into view (delight.css): scroll through once, as a person would, so all of them are shown.
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } scrollTo(0, 0); await new Promise(r => setTimeout(r, 400)); });
     const check = await page.evaluate(() => {
       // Inside a closed <details> only the summary shows (Chrome still gives the hidden content a size, so check it).
       const folded = el => { const d = el.closest('details'); return !!d && !d.open && !el.closest('summary'); };
@@ -159,19 +162,25 @@ try {
       // Text clearly too faint against what is behind it (under 3:1; WCAG asks 4.5:1 for body text, 3:1 for large text). Only plain
       // colour backgrounds are judged: text over a gradient or a picture is skipped.
       function contrast() {
-        const rgb = c => (c.match(/[\d.]+/g) || []).map(Number), lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-        const behind = el => { for (let e = el; e; e = e.parentElement) { const st = getComputedStyle(e); if (st.backgroundImage !== 'none') return null; const c = rgb(st.backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > .9) return c; } return [255, 255, 255]; };
+        // rgb()/rgba(), or color(srgb r g b / a) with 0-1 channels (what color-mix() computes to); other colour spaces aren't judged.
+        const rgb = c => { const n = (c.match(/[\d.]+/g) || []).map(Number); if (c.startsWith('color(srgb')) return [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1]; return /^(oklab|oklch|lab|lch|color\()/.test(c) ? [] : n; }, lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+        // Semi-transparent layers are blended over what is under them, down to the first solid one.
+        const behind = el => { const layers = []; for (let e = el; e; e = e.parentElement) { const st = getComputedStyle(e); if (st.backgroundImage !== 'none') return null; const c = rgb(st.backgroundColor); if (st.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.length < 3) return null; if (c.length >= 3 && (c[3] ?? 1) > 0) { layers.push(c); if ((c[3] ?? 1) > .98) break; } }
+          let out = layers.length && (layers[layers.length - 1][3] ?? 1) > .98 ? layers.pop().slice(0, 3) : (document.documentElement.dataset.theme === 'dark' ? [18, 28, 29] : [255, 255, 255]);
+          while (layers.length) { const c = layers.pop(), a = c[3] ?? 1; out = out.map((v, i) => v * (1 - a) + c[i] * a); } return out; };
         const faint = [];
         for (const el of document.querySelectorAll('main *')) {
           if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || !visible(el)) continue;
-          const st = getComputedStyle(el), fg = rgb(st.color), bg = behind(el); if (!bg || (fg[3] ?? 1) < .5) continue;
+          let shown = 1; for (let e = el; e; e = e.parentElement) shown *= Number(getComputedStyle(e).opacity); if (shown < .9) continue;   // still arriving
+          const st = getComputedStyle(el), fill = rgb(st.webkitTextFillColor || ''); if (st.backgroundClip === 'text' || st.webkitBackgroundClip === 'text' || (fill.length >= 3 && (fill[3] ?? 1) < .5)) continue;   // gradient text
+          const fg = rgb(st.color), bg = behind(el); if (!bg || (fg[3] ?? 1) < .5) continue;
           const [a, b] = [lum(fg), lum(bg)], ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
           if (ratio < 3) faint.push(`${el.textContent.trim().slice(0, 24)} ${ratio.toFixed(1)}:1`);
         }
         return {faint: faint.length, faintExamples: faint.slice(0, 3)};
       }
     });
-    if (process.env.SHOTS) { mkdirSync(process.env.SHOTS, {recursive: true}); await page.screenshot({path: path.join(process.env.SHOTS, (route.slice(1).replace(/\//g, '-') || 'today') + '.png')}); }
+    if (process.env.SHOTS) { mkdirSync(process.env.SHOTS, {recursive: true}); await page.screenshot({path: path.join(process.env.SHOTS, (route.slice(1).replace(/\//g, '-') || 'today') + '.png'), fullPage: true}); }
     const row = {route, ms, ...check, crash: errors.slice(before).map(e => e.message), server: serverErrors.slice(beforeServer).map(e => `${e.status} ${e.api}`)};
     results.screens.push(row);
     console.log(`${route.padEnd(22)} ${ms}ms h1="${check.heading}" overflow=${check.overflow} small=${check.small}/${check.taps} unnamed=${check.unnamed}${row.crash.length ? ' CRASH ' + row.crash[0] : ''}${row.server.length ? ' SERVER ' + row.server.join(',') : ''}`);

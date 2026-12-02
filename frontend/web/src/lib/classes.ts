@@ -30,7 +30,7 @@ export const CLASSES: FitnessClass[] = [
   { id: "low-impact-cardio", name: msg("Low-impact cardio"), category: "hiit", level: "beginner", gear: "none", rounds: 3, rest: 25,
     intro: msg("Heart rate up, no jumping. Kind to knees and to neighbours downstairs."), steps: [["knee", 20], ["sidelunge", 10], ["wallpush", 12], ["calf", 20], ["sidebend", 16]] },
   { id: "morning-mobility", name: msg("Morning mobility"), category: "mobility", level: "beginner", gear: "none", rounds: 2, rest: 15,
-    intro: msg("Wake up the spine and hips. Move slowly and breathe out on each stretch."), steps: [["sidebend", 12], ["toetouch", 10], ["birddog", 10], ["bridge", 10], ["sideleg", 12]] },
+    intro: msg("Wake up the spine and hips. Move slowly and breathe out on each stretch."), steps: [["sidebend", 12], ["toetouch", 10], ["birddog", 10], ["bridge", 10], ["superman", 10]] },
   { id: "desk-break", name: msg("Desk break"), category: "mobility", level: "beginner", gear: "none", rounds: 2, rest: 15,
     intro: msg("Eight minutes away from the screen: open the chest, loosen the back, wake up the legs."), steps: [["wallpush", 10], ["sidebend", 12], ["bwgoodmorning", 10], ["calf", 15]] },
   { id: "posture-back", name: msg("Posture and back"), category: "mobility", level: "intermediate", gear: "none", rounds: 2, rest: 30,

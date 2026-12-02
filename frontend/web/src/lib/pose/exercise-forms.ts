@@ -126,7 +126,9 @@ export const EXERCISE_FORMS:Partial<Record<ExerciseKind,ExerciseForm>>={
  dip:{never:either((b)=>b.tilt>40,(b)=>b.wristUp>-.2),atBottom:legsStraight,still:{wrists:.3},moves:{shoulders:.2}},
  // Core
  situp:{still:{ankles:.45},moves:{shoulders:.4}},
- crunch:{never:either(notLying,hipsHigh),still:{hips:.25},moves:{shoulders:.1}},
+ // A full crunch curls the shoulders well up (video bench: the torso at 48 degrees from upright at the top), so only clearly
+ // upright counts as not lying down here; standing and sitting stay far under 38.
+ crunch:{never:either((b)=>b.tilt<38,hipsHigh),still:{hips:.25},moves:{shoulders:.1}},
  legraise:{never:either(notLying,legsBent,(b)=>b.hipGap>25),still:{shoulders:.35},moves:{knees:.35}},
  revcrunch:{never:either(notLying,hipsHigh),atBottom:(b)=>b.kneeWide>125,still:{shoulders:.35},moves:{knees:.2}},
  vup:{banned:(b)=>b.tilt<20,atBottom:kneesDown,moves:{shoulders:.35,knees:.35}},

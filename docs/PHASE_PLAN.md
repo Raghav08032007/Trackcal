@@ -184,6 +184,17 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 9 progress (2 December 2026): follow-along classes and a leaderboard
+
+| Done | Measured |
+|---|---|
+| A Classes page (Move menu): 10 camera classes (strength, core, cardio, mobility, low-impact) and 2 yoga sessions; a class runs its moves in order on the camera page, with each move's class average shown | Tests; every move in a class counts within one rep on the 3D coach's videos (male and female models) |
+| A weekly class leaderboard: your best this week, ties share a rank, under-18s only ever see themselves, names only for public profiles ("A TrackCal member" otherwise) | API tests (3) and app tests (8) |
+| Personal records from saved workouts, and a rest timer (30 s to 2 min, +15 s, skip, a soft chime that can be switched off) | Tests |
+| Class moves checked on 64 videos of the 3D coach: 62 counted within one rep (97%). Fixed on the way: side bends are read from the torso's lean (the angle at the hip moved 8 degrees for a 21-degree bend); flutter kicks' bottom eased to 156 degrees; a full crunch no longer looks like sitting up. The side leg raise (4 of 6) is swapped out of the mobility class for the Superman | Video bench replay |
+
+Migration 0036 adds class results: run `alembic upgrade head` on the dev DB.
+
 ## Phase 10 progress (2 December 2026): the Play Store app
 
 | Done | Measured |

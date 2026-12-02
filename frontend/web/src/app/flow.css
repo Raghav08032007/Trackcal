@@ -670,8 +670,8 @@ html[data-motion="reduced"] .nav-progress-on span { animation: none; transform: 
 .yoga-card-text strong { overflow-wrap: anywhere; }
 .yoga-card-text em { font-style: normal; color: var(--ds-muted, #5b6b6b); font-size: .85rem; }
 .yoga-card-text small { font-size: .75rem; color: #7c3aed; font-weight: 600; }
-.yoga-card-text small[data-level="2"] { color: #d97706; }
-.yoga-card-text small[data-level="3"] { color: #dc2626; }
+.yoga-card-text small[data-level="2"] { color: #b45309; }
+.yoga-card-text small[data-level="3"] { color: #b91c1c; }
 .asana-figure { flex: none; border-radius: 14px; background: color-mix(in srgb, #7c3aed 8%, transparent); }
 .asana-figure line { stroke: #7c3aed; stroke-width: .035; stroke-linecap: round; }
 .asana-figure line[data-right] { stroke: #db2777; }
@@ -943,3 +943,15 @@ html body .avatar-studio .studio-steps button { white-space: nowrap; font-size: 
 .camera-setup-arrow[data-y="1"] svg { transform: rotate(90deg); }
 @keyframes camera-nudge { 50% { translate: var(--dx) var(--dy); } }
 @media (prefers-reduced-motion: reduce) { .camera-setup-arrow { animation: none; } }
+/* Dark mode: an area's accent mixed with black (light mode's link colour) or used as it is reads 2-2.7:1 on a dark card;
+   mixed with white it reads well over 4.5:1 (audit, 2 Dec 2026). */
+html[data-theme="dark"] body .pa-link { color: color-mix(in srgb, var(--pa) 45%, #fff); }
+html[data-theme="dark"] body .pa-week .pa-num { color: color-mix(in srgb, var(--pa, #7c3aed) 55%, #fff); }
+html[data-theme="dark"] body .journal-best span { color: #c4b5fd; }
+html[data-theme="dark"] body .journal-best[data-tone="food"] span { color: #fdba74; }
+html[data-theme="dark"] .fast-hours { color: #fdba74; }
+html[data-theme="dark"] .habit-day-number { color: #ddd6fe; }
+html[data-theme="dark"] body .pa-start-item small { color: color-mix(in srgb, var(--pa) 45%, #fff); }
+html[data-theme="dark"] .yoga-card-text small { color: #c4b5fd; }
+html[data-theme="dark"] .yoga-card-text small[data-level="2"] { color: #fcd34d; }
+html[data-theme="dark"] .yoga-card-text small[data-level="3"] { color: #fca5a5; }

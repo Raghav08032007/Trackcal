@@ -177,7 +177,7 @@ html body .day-water { --tile-c: #0891b2; } html body .day-sleep { --tile-c: #7c
 html[data-theme="dark"] body .day-tile.day-tile { background: color-mix(in srgb, var(--tile-c) 12%, var(--ds-surface)); }
 html body .day-meter { background: color-mix(in srgb, #0891b2 16%, transparent); border-radius: 999px; }
 html body .day-meter > * { background: linear-gradient(90deg, #06b6d4, #0e7490); border-radius: inherit; }
-html body .day-choice[aria-pressed="true"] { background: linear-gradient(135deg, #7c3aed, #4338ca); border-color: transparent; color: #fff; }
+html body .day-choice button[aria-pressed="true"] { background: linear-gradient(135deg, #7c3aed, #4338ca); border-color: transparent; color: #fff; }
 
 /* First steps: a clean card, a gradient meter and coloured step rings. */
 html body .first-steps.first-steps { padding: 18px; border: 1px solid var(--ds-line); border-radius: 22px; background: var(--ds-surface); box-shadow: 0 12px 28px -24px #0f1c1b55; }

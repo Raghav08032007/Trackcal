@@ -53,6 +53,8 @@ export interface ExerciseAnalyzer{observe(frame:PoseFrame):Observation;reset():v
 const HEAD=[0,2,5,7,8],HEAD_GRACE_MS=2000;
 /** How large one metre of the body looks in the picture (screen units per metre), fitted over the head, shoulders and hips. The
  *  model's world landmarks keep the same orientation as the picture, so a bend towards the camera shrinks both alike and only distance changes it. */
+/** How far the torso leans from upright on screen, in degrees (shoulders' middle over hips' middle). */
+function leanOf(p:Landmark[]){const sx=(p[11].x+p[12].x)/2,sy=(p[11].y+p[12].y)/2,hx=(p[23].x+p[24].x)/2,hy=(p[23].y+p[24].y)/2;return Math.abs(Math.atan2(sx-hx,hy-sy))*180/Math.PI;}
 const SCALE_IDS=[0,11,12,23,24];
 export function pictureScale(p:Landmark[],w:Landmark[]){
  const mean=(pts:Landmark[])=>({x:SCALE_IDS.reduce((s,i)=>s+pts[i].x,0)/SCALE_IDS.length,y:SCALE_IDS.reduce((s,i)=>s+pts[i].y,0)/SCALE_IDS.length});
@@ -87,7 +89,7 @@ export class JointAnalyzer implements ExerciseAnalyzer{
   if(this.fixedSide!==undefined)this.side=this.fixedSide;
   else if(this.side===null)this.side=q[0]>=q[1]?0:1;
   else if(q[this.side]<c.minVisibility&&q[1-this.side]>=c.minVisibility){this.side=this.side===0?1:0;this.resetFilters();}  // the far side flickers side-on; the rep carries on
-  const side=this.side,quality=q[side],jointOnly=!c.drop&&!c.rise&&!!world(frame);
+  const side=this.side,quality=q[side],jointOnly=!c.drop&&!c.rise&&!c.lean&&!!world(frame);
   // For an arm or hinge counted from its joint angle only the measured limb has to be in the picture: someone close to the camera
   // doing presses still counts with their hips out of view. (The head check below still guards against made-up bodies.)
   const ids=jointOnly?c.joints[side]:c.required[side];
@@ -105,7 +107,7 @@ export class JointAnalyzer implements ExerciseAnalyzer{
   const anchor=hipsSeen||!c.drop?[23,24]:[11,12],center={x:(p[anchor[0]].x+p[anchor[1]].x)/2,y:(p[anchor[0]].y+p[anchor[1]].y)/2};
   // Switching between hips and shoulders is not the camera moving.
   const moved=this.center&&this.anchor===anchor[0]&&Math.hypot(center.x-this.center.x,center.y-this.center.y)>.18;this.center=center;this.anchor=anchor[0];
-  const w=world(frame),jointMode=!!w&&!c.drop&&!c.rise;
+  const w=world(frame),jointMode=!!w&&!c.drop&&!c.rise&&!c.lean;
   // Joint angles from world landmarks don't care where in the picture the person is, so stepping closer, further or to the side
   // (or walking out and back in) carries on with the rep; only measures read off the picture start again.
   if(moved&&!jointMode){this.reach=0;this.bones=0;this.span=null;this.clearDrop();return {...bad(msg("The view moved. Hold the camera steady and return to your starting position."),quality),restart:true};}
@@ -123,7 +125,7 @@ export class JointAnalyzer implements ExerciseAnalyzer{
   // bend just as far with the hips high. So the reading never goes more than DROP_SLACK degrees deeper than the hip drop says.
   // A move out to the sides (sumo) bends the knees across the body: side-on that bend is hidden, so the hip drop leads.
   const fused=c.drop&&Number.isFinite(drop)?(Number.isFinite(knee)&&c.plane!=='front'?Math.max(blendByView(knee,drop,p),drop-DROP_SLACK):drop):c.straightens?straightByView(knee,span,p):Math.min(c.plane==='side'?spanByView(knee,span,p,this.shown(joint)):Math.min(knee,span),drop);
-  const degrees=c.rise?this.riseAngle(p,frame.timestamp):this.smooth(jointMode?this.calibrated(fused,w!,side,frame.timestamp):fused,frame.timestamp);
+  const degrees=c.rise?this.riseAngle(p,frame.timestamp):c.lean?this.smooth(180-leanOf(p),frame.timestamp):this.smooth(jointMode?this.calibrated(fused,w!,side,frame.timestamp):fused,frame.timestamp);
   const reading=c.invert?180-degrees:degrees;
   if(c.rise&&Number.isNaN(reading))return bad(msg("That looked like a jump. Rise onto your toes and keep them on the floor."),quality);
   const restart=this.restarted;this.restarted=false;

@@ -25,6 +25,9 @@ export type ExerciseConfig={
  drop?:boolean;
  /** Count how far the whole body rises above its standing level instead of a joint angle (calf raises). */
  rise?:boolean;
+ /** Read as 180 minus the torso's lean from upright (shoulders over hips, on screen), for side bends: the pelvis tilts with the
+  *  torso, so the angle at the hip moved 8 degrees for a 21-degree bend (video bench). Head-on only. */
+ lean?:boolean;
  /** The move starts low and rises, like an arm raise: the angle is flipped so the rep runs the same way as a squat. */
  invert?:boolean;
  /** Either side can do the rep, so alternating legs all count. */
@@ -149,8 +152,8 @@ export const EXERCISE_CONFIG={
   up:155,down:136,hysteresis:8,minRangeDeg:25,minRepMs:600,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("2 m away, phone on the floor")},tips:[msg("Lie side-on to the camera."),msg("Bend your knees a little if your back lifts.")],experimental:true,
   suitable:flat(L.hip)},
- sidebend:{id:'sidebend',title:msg("Standing side bends"),template:'camera_sidebend',kcalPerRep:0.08,joints:[[11,23,24],[12,24,23]],either:true,cues:[msg("Stand tall"),msg("Lean to one side"),msg("Stand back up")],required:pick(L.shoulder,L.hip),
-  up:88,down:80,hysteresis:3,minRangeDeg:10,minRepMs:600,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
+ sidebend:{id:'sidebend',title:msg("Standing side bends"),template:'camera_sidebend',kcalPerRep:0.08,joints:[[11,23,24],[12,24,23]],lean:true,cues:[msg("Stand tall"),msg("Lean to one side"),msg("Stand back up")],required:pick(L.shoulder,L.hip),
+  up:172,down:164,hysteresis:3,minRangeDeg:10,minRepMs:600,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("1.5–2 m away, laptop at chest height")},tips:[msg("Face the camera."),msg("Lean straight sideways; either side counts.")],experimental:true},
  highknee:{id:'highknee',title:msg("High knees"),template:'camera_highknee',kcalPerRep:0.2,joints:[[11,23,25],[12,24,26]],span:[[23,25],[24,26]],either:true,cues:[msg("Stand tall"),msg("Drive one knee up"),msg("Switch legs")],required:pick(L.shoulder,L.hip,L.knee),
   up:148,down:123,hysteresis:8,minRangeDeg:25,minRepMs:250,maxRepMs:10000,minDwellMs:40,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
@@ -231,7 +234,7 @@ export const EXERCISE_CONFIG={
   camera:{view:'side',distance:msg("2 m away, phone on the floor")},tips:[msg("Your hand must reach forward as your leg goes back.")],experimental:true,
   suitable:flat(L.hip)},
  flutter:{id:'flutter',title:msg("Flutter kicks"),template:'camera_flutter',kcalPerRep:0.1,joints:[[11,23,25],[12,24,26]],span:[[11,25],[12,26]],either:true,cues:[msg("Lie flat, legs long"), msg("Kick one leg up"), msg("Switch legs")],required:pick(L.shoulder,L.hip,L.knee),
-  up:163,down:150,hysteresis:4,minRangeDeg:12,minRepMs:250,maxRepMs:10000,minDwellMs:40,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
+  up:163,down:156,hysteresis:4,minRangeDeg:12,minRepMs:250,maxRepMs:10000,minDwellMs:40,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("2 m away, phone on the floor")},tips:[msg("Small, quick kicks.")],experimental:true,
   suitable:flat(L.hip)},
  bicycle:{id:'bicycle',title:msg("Bicycle crunches"),template:'camera_bicycle',kcalPerRep:0.15,joints:[[11,23,25],[12,24,26]],span:[[11,25],[12,26]],either:true,cues:[msg("Lie back, legs long"), msg("Drive one knee in"), msg("Switch legs")],required:pick(L.shoulder,L.hip,L.knee),
