@@ -10,10 +10,10 @@ import { dosesOf, readiness as muscleReadiness, recovery } from "@/lib/muscle-re
 import { ALARM_NOTE, PART_NAME, alarmPlan, hoursBetween, readinessData, restless, saveNight, scoreColour, shouldRing, type Night, type Readiness } from "@/lib/sleep";
 
 function Ring({ score, label }: { score: number; label: string }) {
-  const r = 40, c = 2 * Math.PI * r;
+  const r = 40;
   return <svg className="sleep-ring" viewBox="0 0 100 100" width="104" height="104" role="img" aria-label={t("{label}: {score} out of 100", { label, score })}>
     <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="10" />
-    <circle cx="50" cy="50" r={r} fill="none" stroke={scoreColour(score)} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${c * score / 100} ${c}`} transform="rotate(-90 50 50)" />
+    <circle cx="50" cy="50" r={r} fill="none" stroke={scoreColour(score)} strokeWidth="10" className="ring-fill" pathLength={100} strokeLinecap="round" strokeDasharray={`${score} 100`} transform="rotate(-90 50 50)" />
     <text x="50" y="57" textAnchor="middle" fontSize="24" fontWeight="800" fill="currentColor">{score}</text></svg>;
 }
 const Bar = ({ name, value }: { name: string; value: number }) => <div className="sleep-part"><span>{t(PART_NAME[name])}</span>

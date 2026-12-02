@@ -22,11 +22,11 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 }
 
 function Ring({ score }: { score: number }) {
-  const r = 34, c = 2 * Math.PI * r;
+  const r = 34;
   return <svg className="health-ring" viewBox="0 0 84 84" role="img" aria-label={t("Health Score {score} out of 100", { score })}>
     <defs><linearGradient id="hs-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0d9488" /><stop offset=".55" stopColor="#7c3aed" /><stop offset="1" stopColor="#db2777" /></linearGradient></defs>
     <circle cx="42" cy="42" r={r} className="health-ring-track" />
-    <circle cx="42" cy="42" r={r} className="health-ring-value" stroke="url(#hs-grad)" strokeDasharray={`${(score / 100) * c} ${c}`} transform="rotate(-90 42 42)" />
+    <circle cx="42" cy="42" r={r} className="health-ring-value ring-fill" pathLength={100} stroke="url(#hs-grad)" strokeDasharray={`${score} 100`} transform="rotate(-90 42 42)" />
     <text x="42" y="47" textAnchor="middle" className="health-ring-text">{score}</text>
   </svg>;
 }

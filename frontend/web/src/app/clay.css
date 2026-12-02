@@ -642,7 +642,7 @@ html[data-theme="dark"] .library-row { border-color: #0e4842; }
   html:not([data-motion="reduced"]) .menu-page .library-row, html:not([data-motion="reduced"]) .programs-page .account-card { animation: coach-rise .45s var(--clay-spring, ease-out) both; }
   html:not([data-motion="reduced"]) .menu-page .library-row:nth-of-type(2) { animation-delay: 80ms; }
   html:not([data-motion="reduced"]) .menu-page .library-row:nth-of-type(3) { animation-delay: 160ms; }
-  html:not([data-motion="reduced"]) progress { transition: all .6s; }
+  html:not([data-motion="reduced"]) progress { transition: background-color .6s, color .6s, box-shadow .6s; }
 
   html:not([data-motion="reduced"]) .celebration { display: block; position: absolute; top: 50%; left: 50%; pointer-events: none; }
   html:not([data-motion="reduced"]) .celebration i { position: absolute; width: 9px; height: 9px; border-radius: 3px; opacity: 0; animation: burst .95s var(--delay, 0ms) cubic-bezier(.15,.8,.3,1) both; }

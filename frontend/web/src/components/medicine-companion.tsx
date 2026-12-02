@@ -9,10 +9,10 @@ import { ADVICE, MOOD_HELP, NUDGE, SITE, SYMPTOM, TIP, doseText, drugLabel, medi
 
 /** The muscle score out of 100 as a ring (the dashboard's dial is on the 300-900 Health Score scale). */
 function ScoreRing({ score }: { score: number }) {
-  const r = 34, c = 2 * Math.PI * r, colour = score >= 80 ? "#0d9488" : score >= 50 ? "#ca8a04" : "#c2410c";
+  const r = 34, colour = score >= 80 ? "#0d9488" : score >= 50 ? "#ca8a04" : "#c2410c";
   return <svg className="medicine-ring" viewBox="0 0 84 84" width="84" height="84" role="img" aria-label={t("{score} out of 100", { score })}>
     <circle cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="8" />
-    <circle cx="42" cy="42" r={r} fill="none" stroke={colour} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${c * score / 100} ${c}`} transform="rotate(-90 42 42)" />
+    <circle cx="42" cy="42" r={r} fill="none" stroke={colour} strokeWidth="8" className="ring-fill" pathLength={100} strokeLinecap="round" strokeDasharray={`${score} 100`} transform="rotate(-90 42 42)" />
     <text x="42" y="48" textAnchor="middle" fontSize="20" fontWeight="800" fill="currentColor">{score}</text></svg>;
 }
 const day = (iso: string) => date(iso + "T12:00:00", { weekday: "short", day: "numeric", month: "short" });
