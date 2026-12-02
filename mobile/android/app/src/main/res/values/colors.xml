@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's Today teal and its warm paper background (frontend/web/src/app/vivid.css). -->
+    <color name="brand">#0B7A6C</color>
+    <color name="surface">#F8F5EE</color>
+</resources>

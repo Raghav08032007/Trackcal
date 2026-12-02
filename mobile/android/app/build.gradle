@@ -1,0 +1,52 @@
+// TrackCal for Android. The app is a Trusted Web Activity (androidx.browser via Google's android-browser-helper): Chrome shows
+// the TrackCal web app full screen, with its camera, 3D coach, offline cache and notifications, and no browser bar once the
+// domain proves it owns the app (/.well-known/assetlinks.json). Until then it opens as a Custom Tab, which is how tests run.
+plugins { id 'com.android.application' }
+
+def host = project.findProperty('trackcalHost') ?: 'trackcal.example'
+def launchUrl = project.findProperty('trackcalUrl') ?: "https://${host}/"
+def keyFile = rootProject.file('keystore.properties')
+def keys = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
+
+android {
+    namespace 'app.trackcal'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.trackcal'
+        minSdk 24                  // Android 7: Chrome's Trusted Web Activities need 4.4+, the camera page needs a modern Chrome
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        manifestPlaceholders = [hostName: host, launchUrl: launchUrl]
+        // The Digital Asset Link the app claims; the website's assetlinks.json claims the app back.
+        resValue 'string', 'asset_statements',
+            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${host}\\\"}}]"
+    }
+
+    signingConfigs {
+        if (keys['storeFile']) {
+            upload {
+                storeFile rootProject.file(keys['storeFile'])
+                storePassword keys['storePassword']
+                keyAlias keys['keyAlias']
+                keyPassword keys['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keys['storeFile']) signingConfig signingConfigs.upload
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

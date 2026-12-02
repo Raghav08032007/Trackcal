@@ -1,0 +1,94 @@
+# TrackCal for Android
+
+The Android app is a **Trusted Web Activity** (TWA): a small native app that opens the TrackCal web app full screen in Chrome.
+Everything the website does works the same: the camera workouts, the 3D coach, yoga scoring, offline journal, reminders and
+notifications. When the website is updated, the app is updated too, with no new Play Store release.
+
+The app shows no browser bar only when the website proves it owns the app, through `/.well-known/assetlinks.json` (see step 4).
+Until then (for example while testing against your own computer) it opens as a Chrome Custom Tab with a small address bar.
+
+Package name: `app.trackcal`. Minimum Android 7.0 (API 24), target Android 15 (API 35).
+
+## 1. Build a test app and try it in the emulator
+
+Needs Android Studio's SDK (already in `%LOCALAPPDATA%\Android\Sdk`) and JDK 17 or newer.
+
+```powershell
+cd "F:\track cal\mobile\android"
+.\gradlew.bat assembleDebug -PtrackcalHost=localhost -PtrackcalUrl=http://localhost:3000/
+```
+
+Start TrackCal on your computer (API on 8000, web app on 3000, see the main README), then:
+
+```powershell
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+& "$sdk\emulator\emulator.exe" -avd Pixel_8            # or plug in a phone with USB debugging on
+& "$sdk\platform-tools\adb.exe" reverse tcp:3000 tcp:3000   # the phone's localhost:3000 is your computer's
+& "$sdk\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
+```
+
+Open TrackCal from the phone's app list.
+
+If the build can't find the SDK, create `local.properties` here (it stays on your computer) with forward slashes:
+`sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk` (backslashes are read as escapes and give "Invalid file path").
+
+A fresh emulator's Chrome waits on its welcome screens, so TrackCal stays on its splash screen. Open Chrome once and finish them,
+or skip them for testing:
+
+```powershell
+& "$sdk\platform-tools\adb.exe" shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
+& "$sdk\platform-tools\adb.exe" shell am set-debug-app --persistent com.android.chrome
+```
+
+On `localhost` the app shows a small address bar at the top: Android can only confirm that a real HTTPS site and the app belong
+together (step 4). On your own domain it opens full screen.
+
+## 2. Make your upload key (once, and keep it safe)
+
+Google Play signs the app for users with its own key (Play App Signing). You sign each upload with an **upload key**.
+Keep the file and passwords private and backed up; never commit them (they are git-ignored here).
+
+```powershell
+cd "F:\track cal\mobile\android"
+keytool -genkeypair -v -keystore trackcal-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Then create `keystore.properties` next to this README:
+
+```ini
+storeFile=trackcal-upload.jks
+storePassword=the password you chose
+keyAlias=upload
+keyPassword=the password you chose
+```
+
+## 3. Build the release bundle for Play
+
+Set your real domain (the one TrackCal is hosted on, with HTTPS):
+
+```powershell
+.\gradlew.bat bundleRelease -PtrackcalHost=your-domain.com
+```
+
+Upload `app\build\outputs\bundle\release\app-release.aab` in Play Console. Raise `versionCode` in `app\build.gradle` for
+every upload.
+
+## 4. Link the website to the app
+
+In Play Console, open **Setup → App signing** and copy the **App signing key certificate SHA-256** fingerprint. Then:
+
+```powershell
+cd "F:\track cal"
+node tools\android\assetlinks.mjs <that fingerprint> [<your upload key fingerprint>]
+```
+
+Deploy the website. `https://your-domain.com/.well-known/assetlinks.json` must load. Google's checker:
+`https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://your-domain.com&relation=delegate_permission/common.handle_all_urls`
+
+## 5. Play Console checklist
+
+- A Google Play developer account (US$25, one time).
+- Store listing text and graphics: see `docs/PLAY_STORE.md`.
+- Data safety form, content rating and target audience: see `docs/PLAY_STORE.md`.
+- New personal developer accounts must run a **closed test with at least 12 testers for 14 days** before going to production.
+- Health apps: complete the **Health apps declaration** in Play Console.

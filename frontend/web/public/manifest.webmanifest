@@ -1,12 +1,18 @@
 {
-  "name": "TrackCal — Food & Nutrition Journal",
+  "id": "/",
+  "name": "TrackCal: food, fitness and habits",
   "short_name": "TrackCal",
-  "description": "Review meals, plan around your pantry and build daily habits.",
+  "description": "Log Indian and international food in a tap, follow camera-counted workouts with a 3D coach, and build habits that stick, in 16 languages.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "en",
+  "dir": "auto",
+  "categories": ["health", "fitness", "food", "lifestyle"],
   "background_color": "#f8f5ee",
-  "theme_color": "#214c38",
+  "theme_color": "#0b7a6c",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -29,12 +35,24 @@
   ],
   "shortcuts": [
     {
-      "name": "Smart tools",
-      "url": "/tools"
+      "name": "Log food",
+      "url": "/scanner",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Classes",
+      "url": "/classes",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Habits and water",
+      "url": "/habits",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Offline journal",
-      "url": "/offline.html"
+      "url": "/offline.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
