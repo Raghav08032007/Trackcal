@@ -1,4 +1,5 @@
 {
+ "A TrackCal member": "ಒಬ್ಬ TrackCal ಸದಸ್ಯ",
  "A good day for a hard workout or a personal best.": "ಕಠಿಣ ವ್ಯಾಯಾಮ ಅಥವಾ ವೈಯಕ್ತಿಕ ದಾಖಲೆಗೆ ಒಳ್ಳೆಯ ದಿನ.",
  "A great night. Keep the same routine tonight.": "ಅದ್ಭುತ ರಾತ್ರಿ. ಇಂದು ರಾತ್ರಿಯೂ ಅದೇ ದಿನಚರಿ ಇರಲಿ.",
  "A lifestyle score from the last 7 days. It is not a medical assessment and does not use your blood results.": "ಕಳೆದ 7 ದಿನಗಳ ಜೀವನಶೈಲಿ ಅಂಕ. ಇದು ವೈದ್ಯಕೀಯ ಮೌಲ್ಯಮಾಪನವಲ್ಲ ಮತ್ತು ನಿಮ್ಮ ರಕ್ತ ಫಲಿತಾಂಶಗಳನ್ನು ಬಳಸುವುದಿಲ್ಲ.",
@@ -88,6 +89,8 @@
  "That dose isn’t one of the usual steps for this medicine. Please check your prescription.": "ಈ ಡೋಸ್ ಈ ಔಷಧದ ಸಾಮಾನ್ಯ ಹಂತಗಳಲ್ಲಿ ಒಂದಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಚೀಟಿ ಪರಿಶೀಲಿಸಿ.",
  "That isn’t a safe way to eat. A safe pace is up to 1 kg a week, with regular meals and at least 1,200 kcal a day. Tell me your goal and I’ll help you plan meals that get you there steadily.": "ಇದು ಸುರಕ್ಷಿತ ಆಹಾರ ಕ್ರಮವಲ್ಲ. ಸುರಕ್ಷಿತ ವೇಗ ವಾರಕ್ಕೆ ಹೆಚ್ಚೆಂದರೆ 1 ಕೆಜಿ, ನಿಯಮಿತ ಊಟ ಮತ್ತು ದಿನಕ್ಕೆ ಕನಿಷ್ಠ 1,200 kcal ಜೊತೆಗೆ. ನಿಮ್ಮ ಗುರಿ ಹೇಳಿ, ನಿಧಾನವಾಗಿ ಅಲ್ಲಿಗೆ ತಲುಪಿಸುವ ಊಟ ಯೋಜಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.",
  "That request is too large.": "ಈ ವಿನಂತಿ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ.",
+ "The class leaderboard is unavailable right now. Your workout is saved; retry in a moment.": "ತರಗತಿ ಲೀಡರ್‌ಬೋರ್ಡ್ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ವ್ಯಾಯಾಮ ಉಳಿಸಲಾಗಿದೆ; ಸ್ವಲ್ಪ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+ "The moves must add up to the total reps.": "ಪ್ರತಿ ಚಲನೆಯ ರೆಪ್‌ಗಳ ಮೊತ್ತ ಒಟ್ಟು ರೆಪ್‌ಗಳಿಗೆ ಸಮನಾಗಿರಬೇಕು.",
  "This needs a doctor now, not an app. Please stop, sit down and call your local emergency number (112 in India), or ask someone to take you to a doctor straight away.": "ಇದಕ್ಕೆ ಈಗಲೇ ವೈದ್ಯರು ಬೇಕು, ಆ್ಯಪ್ ಅಲ್ಲ. ದಯವಿಟ್ಟು ನಿಲ್ಲಿಸಿ, ಕುಳಿತುಕೊಳ್ಳಿ ಮತ್ತು ನಿಮ್ಮ ಸ್ಥಳೀಯ ತುರ್ತು ಸಂಖ್ಯೆಗೆ (ಭಾರತದಲ್ಲಿ 112) ಕರೆ ಮಾಡಿ, ಅಥವಾ ನಿಮ್ಮನ್ನು ತಕ್ಷಣ ವೈದ್ಯರ ಬಳಿ ಕರೆದೊಯ್ಯಲು ಯಾರನ್ನಾದರೂ ಕೇಳಿ.",
  "This week is much bigger than your recent weeks. Big jumps are when injuries happen most, so keep the next few days easy.": "ಈ ವಾರ ಇತ್ತೀಚಿನ ವಾರಗಳಿಗಿಂತ ತುಂಬಾ ಹೆಚ್ಚು. ದೊಡ್ಡ ಜಿಗಿತಗಳಲ್ಲೇ ಗಾಯಗಳು ಹೆಚ್ಚು, ಆದ್ದರಿಂದ ಮುಂದಿನ ಕೆಲವು ದಿನ ಹಗುರವಾಗಿರಿ.",
  "Time for your weight-loss medicine, as your doctor prescribed. Mark it on the medicine page when it’s done.": "ವೈದ್ಯರು ಸೂಚಿಸಿದ ತೂಕ ಇಳಿಸುವ ಔಷಧದ ಸಮಯ. ತೆಗೆದುಕೊಂಡ ನಂತರ ಔಷಧ ಪುಟದಲ್ಲಿ ಗುರುತಿಸಿ.",
@@ -108,6 +111,7 @@
  "Woken in the night? Keep the room dark and cool, and avoid tea, coffee and heavy meals late in the day.": "ರಾತ್ರಿ ಎಚ್ಚರವಾಯಿತೇ? ಕೋಣೆ ಕತ್ತಲು ಮತ್ತು ತಂಪಾಗಿರಲಿ, ಸಂಜೆ ಚಹಾ, ಕಾಫಿ ಮತ್ತು ಭಾರೀ ಊಟ ಬೇಡ.",
  "Yoga practice": "ಯೋಗ ಅಭ್ಯಾಸ",
  "Yogurt, fruit and oats": "ಮೊಸರು, ಹಣ್ಣು ಮತ್ತು ಓಟ್ಸ್",
+ "You": "ನೀವು",
  "You can mark it done on its day.": "ಅದರ ದಿನದಂದೇ ಮುಗಿದಿದೆ ಎಂದು ಗುರುತಿಸಬಹುದು.",
  "You have reached your target weight, so this keeps you there.": "ನೀವು ಗುರಿ ತೂಕ ತಲುಪಿದ್ದೀರಿ, ಆದ್ದರಿಂದ ಇದು ನಿಮ್ಮನ್ನು ಅಲ್ಲೇ ಇಡುತ್ತದೆ.",
  "You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.": "ಇಂದು ನಿಮ್ಮ {goal} ml ನೀರಿನಲ್ಲಿ {today} ಕುಡಿದಿದ್ದೀರಿ. ಈಗ ಒಂದು ಲೋಟ ಕುಡಿದರೆ ವೇಗ ಸರಿಯಿರುತ್ತದೆ.",

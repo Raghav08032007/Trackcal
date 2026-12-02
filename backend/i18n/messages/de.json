@@ -1,4 +1,5 @@
 {
+ "A TrackCal member": "Ein TrackCal-Mitglied",
  "A good day for a hard workout or a personal best.": "Ein guter Tag für ein hartes Training oder eine persönliche Bestleistung.",
  "A great night. Keep the same routine tonight.": "Eine tolle Nacht. Behalte heute dieselbe Routine bei.",
  "A lifestyle score from the last 7 days. It is not a medical assessment and does not use your blood results.": "Ein Lebensstil-Wert aus den letzten 7 Tagen. Keine medizinische Beurteilung, und deine Blutwerte fließen nicht ein.",
@@ -85,6 +86,8 @@
  "That dose isn’t one of the usual steps for this medicine. Please check your prescription.": "Diese Dosis ist keine der üblichen Stufen dieses Medikaments. Bitte prüfe dein Rezept.",
  "That isn’t a safe way to eat. A safe pace is up to 1 kg a week, with regular meals and at least 1,200 kcal a day. Tell me your goal and I’ll help you plan meals that get you there steadily.": "Das ist keine sichere Art zu essen. Ein sicheres Tempo ist höchstens 1 kg pro Woche, mit regelmäßigen Mahlzeiten und mindestens 1.200 kcal am Tag. Sag mir dein Ziel, und ich helfe dir, Mahlzeiten zu planen, die dich Schritt für Schritt dorthin bringen.",
  "That request is too large.": "Diese Anfrage ist zu groß.",
+ "The class leaderboard is unavailable right now. Your workout is saved; retry in a moment.": "Die Bestenliste des Kurses ist gerade nicht verfügbar. Dein Training ist gespeichert; versuch es gleich noch einmal.",
+ "The moves must add up to the total reps.": "Die Wiederholungen der einzelnen Übungen müssen zusammen die Gesamtzahl ergeben.",
  "This needs a doctor now, not an app. Please stop, sit down and call your local emergency number (112 in India), or ask someone to take you to a doctor straight away.": "Das braucht jetzt einen Arzt, keine App. Bitte hör auf, setz dich hin und ruf die örtliche Notrufnummer an (112 in Deutschland und Indien), oder bitte jemanden, dich sofort zu einem Arzt zu bringen.",
  "This week is much bigger than your recent weeks. Big jumps are when injuries happen most, so keep the next few days easy.": "Diese Woche ist viel intensiver als deine letzten. Bei großen Sprüngen passieren die meisten Verletzungen, also mach die nächsten Tage locker.",
  "Time for your weight-loss medicine, as your doctor prescribed. Mark it on the medicine page when it’s done.": "Zeit für dein Abnehm-Medikament, wie verordnet. Trag es auf der Medikamentenseite ein, wenn es erledigt ist.",
@@ -105,6 +108,7 @@
  "Woken in the night? Keep the room dark and cool, and avoid tea, coffee and heavy meals late in the day.": "Nachts aufgewacht? Halte das Zimmer dunkel und kühl und meide spät am Tag Tee, Kaffee und schwere Mahlzeiten.",
  "Yoga practice": "Yoga-Übung",
  "Yogurt, fruit and oats": "Joghurt, Obst und Haferflocken",
+ "You": "Du",
  "You can mark it done on its day.": "Du kannst es an seinem Tag als erledigt markieren.",
  "You have reached your target weight, so this keeps you there.": "Du hast dein Zielgewicht erreicht, das hier hält dich dort.",
  "You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.": "Du hast heute {today} von deinen {goal} ml Wasser getrunken. Ein Glas jetzt hält dich im Tempo.",

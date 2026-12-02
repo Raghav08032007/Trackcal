@@ -1,4 +1,5 @@
 {
+ "A TrackCal member": "ایک TrackCal رکن",
  "A good day for a hard workout or a personal best.": "سخت ورزش یا ذاتی ریکارڈ کے لیے اچھا دن۔",
  "A great night. Keep the same routine tonight.": "زبردست رات۔ آج رات بھی وہی معمول رکھیں۔",
  "A lifestyle score from the last 7 days. It is not a medical assessment and does not use your blood results.": "پچھلے 7 دنوں کا طرزِ زندگی اسکور۔ یہ طبی تشخیص نہیں اور آپ کے خون کے نتائج استعمال نہیں کرتا۔",
@@ -85,6 +86,8 @@
  "That dose isn’t one of the usual steps for this medicine. Please check your prescription.": "یہ خوراک اس دوا کے معمول کے درجوں میں سے نہیں ہے۔ براہِ کرم اپنا نسخہ دیکھیں۔",
  "That isn’t a safe way to eat. A safe pace is up to 1 kg a week, with regular meals and at least 1,200 kcal a day. Tell me your goal and I’ll help you plan meals that get you there steadily.": "یہ کھانے کا محفوظ طریقہ نہیں ہے۔ محفوظ رفتار ہفتے میں زیادہ سے زیادہ 1 کلو ہے، باقاعدہ کھانے اور دن میں کم از کم 1,200 kcal کے ساتھ۔ اپنا ہدف بتائیں، میں ایسا کھانا پلان کرنے میں مدد کروں گا جو آپ کو آہستہ آہستہ وہاں پہنچائے۔",
  "That request is too large.": "یہ درخواست بہت بڑی ہے۔",
+ "The class leaderboard is unavailable right now. Your workout is saved; retry in a moment.": "کلاس لیڈر بورڈ ابھی دستیاب نہیں۔ آپ کی ورزش محفوظ ہے؛ تھوڑی دیر میں دوبارہ کوشش کریں۔",
+ "The moves must add up to the total reps.": "ہر موو کے ریپس کا مجموعہ کل ریپس کے برابر ہونا چاہیے۔",
  "This needs a doctor now, not an app. Please stop, sit down and call your local emergency number (112 in India), or ask someone to take you to a doctor straight away.": "اس کے لیے ابھی ڈاکٹر کی ضرورت ہے، ایپ کی نہیں۔ براہِ کرم رک جائیں، بیٹھ جائیں اور اپنا مقامی ایمرجنسی نمبر ملائیں (بھارت میں 112، پاکستان میں 1122)، یا کسی سے کہیں کہ آپ کو فوراً ڈاکٹر کے پاس لے جائے۔",
  "This week is much bigger than your recent weeks. Big jumps are when injuries happen most, so keep the next few days easy.": "یہ ہفتہ آپ کے حالیہ ہفتوں سے کہیں زیادہ ہے۔ بڑی چھلانگوں پر چوٹیں زیادہ لگتی ہیں، اس لیے اگلے چند دن ہلکے رکھیں۔",
  "Time for your weight-loss medicine, as your doctor prescribed. Mark it on the medicine page when it’s done.": "ڈاکٹر کی تجویز کردہ وزن کم کرنے کی دوا کا وقت ہو گیا۔ لینے کے بعد دوا کے صفحے پر درج کریں۔",
@@ -105,6 +108,7 @@
  "Woken in the night? Keep the room dark and cool, and avoid tea, coffee and heavy meals late in the day.": "رات کو جاگ گئے؟ کمرہ اندھیرا اور ٹھنڈا رکھیں، اور دن کے آخر میں چائے، کافی اور بھاری کھانا نہ لیں۔",
  "Yoga practice": "یوگا کی مشق",
  "Yogurt, fruit and oats": "دہی، پھل اور جئی",
+ "You": "آپ",
  "You can mark it done on its day.": "آپ اسے اسی دن مکمل نشان زد کر سکتے ہیں۔",
  "You have reached your target weight, so this keeps you there.": "آپ اپنے ہدف وزن تک پہنچ گئے ہیں، اس لیے یہ آپ کو وہیں رکھتا ہے۔",
  "You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.": "آج آپ نے اپنے {goal} ml پانی میں سے {today} پیا ہے۔ ابھی ایک گلاس آپ کو رفتار پر رکھے گا۔",

@@ -21,10 +21,11 @@ await server.listen();
 const SCREENS = ['/', '/journal', '/food', '/nutrition', '/food-library', '/barcode', '/scanner', '/describe', '/menu', '/recipes', '/meal-plans', '/tools',
   '/fasting', '/move', '/workouts', '/workouts/camera', '/workouts/gps', '/workouts/holds', '/workouts/muscles', '/yoga', '/programs', '/plan', '/routine',
   '/recovery', '/progress', '/weekly', '/tracker', '/activities', '/segments', '/play', '/play/sports', '/feed', '/communities', '/events', '/challenges',
-  '/coach', '/health', '/medicine', '/habits', '/sleep', '/me', '/me/character', '/account', '/premium', '/accuracy', '/body-preview', '/guide', '/help', '/privacy', '/terms', '/credits'];
+  '/coach', '/health', '/medicine', '/habits', '/sleep', '/classes', '/me', '/me/character', '/account', '/premium', '/accuracy', '/body-preview', '/guide', '/help', '/privacy', '/terms', '/credits'];
 
 const browser = await chromium.launch({executablePath: config.chrome, headless: true});
-const ctx = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 1});
+// SCHEME=dark runs it with the phone in dark mode; SHOTS=<folder> saves a screenshot of every screen for a look by eye.
+const ctx = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: process.env.SCHEME === 'dark' ? 'dark' : 'light'});
 // LOCALE=hi or ar (right to left) runs the same audit as someone who picked that language.
 if (process.env.LOCALE) await ctx.addInitScript(code => { try { localStorage.setItem('trackcal:locale', code); } catch { /* storage blocked */ } }, process.env.LOCALE);
 const page = await ctx.newPage();
@@ -80,6 +81,10 @@ try {
       const w = await api('POST', `personalization/days/${today}`, {set: {bed_time: '23:15', wake_time: '06:45', awakenings: 1, sleep_quality: 'good', resting_hr: 62}});
       const r = await api('GET', 'personalization/readiness?muscles=90'); const b = r.body ?? {};
       return [w.status === 200 && w.body?.sleep_hours === 7.5 && r.status === 200 && b.sleep?.score >= 70 && b.readiness?.score > 0 && b.report?.tip, `sleep ${b.sleep?.score}, readiness ${b.readiness?.score} (${b.readiness?.label}), XP ${w.body?.awarded_xp ?? 0}`]; }],
+    ['Move', 'Finish a class and see the leaderboard', async () => {
+      const w = await api('POST', 'classes/core-10/results', {reps: 90, seconds: 540, steps: [15, 10, 20, 20, 10, 5, 10]});
+      const b = w.body ?? {};
+      return [w.status === 200 && b.you?.reps === 90 && b.people >= 1 && b.top?.some(r => r.you), `saved ${w.status}, place ${b.you?.place} of ${b.people}`]; }],
     ['Body', 'Targets worked out', async () => { const r = await api('GET', 'personalization/targets'); return [r.status === 200 && r.body?.calories > 1000, `status ${r.status}, ${r.body?.calories} kcal`]; }],
     ['Move', 'Start the adventure (needed for workouts)', async () => { const r = await api('POST', 'adventure/initialize', {timezone: 'Asia/Kolkata'}); return [r.status === 200, `status ${r.status}`]; }],
     ['Move', 'Save a camera workout (squats)', async () => {
@@ -150,8 +155,23 @@ try {
       const unnamed = taps.filter(el => !nameOf(el) && !(el.tagName === 'INPUT' && ['checkbox', 'radio'].includes(el.type) && el.closest('label')));
       return {heading: document.querySelector('h1')?.textContent?.trim().slice(0, 60) || '', overflow: document.documentElement.scrollWidth - innerWidth, taps: taps.length,
         small: small.length, tiny: tiny.length, smallExamples: small.slice(0, 3).map(el => `${(nameOf(el) || el.tagName).slice(0, 24)} ${classOf(el)} ${Math.round(box(el).getBoundingClientRect().height)}px`), unnamed: unnamed.length,
-        words: (document.querySelector('main')?.innerText || '').split(/\s+/).length};
+        words: (document.querySelector('main')?.innerText || '').split(/\s+/).length, ...contrast()};
+      // Text clearly too faint against what is behind it (under 3:1; WCAG asks 4.5:1 for body text, 3:1 for large text). Only plain
+      // colour backgrounds are judged: text over a gradient or a picture is skipped.
+      function contrast() {
+        const rgb = c => (c.match(/[\d.]+/g) || []).map(Number), lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+        const behind = el => { for (let e = el; e; e = e.parentElement) { const st = getComputedStyle(e); if (st.backgroundImage !== 'none') return null; const c = rgb(st.backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > .9) return c; } return [255, 255, 255]; };
+        const faint = [];
+        for (const el of document.querySelectorAll('main *')) {
+          if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || !visible(el)) continue;
+          const st = getComputedStyle(el), fg = rgb(st.color), bg = behind(el); if (!bg || (fg[3] ?? 1) < .5) continue;
+          const [a, b] = [lum(fg), lum(bg)], ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+          if (ratio < 3) faint.push(`${el.textContent.trim().slice(0, 24)} ${ratio.toFixed(1)}:1`);
+        }
+        return {faint: faint.length, faintExamples: faint.slice(0, 3)};
+      }
     });
+    if (process.env.SHOTS) { mkdirSync(process.env.SHOTS, {recursive: true}); await page.screenshot({path: path.join(process.env.SHOTS, (route.slice(1).replace(/\//g, '-') || 'today') + '.png')}); }
     const row = {route, ms, ...check, crash: errors.slice(before).map(e => e.message), server: serverErrors.slice(beforeServer).map(e => `${e.status} ${e.api}`)};
     results.screens.push(row);
     console.log(`${route.padEnd(22)} ${ms}ms h1="${check.heading}" overflow=${check.overflow} small=${check.small}/${check.taps} unnamed=${check.unnamed}${row.crash.length ? ' CRASH ' + row.crash[0] : ''}${row.server.length ? ' SERVER ' + row.server.join(',') : ''}`);
@@ -171,11 +191,12 @@ const lines = [`# TrackCal end-to-end audit${process.env.LOCALE ? ` (${process.e
   `| Tap targets at least 24 px (WCAG 2.2 AA, the required level) | ${taps - tiny} of ${taps} | ${pct(taps - tiny, taps)} |`,
   `| Tap targets at least 44 px (AAA; Apple and Google guidance) | ${taps - small} of ${taps} | ${pct(taps - small, taps)} |`,
   `| Buttons and fields with a name (screen readers) | ${taps - unnamed} of ${taps} | ${pct(taps - unnamed, taps)} |`,
+  `| Screens with no text under 3:1 contrast (plain backgrounds) | ${s.filter(r => !r.faint).length} of ${s.length} | ${pct(s.filter(r => !r.faint).length, s.length)} |`,
   `| Screens usable within 3 s (dev server; production is faster) | ${s.filter(r => r.ms <= 3000).length} of ${s.length} | ${pct(s.filter(r => r.ms <= 3000).length, s.length)} |`,
   '', '## Features', '', '| Area | Feature | Result | Detail | Time |', '|---|---|---|---|---|',
   ...j.map(x => `| ${x.area} | ${x.name} | ${x.ok ? 'pass' : '**FAIL**'} | ${x.detail.replace(/\|/g, '/')} | ${(x.ms / 1000).toFixed(1)} s |`),
-  '', '## Screens', '', '| Screen | Heading | Load | Sideways scroll | Small tap targets | Unnamed controls | Problems |', '|---|---|---|---|---|---|---|',
-  ...s.map(r => `| ${r.route} | ${r.heading.replace(/\|/g, '/') || '**none**'} | ${(r.ms / 1000).toFixed(1)} s | ${r.overflow > 0 ? `**${r.overflow}px**` : 'none'} | ${r.small}/${r.taps}${r.smallExamples.length ? ' (' + r.smallExamples.join(', ').replace(/\|/g, '/') + ')' : ''} | ${r.unnamed} | ${[...r.crash.map(c => 'crash: ' + c), ...r.server.map(c => 'server ' + c)].join('; ').replace(/\|/g, '/') || '–'} |`)];
+  '', '## Screens', '', '| Screen | Heading | Load | Sideways scroll | Small tap targets | Unnamed controls | Faint text | Problems |', '|---|---|---|---|---|---|---|---|',
+  ...s.map(r => `| ${r.route} | ${r.heading.replace(/\|/g, '/') || '**none**'} | ${(r.ms / 1000).toFixed(1)} s | ${r.overflow > 0 ? `**${r.overflow}px**` : 'none'} | ${r.small}/${r.taps}${r.smallExamples.length ? ' (' + r.smallExamples.join(', ').replace(/\|/g, '/') + ')' : ''} | ${r.unnamed} | ${r.faint ? r.faint + ' (' + r.faintExamples.join(', ').replace(/\|/g, '/') + ')' : 'none'} | ${[...r.crash.map(c => 'crash: ' + c), ...r.server.map(c => 'server ' + c)].join('; ').replace(/\|/g, '/') || '–'} |`)];
 mkdirSync(path.dirname(OUT), {recursive: true});
 writeFileSync(OUT, lines.join('\n') + '\n');
 writeFileSync(OUT.replace(/\.md$/, '.json'), JSON.stringify(results, null, 1));

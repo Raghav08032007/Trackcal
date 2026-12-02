@@ -1547,3 +1547,17 @@ class SideEffectLog(Base):
     severity=Column(Integer,nullable=False)
     note=Column(String(200),nullable=True)
     created_at=Column(DateTime,nullable=False,default=_now)
+
+
+class ClassResult(Base):
+    """A finished follow-along class (Phase 9): total reps, time and reps per move, for the class leaderboard."""
+    __tablename__ = 'class_results'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    class_id = Column(String(40), nullable=False)
+    day = Column(String(10), nullable=False)
+    reps = Column(Integer, nullable=False)
+    seconds = Column(Integer, nullable=False)
+    steps = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    __table_args__ = (Index('ix_class_results_class_created', 'class_id', 'created_at'),)

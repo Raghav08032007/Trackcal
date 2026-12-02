@@ -3,7 +3,7 @@
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
 import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
-  BedDouble, Droplets, Pill, Trophy, UserRound, Utensils, Wand2, type LucideIcon } from "lucide-react";
+  BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, type LucideIcon } from "lucide-react";
 
 export type Destination = { href: string; title: string; text: string; icon: LucideIcon };
 export type Group = { title: string; items: Destination[] };
@@ -35,9 +35,10 @@ export const SECTIONS: Section[] = [
         { href: "/tools", title: "Recipe import and smart tools", text: "Bring in a recipe from a link, plan within a budget.", icon: Wand2 } ] } ] },
   { id: "move", label: "Move", href: "/move", icon: Activity,
     pages: [["/move", "Overview"], ["/workouts/muscles", "By muscle"], ["/workouts/camera", "Camera"], ["/workouts/gps", "Record"], ["/workouts", "Workouts"]],
-    also: ["/yoga", "/workouts/*", "/activities", "/activities/*", "/segments", "/segments/*", "/weekly", "/programs", "/recovery", "/plan", "/sleep"],
+    also: ["/yoga", "/workouts/*", "/activities", "/activities/*", "/segments", "/segments/*", "/weekly", "/programs", "/recovery", "/plan", "/sleep", "/classes"],
     groups: [
       { title: "Train", items: [
+        { href: "/classes", title: "Classes", text: "Follow your 3D coach: strength, HIIT, mobility and yoga, with every rep counted.", icon: Play },
         { href: "/workouts/muscles", title: "Plan by muscle", text: "Pick the muscles to train; get a plan that leaves out anything not suitable for your injuries.", icon: Search },
         { href: "/workouts/camera", title: "Camera workout and posture check", text: "Counts your reps and tells you, as you move, how to keep good posture.", icon: Camera },
         { href: "/workouts", title: "Your workouts", text: "Your sessions, sets and every workout you've done.", icon: Dumbbell },

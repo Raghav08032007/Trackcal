@@ -443,6 +443,25 @@ def medicine_routes(path):
         return error(msg('Your medicine record is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
+CLASSES = [('GET', r'[a-z0-9-]{2,40}/board'), ('POST', r'[a-z0-9-]{2,40}/results')]
+
+
+@bp.route('/classes/<path:path>', methods=['GET', 'POST'])
+def class_routes(path):
+    """Follow-along class results and leaderboards (routers/classes.py), signed in only."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in CLASSES): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(8_000, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        return forward(authenticated(method, '/classes/' + path, body))
+    except Exception:
+        return error(msg('The class leaderboard is unavailable right now. Your workout is saved; retry in a moment.'), 503)
+
+
 @bp.post('/health-photo')
 def health_photo():
     """A photo of a report, read by the AI only with the person's consent for this photo. The values come back for them to check

@@ -1,4 +1,5 @@
 {
+ "A TrackCal member": "એક TrackCal સભ્ય",
  "A good day for a hard workout or a personal best.": "સખત કસરત કે વ્યક્તિગત રેકોર્ડ માટે સારો દિવસ.",
  "A great night. Keep the same routine tonight.": "સરસ રાત. આજે રાત્રે પણ એ જ દિનચર્યા રાખો.",
  "A lifestyle score from the last 7 days. It is not a medical assessment and does not use your blood results.": "છેલ્લા 7 દિવસનો જીવનશૈલી સ્કોર. આ તબીબી મૂલ્યાંકન નથી અને તમારાં લોહીનાં પરિણામો વાપરતું નથી.",
@@ -88,6 +89,8 @@
  "That dose isn’t one of the usual steps for this medicine. Please check your prescription.": "આ ડોઝ આ દવાના સામાન્ય તબક્કાઓમાંથી એક નથી. કૃપા કરીને તમારી ચિઠ્ઠી તપાસો.",
  "That isn’t a safe way to eat. A safe pace is up to 1 kg a week, with regular meals and at least 1,200 kcal a day. Tell me your goal and I’ll help you plan meals that get you there steadily.": "આ ખાવાની સુરક્ષિત રીત નથી. સુરક્ષિત ગતિ અઠવાડિયે વધુમાં વધુ 1 કિલો છે, નિયમિત ભોજન અને દિવસે ઓછામાં ઓછી 1,200 kcal સાથે. તમારું લક્ષ્ય કહો, હું ધીમે ધીમે ત્યાં પહોંચાડે એવું ભોજન આયોજન કરવામાં મદદ કરીશ.",
  "That request is too large.": "આ વિનંતી બહુ મોટી છે.",
+ "The class leaderboard is unavailable right now. Your workout is saved; retry in a moment.": "ક્લાસ લીડરબોર્ડ હમણાં ઉપલબ્ધ નથી. તમારી કસરત સચવાઈ ગઈ છે; થોડી વારમાં ફરી પ્રયાસ કરો.",
+ "The moves must add up to the total reps.": "દરેક મૂવના રેપ્સનો સરવાળો કુલ રેપ્સ જેટલો હોવો જોઈએ.",
  "This needs a doctor now, not an app. Please stop, sit down and call your local emergency number (112 in India), or ask someone to take you to a doctor straight away.": "આ માટે અત્યારે ડૉક્ટરની જરૂર છે, ઍપની નહીં. કૃપા કરીને અટકો, બેસી જાઓ અને તમારો સ્થાનિક ઇમરજન્સી નંબર (ભારતમાં 112) લગાવો, અથવા કોઈને તરત તમને ડૉક્ટર પાસે લઈ જવા કહો.",
  "This week is much bigger than your recent weeks. Big jumps are when injuries happen most, so keep the next few days easy.": "આ અઠવાડિયું તાજેતરનાં અઠવાડિયાં કરતાં ઘણું વધારે છે. મોટા ઉછાળામાં જ સૌથી વધુ ઈજા થાય છે, તેથી આગલા થોડા દિવસ હળવા રાખો.",
  "Time for your weight-loss medicine, as your doctor prescribed. Mark it on the medicine page when it’s done.": "ડૉક્ટરે લખેલી વજન ઘટાડવાની દવાનો સમય થયો. લીધા પછી દવાના પેજ પર નોંધો.",
@@ -108,6 +111,7 @@
  "Woken in the night? Keep the room dark and cool, and avoid tea, coffee and heavy meals late in the day.": "રાત્રે જાગી ગયા? ઓરડો અંધારો અને ઠંડો રાખો, અને દિવસના અંતે ચા, કૉફી અને ભારે ભોજન ટાળો.",
  "Yoga practice": "યોગ અભ્યાસ",
  "Yogurt, fruit and oats": "દહીં, ફળ અને ઓટ્સ",
+ "You": "તમે",
  "You can mark it done on its day.": "તેને તેના દિવસે જ પૂર્ણ તરીકે ચિહ્નિત કરી શકો.",
  "You have reached your target weight, so this keeps you there.": "તમે લક્ષ્ય વજન સુધી પહોંચી ગયા છો, તેથી આ તમને ત્યાં જ રાખે છે.",
  "You've had {today} of your {goal} ml of water today. A glass now keeps you on pace.": "આજે તમે {goal} ml પાણીમાંથી {today} પીધું છે. હમણાં એક ગ્લાસ પીવાથી ગતિ જળવાશે.",

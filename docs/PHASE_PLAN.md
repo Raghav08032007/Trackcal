@@ -184,6 +184,40 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 10 progress (2 December 2026): the Play Store app
+
+| Done | Measured |
+|---|---|
+| An Android app (`mobile/android`, package `app.trackcal`) that opens the web app full screen as a Trusted Web Activity: splash screen in the brand colours, icons, notifications permission, file sharing; signing from a key that stays on your computer | Builds (`app-debug.apk`, 0.5 MB); on the Pixel 8 emulator it opens, shows the splash and loads TrackCal |
+| `tools/android/assetlinks.mjs` writes `/.well-known/assetlinks.json` from the signing key's fingerprint, so Android confirms the site and app belong together | Needs your domain and key |
+| The web app's manifest: id, categories, theme colour, shortcuts | Checked |
+| `docs/PLAY_STORE.md`: the store listing and the Data safety answers (account deletion: Me → Account → "Close my account") | Draft |
+
+Still open (yours): a Play developer account (US$25 once), a domain with HTTPS, making and safely keeping the upload key
+(`mobile/android/README.md`, step 2), then `bundleRelease` and the Play Console checklist.
+
+## Camera accuracy (30 November – 2 December 2026): any angle, closer and further, lenient counting
+
+Measured by replaying the real pose model's output (the video bench's `--dump`) through the counter: 24 videos of the 3D coach from
+the front, at 45 degrees and side-on, and 10 of it stepping back to 65% size or 20% closer mid-set. Counted right = within one rep.
+
+| Done | Measured |
+|---|---|
+| Joint angles from any camera angle: the on-screen angle and the model's 3D angle are both watched, and when neither reaches the targets (a limb bending towards the camera, the 3D angle squashed) the one moving more is rescaled to the person's own range. Only a clear movement (40 degrees and more) that misses the top as well is ever stretched, so a fidget, a guard hand or a shallow rep never is | Fixed angles 79 to 96% right (only bench at 45 degrees off); a half rep still never counts; the sports games and every look-alike pair still pass |
+| Stepping closer or back: an arm's reach is measured against the body's size in the picture (from the model's 3D points), so a straight arm still reads straight at any distance; head out of the top of the picture while the arm is in full view still counts (never for the small made-up body the model draws over someone far too close) | Step back: 5 of 5 right (were 1 of 5). 20% closer: 5 of 5 right (were 0 of 5) |
+| Lenient counting: a rep that comes within 4 degrees of the bottom counts, with a gentle tip ("Counted. Next time go a little deeper…"); a slightly-off shape counts with a tip; what tells one exercise from another still decides | Unit tests; the personal-range test's "before learning" limit moved from under 50% to under 65% of shallow reps counted, as intended |
+| Hinges from an angle: the feet are judged on the steadier foot (the model's ankle points wander when the torso hides the lower legs); a good morning (hands at the shoulders) is told from a Romanian deadlift or deadlift (hands hanging) by the hands' distance from the shoulders in 3D | Good morning at 45 and 90 degrees and Romanian deadlift at 45 degrees from 0-3 to 6 of 6; each counted only as itself at every angle |
+| The model's own half-second dropouts (nobody found while the person is still there, lying on a bench head-on) no longer end the rep; a hidden body keeps the strict 0.6 s | Bench head-on 4 to 5 of 6; the occlusion safety tests pass |
+| Getting into the frame says which way to move: across (with an arrow on the right side of the mirrored preview), tilt the camera up or down, or step back; the guide comes back mid-set when you drift out ("Come back into the picture") | Unit tests on example poses; not yet tried on a live camera |
+| Wrist tip: a weight-bearing wrist bent well back for 0.7 s during a press, curl, row or bench gets "Keep your wrists straight". The pose model has three points per hand, not the fingers, so this is the hand check it can make | A straight wrist read as bent in at most 4% of frames over 18 real-model videos; no false alarms in 194 clean simulated sets |
+| All new messages in 16 languages (drafts) | Translation tests pass |
+
+**Scores:** fixed angles 96; telling look-alikes apart 100; stepping closer or back 100 (10 of 10); wrist tip 75 (not yet seen on a
+real bent wrist); walking out of the frame and back not measured (the 3D coach can't be recorded leaving the picture on this PC).
+
+Still open: real phone videos (bench, curl, press; walking out and back) to confirm on people instead of the 3D coach; bench at 45
+degrees (the model often loses someone lying down seen diagonally: the tips already say film it from the side).
+
 ## Phase 8 progress (29 November 2026): sleep, heart rate and readiness
 
 | Done | Measured |

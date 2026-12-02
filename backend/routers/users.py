@@ -24,7 +24,7 @@ class WorkspaceBackup(BaseModel):
         if len(json.dumps(entries)) > 900000 or len(entries) > 1500:
             raise HTTPException(413, "Backup exceeds the size limit")
         for key, value in entries.items():
-            if not re.fullmatch(r"trackcal:(play:(calm|character|theme|motion|sport-seconds|sport-sound)|appearance|comfort|reminders|preferences|journal:\d{4}-\d{2}-\d{2}|wellness:\d{4}-\d{2}-\d{2}|target:[a-zA-Z_]+|burn:\d{4}-\d{2}-\d{2}|recipe:(name|servings|ingredients)|guide:done|companion-offset|my-gear|grocery-store|habit-course|demo:(angles|model)|studio:(recipes|pantry|shopping|workouts|plans|circuits|circuit-run|fast|next-targets|program-days|checkins))", key):
+            if not re.fullmatch(r"trackcal:(play:(calm|character|theme|motion|sport-seconds|sport-sound)|appearance|comfort|reminders|preferences|journal:\d{4}-\d{2}-\d{2}|wellness:\d{4}-\d{2}-\d{2}|target:[a-zA-Z_]+|burn:\d{4}-\d{2}-\d{2}|recipe:(name|servings|ingredients)|guide:done|companion-offset|my-gear|grocery-store|habit-course|rest-seconds|rest-sound|demo:(angles|model)|studio:(recipes|pantry|shopping|workouts|plans|circuits|circuit-run|fast|next-targets|program-days|checkins))", key):
                 raise HTTPException(422, "Unsupported workspace key")
             def check(node, depth=0):
                 if depth > 8:
@@ -251,6 +251,7 @@ ACCOUNT_RECORDS = [
     ('medicine_courses', models.MedicineCourse, ()),     # the weight-loss medicine companion (Phase 5)
     ('medicine_doses', models.MedicineDose, ()),
     ('side_effects', models.SideEffectLog, ()),
+    ('class_results', models.ClassResult, ()),
 ]
 EXPORTED_TABLES = {
     'users', 'meal_logs', 'recipes', 'user_profiles', 'user_settings', 'water_entries', 'custom_foods', 'user_workspaces',
