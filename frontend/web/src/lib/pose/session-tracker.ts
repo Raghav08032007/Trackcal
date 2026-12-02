@@ -27,7 +27,7 @@ export class SessionTracker{
  }
  replays(){return {best:this.best,worst:this.counter.reps>1?this.worst:null};}
  /** The whole body, for telling this exercise from any other. Nothing here is kept beyond the rep in progress. */
- private body(frame:PoseFrame){const p=normalize(frame);if(!p)return undefined;const b=readBody(p,this.longest);if(!Number.isNaN(b.tilt))this.longest=Math.max(this.longest*.9995,b.scale);return b;}
+ private body(frame:PoseFrame){const p=normalize(frame);if(!p)return undefined;const b=readBody(p,this.longest,frame.worldLandmarks?.[0]);if(!Number.isNaN(b.tilt))this.longest=Math.max(this.longest*.9995,b.scale);return b;}
  pause(){this.paused=true;this.counter.resetMovement();this.analyzer.reset();}
  resume(){this.paused=false;this.counter.resetMovement();this.analyzer.reset();}
  reset(){this.counter.reset();this.analyzer.reset();this.trail=[];this.best=null;this.worst=null;this.longest=0;this.quality=0;this.samples=0;this.low=0;this.last=-Infinity;this.first=-Infinity;}

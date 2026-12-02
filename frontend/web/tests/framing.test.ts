@@ -56,4 +56,26 @@ describe("getting in position before counting", () => {
     expect(failing(frame([person()]), "curl")).not.toContain("angle");    // curls count from any view
     expect(failing(frame([sideOn]), "raise")).toContain("angle");         // side arm raises need the front view
   });
+
+  it("says which way to move: cut off at one side is a step across, with the arrow towards the middle", () => {
+    const off = checkFraming(frame([person(0.8, 0.07)]), EXERCISE_CONFIG.squat);   // standing far to the left of the picture
+    expect(off.ready).toBe(false);
+    expect(off.shift).toEqual({ x: 1, y: 0 });
+    expect(off.checks.find(c => !c.ok)?.tip).toMatch(/side/);
+    expect(checkFraming(frame([person(0.8, 1.1)]), EXERCISE_CONFIG.squat).shift).toEqual({ x: -1, y: 0 });
+    // Only the side being counted has to fit: half of the far shoulder past the edge still counts
+    expect(checkFraming(frame([person(0.8, 0.93)]), EXERCISE_CONFIG.squat).ready).toBe(true);
+  });
+
+  it("head above the picture: tilt up; feet below it: tilt down; cut off top and bottom: only stepping back helps", () => {
+    const high = checkFraming(frame([person(0.8, 0.5, -0.06)]), EXERCISE_CONFIG.squat);
+    expect(high.shift).toEqual({ x: 0, y: -1 });
+    expect(high.checks.find(c => !c.ok)?.tip).toMatch(/tilt the camera up/);
+    expect(checkFraming(frame([person(0.8, 0.5, 0.27)]), EXERCISE_CONFIG.calf).shift).toEqual({ x: 0, y: 1 });   // calf raises need the feet
+    expect(checkFraming(frame([person(1.6, 0.5, -0.35)]), EXERCISE_CONFIG.squat).shift).toBeUndefined();
+  });
+
+  it("no arrow when the person is in place", () => {
+    expect(checkFraming(frame([person()]), EXERCISE_CONFIG.squat).shift).toBeUndefined();
+  });
 });

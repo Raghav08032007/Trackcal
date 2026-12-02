@@ -26,7 +26,9 @@ function head(p: Vec[], chest: Vec, up: Vec, forward: Vec) {
   p[0] = add(h, mul(forward, .09));
   for (const [i, dx] of [[1, -.03], [2, -.04], [3, -.05], [4, .03], [5, .04], [6, .05], [7, -.08], [8, .08], [9, -.025], [10, .025]] as const) p[i] = add(add(h, [dx, i === 9 || i === 10 ? -.04 : .03, 0]), mul(forward, i >= 7 && i <= 8 ? -.02 : .07));
 }
-function hands(p: Vec[]) { for (const side of [0, 1]) for (const [j, d] of [[17, .06], [19, .07], [21, .04]] as const) p[j + side] = add(p[15 + side], [side ? .01 : -.01, -d * .3, d * .4]); }
+/** The hand carries on along the forearm, as a straight wrist does (the live coach's wrist tip watches forearm to knuckle). */
+function hands(p: Vec[]) { for (const side of [0, 1]) { const e = p[13 + side], w = p[15 + side], f = [w[0] - e[0], w[1] - e[1], w[2] - e[2]], l = Math.hypot(f[0], f[1], f[2]) || 1;
+  for (const [j, d] of [[17, .06], [19, .07], [21, .04]] as const) p[j + side] = add(w, [f[0] / l * d + (side ? .01 : -.01), f[1] / l * d, f[2] / l * d]); } }
 
 /** Standing lunge. Feet on the floor at their own positions (z forward); the hips drop by `drop` of the way to the bottom. */
 export function lungeBody(b: Build, frontZ: number, backZ: number, drop: number, lead: 0 | 1, arms: "hips" | "down"): Vec[] {

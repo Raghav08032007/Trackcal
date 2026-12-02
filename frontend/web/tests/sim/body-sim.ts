@@ -63,7 +63,9 @@ export function body3d(b: Build, s: Stance): Vec[] {
       default: elbow = add(sh, [sign * .03, -b.upperArm, 0]); wrist = add(elbow, [0, -b.forearm, .02]);
     }
     p[13 + side] = elbow; p[15 + side] = wrist;
-    for (const [j, d] of [[17, .06], [19, .07], [21, .04]] as const) p[j + side] = add(wrist, [sign * .01, -d * .5, d * .4]);
+    // The hand carries on along the forearm, as a straight wrist does (the live coach's wrist tip watches forearm-to-knuckle).
+    const fx = wrist[0] - elbow[0], fy = wrist[1] - elbow[1], fz = wrist[2] - elbow[2], fl = Math.hypot(fx, fy, fz) || 1;
+    for (const [j, d] of [[17, .06], [19, .07], [21, .04]] as const) p[j + side] = add(wrist, [fx / fl * d + sign * .01, fy / fl * d, fz / fl * d]);
   }
   return p;
 }
@@ -94,13 +96,30 @@ export function observe(points: Vec[], cam: Camera, noise: Noise, r: ReturnType<
   if (r.next() < noise.dropRate) return null;
   const shot = film(points, cam, aim), yaw = rad(cam.yaw);
   const towards: Vec = [Math.sin(yaw), 0, Math.cos(yaw)];
+  // The model's hand points move with its wrist point (they come from the same patch of the picture), so hand jitter follows the
+  // wrist's, with a little of its own. The same random draws as before, so every other simulated set is unchanged.
+  const wristJit: Record<number, [number, number]> = {};
   return shot.map((pt, i) => {
     const out = pt.x < 0 || pt.x > 1 || pt.y < 0 || pt.y > 1;
     const side = i >= 11 ? (i % 2 === 1 ? -1 : 1) : 0;                       // left joints are odd
     const facing = side ? side * towards[0] : 0;                            // > 0: this side turned towards the camera
     let vis = .97 - (facing < -.5 ? .2 : 0) - (out ? .75 : 0);
     if (r.next() < noise.flicker) vis -= r.range(.2, .5);
-    const j = noise.jitter * (i >= 15 && i <= 22 ? 1.6 : 1);
-    return { x: pt.x + r.gauss() * j, y: pt.y + r.gauss() * j, z: 0, visibility: Math.max(0, Math.min(1, vis)), presence: Math.max(0, Math.min(1, vis + .02)) };
+    const j = noise.jitter * (i >= 15 && i <= 22 ? 1.6 : 1), gx = r.gauss() * j, gy = r.gauss() * j;
+    if (i === 15 || i === 16) wristJit[i] = [gx, gy];
+    const w = i >= 17 && i <= 22 ? wristJit[i % 2 ? 15 : 16] : undefined, [dx, dy] = w ? [w[0] + gx * .25, w[1] + gy * .25] : [gx, gy];
+    return { x: pt.x + dx, y: pt.y + dy, z: 0, visibility: Math.max(0, Math.min(1, vis)), presence: Math.max(0, Math.min(1, vis + .02)) };
+  });
+}
+
+/** What the pose model reports as world landmarks: metres, centred between the hips, turned to the camera's view (x right, y down,
+ *  z away), with more noise in depth than across, and depth squashed by `depthScale` (a single camera under-reads depth). */
+export function observeWorld(points: Vec[], cam: Camera, r: ReturnType<typeof rng>, depthScale = .8, aim = .9): Landmark[] {
+  const yaw = rad(cam.yaw), eye: Vec = [Math.sin(yaw) * cam.distance + (cam.pan ?? 0), cam.height, Math.cos(yaw) * cam.distance];
+  const fwd = norm(sub([0, aim, 0], eye)), right = norm(cross(fwd, [0, 1, 0])), up = cross(right, fwd);
+  const hips: Vec = [(points[23][0] + points[24][0]) / 2, (points[23][1] + points[24][1]) / 2, (points[23][2] + points[24][2]) / 2];
+  return points.map((pt, i) => {
+    const d = sub(pt, hips), j = i >= 15 && i <= 22 ? 1.6 : 1;
+    return { x: dot(d, right) + r.gauss() * .012 * j, y: -dot(d, up) + r.gauss() * .012 * j, z: dot(d, fwd) * depthScale + r.gauss() * .04 * j, visibility: .97, presence: .99 };
   });
 }

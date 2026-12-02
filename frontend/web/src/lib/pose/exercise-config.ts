@@ -33,6 +33,8 @@ export type ExerciseConfig={
  required:[number[],number[]];
  up:number;down:number;hysteresis:number;
  minRangeDeg:number;minRepMs:number;maxRepMs:number;minDwellMs:number;minVisibility:number;
+ /** Beginner and intermediate: a rep that comes within a few degrees of the bottom still counts, with a tip (Advanced keeps the target). */
+ lenient?:boolean;
  /** One-Euro filter on the angle: lower minCutoff smooths more, higher beta reacts faster to quick moves. */
  smoothing:{minCutoff:number;beta:number};
  camera:{view:'side';distance:string};tips:string[];experimental:boolean;
@@ -319,7 +321,7 @@ localized(Object.values(EXERCISE_CONFIG), ["title", "cues", "tips"]);
 localized(Object.values(EXERCISE_CONFIG).map(c => c.camera), ["distance"]);
 /** Harder levels ask for a fuller range of motion: a straighter top and a deeper bottom. Beginner is the base config. */
 export const EXERCISE_LEVELS:Record<ExerciseLevel,{title:string;up:number;down:number}>={beginner:{title:msg("Beginner"),up:0,down:0},intermediate:{title:msg("Intermediate"),up:5,down:10},advanced:{title:msg("Advanced"),up:10,down:20}};
-export const withLevel=(config:ExerciseConfig,level:ExerciseLevel):ExerciseConfig=>({...config,up:Math.min(176,config.up+EXERCISE_LEVELS[level].up),down:Math.max(config.down*.6,config.down-EXERCISE_LEVELS[level].down)});  // small movements keep a reachable target
+export const withLevel=(config:ExerciseConfig,level:ExerciseLevel):ExerciseConfig=>({...config,lenient:level!=='advanced',up:Math.min(176,config.up+EXERCISE_LEVELS[level].up),down:Math.max(config.down*.6,config.down-EXERCISE_LEVELS[level].down)});  // small movements keep a reachable target
 /** Why a movement cycle was not counted, and what to tell the person. */
 export const REJECTION_TIPS={
  too_shallow:msg("Not counted: go a little deeper if it feels comfortable."),

@@ -14,6 +14,9 @@ export type Body={
  wristUp:number;wristLow:number;
  /** How far the nearest hand is from the chest. */
  wristChest:number;
+ /** The nearer hand's distance from its shoulder in 3D, in torso lengths (NaN without the model's world landmarks): about 0.5 with
+  *  the hands at the shoulders, about 1 with the arms hanging, from any camera angle. */
+ handReach:number;
  /** Feet apart across the picture, and how far one foot sits above the other in it. */
  stance:number;footStep:number;
  /** Shoulder width. Facing the camera it is about two thirds of the torso; side-on it nearly vanishes. */
@@ -32,7 +35,7 @@ const SEEN=.5;
 const low=(a:number,b:number)=>Number.isNaN(a)?b:Number.isNaN(b)?a:Math.min(a,b);
 const high=(a:number,b:number)=>Number.isNaN(a)?b:Number.isNaN(b)?a:Math.max(a,b);
 const middle=(a:Landmark|null,b:Landmark|null)=>a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:a||b;
-export function readBody(p:Landmark[],longest:number):Body{
+export function readBody(p:Landmark[],longest:number,w?:Landmark[]|null):Body{
  const at=(id:number)=>{const l=p[id];return l&&(l.visibility??0)>=SEEN&&(l.presence??1)>=SEEN&&l.y>.01&&l.y<.97?l:null;};
  const part=(name:BodyPart):[Landmark|null,Landmark|null]=>[at(IDS[name][0]),at(IDS[name][1])];
  const points={shoulders:part('shoulders'),elbows:part('elbows'),wrists:part('wrists'),hips:part('hips'),knees:part('knees'),ankles:part('ankles')};
@@ -49,9 +52,14 @@ export function readBody(p:Landmark[],longest:number):Body{
  const [ankleA,ankleB]=points.ankles;
  return {tilt:s&&h?Math.atan2(Math.abs(s.x-h.x),Math.abs(s.y-h.y))*180/Math.PI:NaN,torso:Number.isNaN(length)||!longest?NaN:length/Math.max(longest,length),
   knee:low(knees[0],knees[1]),kneeWide:high(knees[0],knees[1]),kneeGap:Math.abs(knees[0]-knees[1]),hip:low(hips[0],hips[1]),hipWide:high(hips[0],hips[1]),hipGap:Math.abs(hips[0]-hips[1]),elbow:low(elbows[0],elbows[1]),elbowWide:high(elbows[0],elbows[1]),
-  wristUp:high(lift(0),lift(1)),wristLow:low(lift(0),lift(1)),wristChest:low(chest(0),chest(1)),
+  wristUp:high(lift(0),lift(1)),wristLow:low(lift(0),lift(1)),wristChest:low(chest(0),chest(1)),handReach:reach3(w),
   stance:ankleA&&ankleB?Math.abs(ankleA.x-ankleB.x)/scale:NaN,footStep:ankleA&&ankleB?Math.abs(ankleA.y-ankleB.y)/scale:NaN,
   facing:shoulderWidth/scale,headDown:s&&h?(s.y-h.y)/scale:NaN,kneeUp:h?high(raised(0),raised(1)):NaN,handHeight:high(above(0),above(1)),hipsUp:h&&(ankleA||ankleB)?(Math.max(ankleA?.y??-1,ankleB?.y??-1)-h.y)/scale:NaN,points,scale};
+}
+const d3=(a:Landmark,b:Landmark)=>Math.hypot(a.x-b.x,a.y-b.y,(a.z??0)-(b.z??0));
+function reach3(w?:Landmark[]|null){
+ if(!w||w.length<25)return NaN;const torso=(d3(w[11],w[23])+d3(w[12],w[24]))/2;
+ return torso>1e-6?Math.min(d3(w[11],w[15]),d3(w[12],w[16]))/torso:NaN;
 }
 /** The longest torso in this picture, for tracking how far apart frames are. */
 export const torsoLength=(p:Landmark[])=>{const b=readBody(p,0);return Number.isNaN(b.tilt)?0:b.scale;};

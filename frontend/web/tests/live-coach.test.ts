@@ -57,4 +57,19 @@ describe("live coach", () => {
     expect(said.filter(k => k === "elbow_up")).toHaveLength(1);
     expect(coach.update(r("UP", 1), body, pose(.5), { attempts: [], mismatches: [] }, 2100)?.key).toBe("better");
   });
+
+  it("asks for straight wrists when a pressing wrist stays bent back, and says nothing for a straight one", () => {
+    const run = (bent: boolean) => {
+      const coach = new LiveCoach("press", EXERCISE_CONFIG.press), body = { tilt: 5, facing: .1 } as never, keys: (string | undefined)[] = [];
+      // shoulder, elbow below it, wrist above the elbow, and the index knuckle either in line with the forearm or bent back 70 degrees
+      const p: Landmark[] = Array.from({ length: 33 }, () => ({ x: .5, y: .5, z: 0, visibility: 1 }));
+      p[11] = { x: .5, y: .4, z: 0, visibility: 1 }; p[13] = { x: .6, y: .45, z: 0, visibility: 1 }; p[15] = { x: .6, y: .3, z: 0, visibility: 1 };
+      p[19] = bent ? { x: .66, y: .27, z: 0, visibility: 1 } : { x: .6, y: .25, z: 0, visibility: 1 };
+      const r = { reps: 0, phase: "GOING_UP" as const, confidence: 1, message: "", accepted: true, paused: false, rejection: null, progress: .5 };
+      for (let t = 0; t < 2000; t += 50) keys.push(coach.update(r, body, p, { attempts: [], mismatches: [] }, t)?.key);
+      return keys.filter(k => k === "wrist").length;
+    };
+    expect(run(true)).toBe(1);
+    expect(run(false)).toBe(0);
+  });
 });

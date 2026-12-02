@@ -26,6 +26,7 @@ export const LIVE_TIPS={
  arm_tuck:msg("Keep your upper arm still, tucked by your side. Only your forearm moves."),
  hinge:msg("Hinge forward more: bring your chest towards the floor."),
  swing:msg("Keep your body still: don't swing to move the weight."),
+ wrist:msg("Keep your wrists straight, in line with your forearms."),
  better:msg("That's it, much better!"),
 } as const;
 /** "I can't see your ..." and "Keep your ... still", one sentence per body part (word order differs by language). */
@@ -36,10 +37,11 @@ export const KEEP_STILL:Record<BodyPart,string>={shoulders:msg("Keep your should
  hips:msg("Keep your hips still."),knees:msg("Keep your knees still."),ankles:msg("Keep your feet planted.")};
 
 const PART_OF:Record<number,BodyPart|'toes'>={11:'shoulders',12:'shoulders',13:'elbows',14:'elbows',15:'wrists',16:'wrists',23:'hips',24:'hips',25:'knees',26:'knees',27:'ankles',28:'ankles',31:'toes',32:'toes'};
-type Rule='elbow_up'|'arm_tuck'|'hinge'|'swing';
+type Rule='elbow_up'|'arm_tuck'|'hinge'|'swing'|'wrist';
 /** Posture rules by exercise (variants follow their base). Elbow pointing up on overhead work, a tucked upper arm and a real hinge on kickbacks and rows. */
-const RULES:Partial<Record<ExerciseKind,Rule[]>>={overhead:['elbow_up','swing'],kickback:['arm_tuck','hinge'],row:['hinge'],revfly:['hinge'],
- curl:['swing'],hammer:['swing'],press:['swing'],raise:['swing'],front:['swing'],uprow:['swing']};
+const RULES:Partial<Record<ExerciseKind,Rule[]>>={overhead:['elbow_up','swing'],kickback:['arm_tuck','hinge'],row:['hinge','wrist'],revfly:['hinge'],
+ curl:['swing','wrist'],hammer:['swing','wrist'],press:['swing','wrist'],raise:['swing'],front:['swing'],uprow:['swing'],
+ bench:['wrist'],inclinebench:['wrist']};   // barbell press and row follow press and row
 const SAME_FIX_MS=8000,ANY_FIX_MS=2600,HOLD_MS={angle:1500,hidden:1200,posture:700};
 const deg=(r:number)=>r*180/Math.PI;
 /** Angle of a→b from straight up, in degrees (0 = pointing up, 180 = pointing down). Image y grows downwards. */
@@ -111,6 +113,10 @@ export class LiveCoach{
   if(rule==='elbow_up')return ok(sh)&&ok(el)&&fromUp(sh,el)>40;                    // upper arm should point up beside the head
   if(rule==='arm_tuck')return ok(sh)&&ok(el)&&ok(hip)&&between(sh,el,hip)>40;       // upper arm along the body, not swinging
   if(rule==='hinge')return !!body&&Number.isFinite(body.tilt)&&body.tilt<25;          // chest should come forward
+  // A weight-bearing wrist bent well back (forearm to index knuckle under 130 degrees on screen). Pose tracking has three points per
+  // hand, not the fingers, so this is the one hand check it can make; a straight wrist read under 130 in at most 4% of frames
+  // (video bench, 18 pressing, rowing and curling videos from three angles), and the tip waits for 0.7 s of it without a break.
+  if(rule==='wrist'){const w=p[15+s],ix=p[19+s];return ok(el)&&ok(w)&&!!ix&&(ix.visibility??0)>=.5&&between(w,el,ix)<130;}
   if(rule==='swing')return !!body&&Number.isFinite(body.tilt)&&this.tilt0!==null&&Math.abs(body.tilt-this.tilt0)>16;
   return false;
  }

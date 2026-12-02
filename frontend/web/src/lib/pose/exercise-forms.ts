@@ -17,6 +17,9 @@ export type ExerciseForm={
  /** Both hands bear weight and stay planted (push-ups, pull-ups, climbers): their stillness is judged on the steadier side, since
   *  side-on the far hand is half hidden and its jitter alone looked like moving. Moves that lift one hand keep the strict check. */
  planted?:boolean;
+ /** Hinges: the feet stand still, judged on the steadier foot. Bending at the hips towards the camera hides the lower legs and
+  *  the model's ankle points wander (video bench, 45 degrees: every good morning failed on 'moved ankles' with the feet still). */
+ feet?:boolean;
  /** Parts that must really move during a rep, with the least they must travel in torso lengths. */
  moves?:Partial<Record<BodyPart,number>>;
 };
@@ -58,7 +61,13 @@ const SIDE_ARM={never:either(armBent,notUpright,lyingHeadOn,(b)=>b.wristUp>.5),b
 const CURL={never:either(notUpright,legsBent,handsAbove),atBottom:handsLow,still:{hips:.35,elbows:.35},moves:{wrists:.4}};
 const PUSH={still:{wrists:.3},planted:true,moves:{shoulders:.2}};  // the shoulders really go down; a plank's jitter doesn't move them this far
 const LUNGE={never:notUpright,atBottom:(b:Body)=>b.hipGap<14&&b.facing<.45||b.facing>.5&&b.stance>.8,moves:{shoulders:.15}};
-const HINGE={moves:{shoulders:.3},still:{ankles:.4}};
+/** Hands at the shoulders (a good morning), not hanging (a Romanian deadlift). Measured in 3D where the model gives it: on screen a
+ *  hinged torso seen from an angle puts resting hands as far from the chest as hanging ones head-on (video bench, mid-rep: in 3D a good morning
+ *  reads 0.7-0.85 torso lengths (median at each angle), a Romanian deadlift 0.93 and more; the limits leave room on both sides). */
+const handsOffShoulders=(b:Body)=>Number.isFinite(b.handReach)?b.handReach>.92:b.wristChest>.8;
+/** Arms hanging (deadlifts): in 3D the hands are an arm's length from the shoulders; held at the shoulders they are about half that. */
+const handsUp=(b:Body)=>b.handReach<.85;
+const HINGE={moves:{shoulders:.3},still:{ankles:.4},feet:true};
 const LIFT_HIPS={never:notLying,still:{shoulders:.35},moves:{hips:.15}};
 /** Head-on, a lifted knee comes towards the camera and the hip angle hardly changes, so that check is for side-on only. */
 const RAISE_KNEE={never:notUpright,atBottom:(b:Body)=>b.hipGap<20&&b.facing<.45||b.kneeWide<140||b.facing>.5&&b.stance>.7,still:{shoulders:.3},moves:{knees:.25}};
@@ -83,7 +92,7 @@ export const EXERCISE_FORMS:Partial<Record<ExerciseKind,ExerciseForm>>={
  donkey:{...FOURS,still:{wrists:.3}},
  bridge:LIFT_HIPS,
  hipthrust:LIFT_HIPS,
- rdl:{...HINGE,never:either((b)=>b.knee<145,(b)=>b.wristUp>-.25),atBottom:notHinged},
+ rdl:{...HINGE,never:either((b)=>b.knee<145,(b)=>b.wristUp>-.25,handsUp),atBottom:notHinged},
  // Chest and shoulders
  // Head-on the body looks upright and the legs are hidden behind it, so only the hand rule applies; the lying-down rules are side-on only.
  pushup:{...PUSH,never:either(handsAbove,sideOnly((b)=>b.handHeight<-.6),sideOnly(notLying),sideOnly((b)=>b.knee<145),sideOnly((b)=>b.hip<135),sideOnly((b)=>b.headDown>.4),sideOnly(feetFromHands))},
@@ -99,8 +108,8 @@ export const EXERCISE_FORMS:Partial<Record<ExerciseKind,ExerciseForm>>={
  // Upright rows stay upright, and the hands stop at the chest; hands up at shoulder height, or a hinge past 30 degrees, is a swing.
  uprow:{never:either(notUpright,armsOverhead,notFacing),banned:(b)=>b.tilt>30||b.wristUp>-.1,atBottom:(b)=>b.elbow>125,moves:{wrists:.4}},
  // Back
- deadlift:{...HINGE,banned:(b)=>b.wristUp>0,atBottom:(b)=>notHinged(b)||b.knee<95||b.kneeWide>155||b.wristUp>-.2},
- goodmorning:{...HINGE,never:either((b)=>b.wristChest>.8,legsBent),atBottom:notHinged},
+ deadlift:{...HINGE,never:handsUp,banned:(b)=>b.wristUp>0,atBottom:(b)=>notHinged(b)||b.knee<95||b.kneeWide>155||b.wristUp>-.2},
+ goodmorning:{...HINGE,never:either(handsOffShoulders,legsBent),atBottom:notHinged},
  row:{never:either(notHinged,handsAbove,(b)=>b.handHeight<.5),still:{hips:.35,shoulders:.3},moves:{wrists:.2,elbows:.15}},
  revfly:{never:either(notHinged,armBent,(b)=>b.handHeight<.4),still:{hips:.35},moves:{wrists:.4}},
  seatrow:{never:either(legsStraight,(b)=>b.tilt>30,(b)=>b.wristUp>.15,(b)=>b.wristUp<-.75,sideOn),atBottom:(b)=>b.wristUp>-.3,still:{hips:.25},moves:{wrists:.3}},

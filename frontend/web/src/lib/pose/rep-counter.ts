@@ -1,4 +1,4 @@
-import { msg } from "../i18n";
+import { localizedMap, msg } from "../i18n";
 import type {Observation,TrackingResult} from './types';
 import {REJECTION_TIPS,type ExerciseConfig,type RejectionReason} from './exercise-config';
 import type {ExerciseForm} from './exercise-forms';
@@ -8,11 +8,30 @@ import {Travel,type Body,type BodyPart} from './body-shape';
  *  sane duration and the body visible throughout. Thresholds use hysteresis and must hold for minDwellMs, so jitter
  *  around a threshold never flips the phase. The count only ever goes up (or back to 0 on reset()). */
 export type Phase='SETUP'|'UP'|'GOING_DOWN'|'DOWN'|'GOING_UP';
-const GAP_MS=750,GRACE_MS=600,TIP_MS=2500,MAX_REPS=100,CROSSING_MARGIN=6,BOBBING=6;
+const GAP_MS=750,GRACE_MS=600,
+/** The model now and then finds nobody for half a second with the person still in place (video bench: lying on a bench, head-on).
+ *  A frame with nobody in it at all may wait this long; a body that is there but hidden keeps GRACE_MS. */
+ DROPOUT_MS=900,TIP_MS=2500,MAX_REPS=100,CROSSING_MARGIN=6,BOBBING=6;
 /** More of a rep than this in the wrong shape, and it is a different exercise. Brief glitches stay below it. */
 const WRONG_SHARE=.35,BANNED_FRAMES=4;
 /** How far back up from the bottom a rep has to come to count. */
 const RETURN_SHARE=.7;
+/** Lenient counting (30 Nov 2026): a rep that came within this many degrees of the bottom target counts, with a tip to go deeper. */
+const NEAR_BOTTOM=4;
+/** A slightly-off bottom position still counts, with a gentle tip. Everything that tells this exercise from another still decides. */
+const LENIENT=(why:string)=>false&&why==='bottom';   // 'reach' and 'moved …' are what tell look-alike exercises apart (a lunge from a squat), so they still decide
+export const COUNTED_TIPS:Record<string,string>={
+ shallow:msg("Counted. Next time go a little deeper if it feels comfortable."),
+ bottom:msg("Counted. Check your position at the bottom of the move."),
+ reach:msg("Counted. Start each rep from the full starting position."),
+ 'moved elbows':msg("Counted. Keep your elbows steady and close to your body."),
+ 'moved shoulders':msg("Counted. Keep your shoulders steady."),
+ 'moved hips':msg("Counted. Keep your hips steady."),
+ 'moved knees':msg("Counted. Keep your knees steady."),
+ 'moved wrists':msg("Counted. Keep your wrists steady."),
+ 'moved ankles':msg("Counted. Keep your feet planted."),
+};
+localizedMap(COUNTED_TIPS);
 /** What the other camera angle can't measure, marked unknown so no check fails on it.
  *  Head-on, a forward-and-back move hides lean and joint angles (a shorter torso still shows the lean).
  *  Side-on, a move out to the sides keeps lean and bends but hides how wide the feet and knees are. */
@@ -26,7 +45,7 @@ export class RepCounter{
  reps=0;phase:Phase='SETUP';private side:0|1|null=null;mismatches:string[]=[];repLog:{ms:number;range:number}[]=[];
  /** The bottom of each honest attempt this set (counted, or not deep enough), for learning the person's own range. */
  attempts:number[]=[];rejections:Record<RejectionReason,number>={too_shallow:0,too_fast:0,too_slow:0,lost_tracking:0,wrong_exercise:0};
- private last=-Infinity;private held:{key:string;since:number;frames:number}|null=null;
+ private last=-Infinity;private noted:{tip:string;at:number}|null=null;private held:{key:string;since:number;frames:number}|null=null;
  private cycle:{start:number;top:number;bottom:number;crossings:number;below:boolean;frames:number;wrong:number;low:number;lowWrong:number;banned:number;reached:boolean;travel:Travel;across:number}|null=null;private top=0;private rejected:{reason:RejectionReason;at:number}|null=null;private lost:number|null=null;
  constructor(private config:ExerciseConfig){}
  /** Forget the movement in progress (pause, camera switch, rotation); the count stays. */
@@ -68,9 +87,14 @@ export class RepCounter{
   // one is half hidden behind the body and its point jitters (video bench: 0.5 torso lengths of jitter on a still far elbow).
   // Only for a joint of the limb being measured (the elbow of a curl): another limb on the far side must still be watched (bird dog vs donkey kick).
   const near=this.side!==null?this.side:undefined,own=new Set(this.config.joints[0]);
-  for(const [part,most] of Object.entries(form.still??{}))if((form.planted&&part==='wrists'?y.travel.least(part as BodyPart):y.travel.of(part as BodyPart,own.has(FIRST_ID[part as BodyPart])?near:undefined))>most)return "moved "+part;
+  for(const [part,most] of Object.entries(form.still??{}))if(((form.planted&&part==='wrists')||(form.feet&&part==='ankles')?y.travel.least(part as BodyPart):y.travel.of(part as BodyPart,own.has(FIRST_ID[part as BodyPart])?near:undefined))>most)return "moved "+part;
   for(const [part,least] of Object.entries(form.moves??{}))if(y.travel.of(part as BodyPart)<least*share)return "still "+part;
   return '';
+ }
+ /** One more rep, with a gentle tip when its form slipped. */
+ private count(t:number,range:number,tip:string){
+  const y=this.cycle;if(y&&this.reps<MAX_REPS){this.repLog.push({ms:t-y.start,range});this.attempts.push(y.bottom);}
+  this.reps=Math.min(MAX_REPS,this.reps+1);this.rejected=null;this.cycle=null;this.noted=tip?{tip,at:t}:null;
  }
  update(o:Observation,t:number,body?:Body):TrackingResult{
   if(o.valid&&o.side!==undefined)this.side=o.side;
@@ -82,7 +106,7 @@ export class RepCounter{
   // The analyzer started again from a new position: a rep in progress can't be finished against it.
   if(o.restart){if(inCycle())this.reject('lost_tracking',t);this.resetMovement();this.cycle=null;}
   // A low-confidence frame or two is normal in a dim room: the rep carries on unless tracking stays gone.
-  if(!o.valid){this.lost??=t;if(t-this.lost<GRACE_MS)return out(false,o.reason||msg("Tracking paused."));if(inCycle())this.reject('lost_tracking',t);this.resetMovement();return out(false,o.reason||msg("Tracking paused."),true);}
+  if(!o.valid){this.lost??=t;if(t-this.lost<(o.missing?DROPOUT_MS:GRACE_MS))return out(false,o.reason||msg("Tracking paused."));if(inCycle())this.reject('lost_tracking',t);this.resetMovement();return out(false,o.reason||msg("Tracking paused."),true);}
   this.lost=null;
   const a=o.angle;
   if(this.cycle){this.cycle.bottom=Math.min(this.cycle.bottom,a);const mid=(c.up+c.down)/2,below=a<mid-CROSSING_MARGIN?true:a>mid+CROSSING_MARGIN?false:this.cycle.below;if(below!==this.cycle.below){this.cycle.below=below;this.cycle.crossings++;}}
@@ -98,7 +122,9 @@ export class RepCounter{
     else if(this.hold('up',a>=c.up,t)){
      // Came back up without reaching the bottom: a half rep, or quick bobbing that never settles at the top or the
      // bottom (several mid-angle crossings in one cycle). A wobble under 15 degrees is ignored.
-     if(this.cycle&&this.cycle.top-this.cycle.bottom>=15)this.reject(this.cycle.crossings>BOBBING||t-this.cycle.start<c.minRepMs*.75?'too_fast':'too_shallow',t);else this.cycle=null;  // much quicker than a rep takes: say so, rather than 'go deeper'
+     const near=c.lenient&&!c.drop&&!c.rise&&!c.invert&&!c.either/* squat-type depth is what tells a squat from sitting or reaching, so only joint moves get it */&&this.cycle&&this.cycle.bottom<=c.down+NEAR_BOTTOM&&this.cycle.top-this.cycle.bottom>=c.minRangeDeg&&this.cycle.crossings<=BOBBING&&t-this.cycle.start>=c.minRepMs;
+     if(near&&this.cycle){const why=this.mismatch();if(!why||LENIENT(why))this.count(t,Math.max(this.cycle.top,a)-this.cycle.bottom,COUNTED_TIPS.shallow);else{this.mismatches.push(why);this.reject('wrong_exercise',t);}}
+     else if(this.cycle&&this.cycle.top-this.cycle.bottom>=15)this.reject(this.cycle.crossings>BOBBING||t-this.cycle.start<c.minRepMs*.75?'too_fast':'too_shallow',t);else this.cycle=null;  // much quicker than a rep takes: say so, rather than 'go deeper'
      this.phase='UP';this.top=a;}
     break;
    case 'DOWN':if(a>c.down+c.hysteresis){this.phase='GOING_UP';this.held=null;}break;
@@ -111,13 +137,13 @@ export class RepCounter{
      // Far too quick is the first thing to say: a rushed rep often looks like another exercise too.
      const fast=this.cycle.crossings>BOBBING||duration<c.minRepMs,wrong=fast?'':this.mismatch();if(wrong)this.mismatches.push(wrong);
      if(fast)this.reject('too_fast',t);
-     else if(wrong)this.reject('wrong_exercise',t);
+     else if(wrong&&!LENIENT(wrong))this.reject('wrong_exercise',t);
      else if(range<c.minRangeDeg)this.reject('too_shallow',t);
-     else{if(this.reps<MAX_REPS){this.repLog.push({ms:duration,range});this.attempts.push(this.cycle.bottom);}this.reps=Math.min(MAX_REPS,this.reps+1);this.rejected=null;this.cycle=null;}
+     else this.count(t,range,wrong?COUNTED_TIPS[wrong]??COUNTED_TIPS.bottom:'');
      this.phase='UP';this.top=a;}
     break;
   }
-  const tip=this.rejected&&t-this.rejected.at<TIP_MS?REJECTION_TIPS[this.rejected.reason]:'';
+  const tip=this.rejected&&t-this.rejected.at<TIP_MS?REJECTION_TIPS[this.rejected.reason]:this.noted&&t-this.noted.at<TIP_MS?this.noted.tip:'';
   return out(true,tip||(this.phase==='SETUP'?msg("Return to a comfortable starting position."):msg("Tracking is active. You can pause whenever you need.")));
  }
 }
