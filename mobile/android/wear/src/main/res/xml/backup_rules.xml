@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The watch key never goes into a backup or a transfer: a new watch is linked from Me → Watch. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="watch.xml" />
+</full-backup-content>

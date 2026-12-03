@@ -25,6 +25,7 @@ import "@/app/joy.css";          // after motion: a colour for every tab and car
 import "@/app/spectrum.css";     // last: three colours per section on pages, headers, tiles, cards, buttons and tabs
 import "@/app/flow.css";         // very last: page transitions, no sideways scroll, phone page links, reminder card, library cards
 import "@/app/outdoors.css";     // GPS outdoors (Phase 12): street map, route builder, heatmap, running plans, live link
+import "@/app/watch.css";        // Me → Watch (Phase 13): linking a Wear OS watch and its workouts
 import "@/app/delight.css";      // after everything: section-coloured heroes on inner pages, rings that fill, bars that grow
 import { createRouter } from "@/routes";
 import { initI18n, locale, sendLanguageToServer, subscribe } from "@/lib/i18n";

@@ -1,0 +1,75 @@
+// TrackCal for Wear OS (Phase 13): a standalone watch app. A tile with today's calories (eaten, left, burned), workouts started
+// from the wrist with live heart rate (Health Services) and a rep counter, saved to TrackCal with the watch's own key.
+// It shares the phone app's package name, as Google Play expects for a watch app listed with its phone app.
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+def host = project.findProperty('trackcalHost') ?: 'trackcal.example'
+def launchUrl = project.findProperty('trackcalUrl') ?: "https://${host}/"
+def keyFile = rootProject.file('keystore.properties')
+def keys = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
+
+android {
+    namespace 'app.trackcal.wear'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.trackcal'
+        minSdk 30                  // Wear OS 3, the first with Health Services and the Play Store's watch apps
+        targetSdk 35
+        versionCode 1_000_001      // watch builds count separately from phone builds on the same listing
+        versionName '1.0.0'
+        buildConfigField 'String', 'TRACKCAL_URL', "\"${launchUrl}\""
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    signingConfigs {
+        if (keys['storeFile']) {
+            upload {
+                storeFile rootProject.file(keys['storeFile'])
+                storePassword keys['storePassword']
+                keyAlias keys['keyAlias']
+                keyPassword keys['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keys['storeFile']) signingConfig signingConfigs.upload
+        }
+    }
+    buildFeatures { buildConfig true; compose true }
+    kotlinOptions { jvmTarget = '17' }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.wear.compose:compose-material:1.4.1'
+    implementation 'androidx.wear.compose:compose-foundation:1.4.1'
+    implementation 'androidx.wear:wear:1.3.0'
+    // The tile on the watch face carousel.
+    implementation 'androidx.wear.tiles:tiles:1.4.1'
+    implementation 'androidx.wear.protolayout:protolayout:1.2.1'
+    implementation 'androidx.wear.protolayout:protolayout-material:1.2.1'
+    implementation 'androidx.wear.protolayout:protolayout-expression:1.2.1'
+    // Heart rate and calories during a workout.
+    implementation 'androidx.health:health-services-client:1.1.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0'
+    implementation 'androidx.work:work-runtime-ktx:2.10.0'
+    implementation 'androidx.lifecycle:lifecycle-service:2.8.7'
+    // The QR code the phone scans to link the watch (drawn on the watch; nothing is fetched).
+    implementation 'com.google.zxing:core:3.5.3'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

@@ -478,6 +478,26 @@ def health_sync_routes(path):
         return error(msg('Health Connect sync is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
+WATCH = [('POST', r'approve'), ('GET', r'status'), ('DELETE', r'devices/[0-9a-f-]{36}')]
+
+
+@bp.route('/watch/<path:path>', methods=['GET', 'POST', 'DELETE'])
+def watch_routes(path):
+    """Linking a Wear OS watch with the short code it shows (routers/watch.py), signed in only. The watch's own calls go
+    straight to /api/v1/watch with its watch key, never through here."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in WATCH): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(2_000, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        return forward(authenticated(method, '/watch/' + path, body))
+    except Exception:
+        return error(msg('Watch linking is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
 OUTDOORS_ID = r'[0-9a-f-]{36}'
 OUTDOORS = [('GET', r'routes'), ('POST', r'routes'), ('GET', r'routes/' + OUTDOORS_ID), ('DELETE', r'routes/' + OUTDOORS_ID),
             ('GET', r'heatmap'), ('GET', r'plan'), ('POST', r'plan'), ('DELETE', r'plan/' + OUTDOORS_ID),

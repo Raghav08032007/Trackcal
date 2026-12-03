@@ -257,6 +257,8 @@ ACCOUNT_RECORDS = [
     ('saved_routes', models.SavedRoute, ()),            # GPS outdoors (Phase 12)
     ('run_plans', models.RunPlan, ()),
     ('live_shares', models.LiveShare, ('token_hash',)),  # live location links; the link's secret hash stays out
+    ('watch_devices', models.WatchDevice, ('key_hash',)),  # Wear OS watches (Phase 13); the watch key's hash stays out
+    ('watch_workouts', models.WatchWorkout, ()),
 ]
 EXPORTED_TABLES = {
     'users', 'meal_logs', 'recipes', 'user_profiles', 'user_settings', 'water_entries', 'custom_foods', 'user_workspaces',
@@ -267,6 +269,7 @@ EXPORTED_TABLES = {
 }
 EXPORT_EXCLUDED = {
     'account_action_tokens': 'one-time recovery and verification token digests (secrets, short-lived)',
+    'watch_pairings': 'a watch linking code in progress: a code digest that expires in 10 minutes (the linked watch is exported)',
     'auth_identities': 'sign-in provider token hashes (credentials)',
     'audit_logs': 'security record kept by the operator; available on request',
     'coach_slots': "the coach's own published schedule, not the client's record",

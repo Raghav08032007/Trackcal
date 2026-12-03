@@ -1,0 +1,41 @@
+/* Me → Watch (Phase 13): linking a Wear OS watch and the workouts it recorded. */
+.watch-features { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.watch-features article { margin: 0; }
+.watch-features svg { color: #e5484d; }
+.watch-features h2 { margin: 6px 0 4px; font-size: 1.02rem; text-wrap: balance; }
+.watch-features p { margin: 0; color: var(--pro-muted); text-wrap: pretty; }
+.watch-steps { margin: 0 0 14px; padding-inline-start: 1.3em; color: var(--pro-muted); line-height: 1.55; }
+.watch-link label { display: block; font-weight: 700; margin-bottom: 6px; }
+.watch-code-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.watch-code-row input { flex: 1 1 200px; min-height: 52px; padding: 0 16px; border: 2px solid var(--pro-line-strong); border-radius: 14px;
+  background: var(--pro-surface); color: var(--pro-ink); font: 800 1.45rem/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .14em;
+  text-transform: uppercase; direction: ltr; font-variant-numeric: tabular-nums; transition-property: border-color, box-shadow; transition-duration: 150ms; }
+.watch-code-row input:focus-visible { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 4px color-mix(in srgb, #7c3aed 22%, transparent); }
+.watch-code-row button { min-height: 52px; }
+.watch-done { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--pro-good) 14%, transparent); color: var(--pro-ink); font-weight: 600; }
+.watch-workouts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.watch-workout { padding: 14px; border-radius: 16px; background: var(--pro-sunken); }
+.watch-workout-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.watch-workout-head span { color: var(--pro-muted); font-size: .9rem; }
+.watch-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 6px; }
+.watch-stats div { min-width: 64px; }
+.watch-stats dt { display: flex; align-items: center; gap: 4px; color: var(--pro-muted); font-size: .78rem; }
+.watch-stats dd { margin: 0; font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.watch-stats small { font-size: .72rem; font-weight: 600; color: var(--pro-muted); }
+.watch-hr { margin: 6px 0 0; }
+.watch-hr figcaption { display: flex; justify-content: space-between; color: var(--pro-muted); font-size: .8rem; font-weight: 700; }
+.watch-hr-tip { color: var(--pro-ink); font-variant-numeric: tabular-nums; }
+.watch-hr svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+.watch-hr-line { fill: none; stroke: #e5484d; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.watch-hr-avg { stroke: var(--pro-line-strong); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.watch-hr-cross { stroke: var(--pro-muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.watch-hr-dot { fill: #e5484d; stroke: var(--pro-surface); stroke-width: 2; }
+/* The app's resets make svg a block and drop list numbers; this page needs the icon inline with its heading and numbered steps. */
+.watch-link h2 { display: flex; align-items: center; gap: 8px; }
+.watch-link h2 svg { flex: none; color: #7c3aed; }
+.watch-steps { list-style: decimal; }
+.watch-steps li { list-style: inherit; padding-inline-start: 2px; }
+.watch-steps li::marker { color: #7c3aed; font-weight: 800; }
+/* A code is 9 characters: the field stays code-sized on wide screens instead of spanning the card. */
+.watch-link form { max-width: 560px; }
+.watch-workout > .account-fine { margin: 8px 0 0; }

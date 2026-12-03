@@ -184,6 +184,22 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 13 progress (3 December 2026): TrackCal on a Wear OS watch
+
+| Done | Measured |
+|---|---|
+| A Wear OS app (`mobile/android/wear`, the same package as the phone app, as Play expects; works on its own over the watch's Wi-Fi or LTE, no phone app needed). Linking: the watch shows an 8-character code (no vowels, none of 0 O 1 I L) and a QR code that opens Me → Watch with the code filled in; the signed-in person approves it and the watch collects its own key. The key can only read today's summary and save workouts, is never a sign-in, is left out of watch backups and stored on the server only as a hash. At most 3 watches; unlinking on the web signs the watch out at its next request | API tests (10). Wear OS 5.1 emulator against the test server: code shown, approved on the web, linked in about 5 s; unlinked on the web, the watch went back to the link screen |
+| A tile beside the watch face: a ring for calories eaten against the target, the calories left (orange "over" when past it), calories burned, and a Workout button. It draws from the last summary (refreshed every 30 minutes and after each workout), so it shows at once and offline | Emulator: 2,100 target − 1,030 eaten = 1,070 left; 57 burned after two workouts |
+| Workouts from the wrist: run, walk, ride, strength, HIIT, yoga, other. Live heart rate from Health Services (the watch's workout engine, which keeps the sensor on with the screen off) or the heart-rate sensor, with the zone from the person's maximum (Tanaka: 208 − 0.7 × age; 190 when the age isn't known); calories from the watch when it measures them; a rep counter for strength and HIIT from the accelerometer, with − and + to correct it; pause, and a confirm before ending | Unit tests: 6 rep-counter cases (steady, noisy, still wrist, shaking, two sets), zones, the calorie estimate, the QR code. Emulator with Health Services' synthetic data: heart rate 100 → 150, zone colour changed; 10 simulated lifts counted 10; pause held the clock; 11 reps after − and + reached the server |
+| Saved once, even offline: a finished workout waits on the watch until there is a connection and is saved with an id, so a retry never makes two. On the server it becomes a journal workout (source "Watch") with its heart-rate line (at most 360 points, the peak kept), and calories by the best evidence: the watch's own figure, else Keytel's heart-rate formula (age, weight and sex known), else MET × weight × time | Emulator: a walk recorded with the server unreachable showed "Waiting to save: 1" and was saved 40 s after the connection came back. API tests: one copy on retry, the 7-day limit, each calorie path |
+| Me → Watch on the web: link with the code, linked watches with "last seen" and Unlink, and the workouts from the watch with time, reps, average and maximum heart rate, calories with where they came from, and a heart-rate chart (hover or drag shows the time and bpm) | App tests (4); screenshots on phone (light, dark, Arabic) and desktop, no sideways scrolling |
+| All new texts in 16 languages: the web page, the watch app (53 texts, `tools/android/watch_strings.py`) and the server's messages (drafts). Data export includes linked watches (never the key) and watch workouts | Translation tests; watch app checked in Hindi and Arabic (right to left) |
+
+Migration 0039 adds the watch tables: run `alembic upgrade head` on the dev DB. Build the watch app with
+`gradlew :wear:assembleDebug` (README, step 1b). The plan's test on a real watch is still to do: a few workouts with a Pixel
+Watch or Galaxy Watch, comparing its heart rate and reps with what you count. Rep counting is tuned on simulated lifts; real
+arms will need a check per exercise.
+
 ## Phase 12 progress (3 December 2026): runs, walks and rides outdoors
 
 | Done | Measured |

@@ -1645,3 +1645,49 @@ class LiveShare(Base):
     expires_at = Column(DateTime, nullable=False)
     trail = Column(JSON, nullable=False)               # [[lat, lon, unix seconds], ...] newest last, at most 240
     progress = Column(JSON, nullable=True)             # distance_m, elapsed_s, accuracy_m, paused
+
+
+class WatchDevice(Base):
+    """A Wear OS watch linked to an account (Phase 13). Only a hash of its watch key is kept; the key can only read today's
+    summary and save workouts, and unlinking revokes it."""
+    __tablename__ = 'watch_devices'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    key_hash = Column(String(64), nullable=False, unique=True)
+    label = Column(String(80), nullable=False, default='')
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    last_seen_at = Column(DateTime, nullable=True)
+    revoked_at = Column(DateTime, nullable=True)
+
+
+class WatchPairing(Base):
+    """Linking a watch, as on a TV: the watch shows a short code, the person types it on the web while signed in, and the watch
+    collects its key with a secret only it holds. Only hashes are kept; it lasts 10 minutes and works once."""
+    __tablename__ = 'watch_pairings'
+    device_code_hash = Column(String(64), primary_key=True)
+    user_code = Column(String(8), nullable=False, unique=True)
+    label = Column(String(80), nullable=False, default='')
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=True, index=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    expires_at = Column(DateTime, nullable=False)
+    approved_at = Column(DateTime, nullable=True)
+    claimed_at = Column(DateTime, nullable=True)
+
+
+class WatchWorkout(Base):
+    """What the watch measured during a workout. The workout itself is a WorkoutEntry with the same id (source 'Watch'), so it
+    counts everywhere a workout counts; this keeps the heart rate, reps and how the calories were worked out."""
+    __tablename__ = 'watch_workouts'
+    id = Column(CHAR(36), primary_key=True)
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    device_id = Column(CHAR(36), ForeignKey('watch_devices.id', ondelete='SET NULL'), nullable=True)
+    kind = Column(String(12), nullable=False)
+    started_at = Column(DateTime, nullable=False)
+    seconds = Column(Integer, nullable=False)
+    reps = Column(Integer, nullable=False, default=0)
+    avg_hr = Column(Integer, nullable=True)
+    max_hr = Column(Integer, nullable=True)
+    kcal = Column(Float, nullable=False)
+    kcal_source = Column(String(12), nullable=False)   # watch | heart_rate | estimate
+    hr = Column(JSON, nullable=False)                  # [[seconds from start, bpm], ...] at most 360
+    created_at = Column(DateTime, nullable=False, default=utcnow)

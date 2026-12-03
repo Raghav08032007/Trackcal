@@ -56,6 +56,36 @@ The screen's texts in 16 languages come from `tools/android/health_strings.py` (
 On `localhost` the app shows a small address bar at the top: Android can only confirm that a real HTTPS site and the app belong
 together (step 4). On your own domain it opens full screen.
 
+## 1b. The Wear OS watch app (Phase 13)
+
+`wear/` is a separate, standalone watch app with the same package name (`app.trackcal`), as Google Play expects for a watch
+app listed with its phone app. It links with a code shown on the watch (approved on the web in Me → Watch), has a tile with
+today's calories and a Workout button, and records workouts with heart rate (Health Services) and a rep counter. Gradle 8.13
+needs Java 17 or 21: if Android Studio's own Java is newer, point `JAVA_HOME` at a 21 (Studio downloads one to `~\.jdks`).
+
+```powershell
+$env:JAVA_HOME = "$HOME\.jdks\jbr-21.0.11"
+.\gradlew.bat :wear:testDebugUnitTest :wear:assembleDebug -PtrackcalUrl=http://localhost:8000/
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+& "$sdk\cmdline-tools\latestinvdmanager.bat" create avd -n TrackCal_Wear -k "system-images;android-35-ext15;android-wear;x86_64" -d wearos_large_round
+& "$sdk\emulator\emulator.exe" -avd TrackCal_Wear
+& "$sdk\platform-toolsdb.exe" reverse tcp:8000 tcp:8000      # the watch talks to the API directly
+& "$sdk\platform-toolsdb.exe" install -r wearuild\outputspk\debug\wear-debug.apk
+```
+
+Debug builds allow plain HTTP for this; release builds use HTTPS only. On the emulator, Health Services can make up a workout
+so heart rate and calories move:
+
+```powershell
+& "$sdk\platform-toolsdb.exe" shell am broadcast -a whs.USE_SYNTHETIC_PROVIDERS com.google.android.wearable.healthservices
+& "$sdk\platform-toolsdb.exe" shell am broadcast -a whs.synthetic.user.START_RUNNING com.google.android.wearable.healthservices
+& "$sdk\platform-toolsdb.exe" emu sensor set acceleration 0:4:13     # then 0:0:9.81: one simulated lift for the rep counter
+& "$sdk\platform-toolsdb.exe" shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile --ecn component app.trackcal/app.trackcal.wear.TodayTileService
+```
+
+The watch's texts in 16 languages come from `tools/android/watch_strings.py` (run it after editing). For Play, upload the
+watch's bundle (`:wear:bundleRelease`) to the same listing with the "Wear OS" form factor, with watch screenshots.
+
 ## 2. Make your upload key (once, and keep it safe)
 
 Google Play signs the app for users with its own key (Play App Signing). You sign each upload with an **upload key**.
