@@ -69,6 +69,10 @@ localized(ACTIONS, ["title", "detail"]);
 export const norm = (text: string) => text.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 
 /** How well text matches what was typed: 0 means not at all. Every typed word must match something. */
+/** A page's primary everyday word (the first in WORDS), typed exactly, outranks a title that only starts with it: "run" finds the
+ *  recorder before "Running plans". Only the first word, so "water" still finds the add-water action before the Today page. */
+const keyword = (query: string, href: string) => (WORDS[href] ?? "").split(" ")[0] === norm(query) ? 85 : 0;
+
 export function score(query: string, title: string, extra = ""): number {
   const q = norm(query); if (!q) return 0;
   const t = norm(title), words = `${t} ${norm(extra)}`.split(" ");
@@ -86,7 +90,7 @@ export function score(query: string, title: string, extra = ""): number {
 
 /** Pages and actions that match, best first. */
 export function searchLocal(query: string, limit = 8): Hit[] {
-  const pages = pageEntries().map(p => ({ hit: { kind: "page" as const, id: p.href, title: p.title, detail: p.detail, href: p.href }, s: score(query, p.title, `${WORDS[p.href] ?? ""} ${p.detail}`) }));
+  const pages = pageEntries().map(p => ({ hit: { kind: "page" as const, id: p.href, title: p.title, detail: p.detail, href: p.href }, s: Math.max(score(query, p.title, `${WORDS[p.href] ?? ""} ${p.detail}`), keyword(query, p.href)) }));
   const actions = ACTIONS.map(a => ({ hit: a, s: score(query, a.title, a.detail + (a.action === "water" ? " drink glass hydration" : "")) + 1 }));
   return [...actions, ...pages].filter(x => x.s > 1).sort((a, b) => b.s - a.s).slice(0, limit).map(x => x.hit);
 }

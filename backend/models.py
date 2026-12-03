@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Optional
 
 from sqlalchemy import (
-    BigInteger, Boolean, Column, DateTime, Enum, Float,
+    BigInteger, Boolean, Column, Date, DateTime, Enum, Float,
     ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint,
     func,
 )
@@ -1599,3 +1599,49 @@ class GlucoseReading(Base):
     source = Column(String(40), nullable=False, default='Health Connect')
     created_at = Column(DateTime, nullable=False, default=utcnow)
     __table_args__ = (Index('ix_glucose_user_at', 'user_id', 'at'),)
+
+
+class SavedRoute(Base):
+    """A route drawn in the route builder or kept from an activity (Phase 12). Private to its owner; its distance is measured here."""
+    __tablename__ = 'saved_routes'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    name = Column(String(80), nullable=False)
+    sport = Column(String(12), nullable=False, default='run')
+    points = Column(JSON, nullable=False)              # [[lat, lon], ...]
+    distance_m = Column(Float, nullable=False, default=0)
+    loop = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class RunPlan(Base):
+    """A running plan from 5 km to marathon (services/run_plans.py). The weeks are worked out from these settings; `state` keeps the
+    paces, results of each run, and every change the plan made and why."""
+    __tablename__ = 'run_plans'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    goal = Column(String(10), nullable=False)          # 5k, 10k, half, marathon
+    level = Column(String(10), nullable=False)         # new, regular
+    days = Column(Integer, nullable=False)             # runs a week: 3, 4 or 5
+    weeks = Column(Integer, nullable=False)
+    start_date = Column(Date, nullable=False)          # a Monday
+    state = Column(JSON, nullable=False)
+    status = Column(String(10), nullable=False, default='active')   # active, ended
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class LiveShare(Base):
+    """A live location link for a trusted contact during one activity (Phase 12). Only a hash of the link's secret is kept; the
+    position stops updating when the activity ends, and the link stops working an hour later (or at once, if the person stops it)."""
+    __tablename__ = 'live_shares'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True)
+    name = Column(String(40), nullable=False)
+    sport = Column(String(12), nullable=False)
+    started_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=True)
+    ended_at = Column(DateTime, nullable=True)
+    expires_at = Column(DateTime, nullable=False)
+    trail = Column(JSON, nullable=False)               # [[lat, lon, unix seconds], ...] newest last, at most 240
+    progress = Column(JSON, nullable=True)             # distance_m, elapsed_s, accuracy_m, paused

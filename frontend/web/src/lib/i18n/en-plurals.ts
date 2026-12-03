@@ -31,4 +31,7 @@ export const EN_PLURALS: Record<string, { one: string; other: string }> = {
   "{count} meals logged for {date}": { one: "{count} meal logged for {date}", other: "{count} meals logged for {date}" },
   "{count} meals logged today": { one: "{count} meal logged today", other: "{count} meals logged today" },
   "{count} of your recipes can be used (priced in {currency}, {diet} diet). For a vegetarian or other diet, tag the recipe with it; change your diet in About you. Each meal is one serving. Tags are your own and don't guarantee a food is free of allergens.": { one: "{count} of your recipes can be used (priced in {currency}, {diet} diet). For a vegetarian or other diet, tag the recipe with it; change your diet in About you. Each meal is one serving. Tags are your own and don't guarantee a food is free of allergens.", other: "{count} of your recipes can be used (priced in {currency}, {diet} diet). For a vegetarian or other diet, tag the recipe with it; change your diet in About you. Each meal is one serving. Tags are your own and don't guarantee a food is free of allergens." },
+  "{count} minutes": { one: "{count} minute", other: "{count} minutes" },
+  "{count} metres": { one: "{count} metre", other: "{count} metres" },
+  "{count} kilometres": { one: "{count} kilometre", other: "{count} kilometres" },
 };

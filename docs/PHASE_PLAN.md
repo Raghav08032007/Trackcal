@@ -184,6 +184,26 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 12 progress (3 December 2026): runs, walks and rides outdoors
+
+| Done | Measured |
+|---|---|
+| Running plans for 5 km, 10 km, half and full marathon: weeks of runs (easy, long, tempo, intervals, walk-run for beginners) with pace targets from the person's own 5 km (their best recent GPS 5 km, a time they type, or a 30-minute start). Race pace by Riegel's formula. A marathon plan needs a 5/10 km base first | API and unit tests: zones, Riegel, weeks, schedule |
+| The plan adapts: a faster 5 km speeds paces up by at most 3%; two hard runs in a row make paces 3% easier and next week 15% lighter; two or more missed runs make next week lighter (never a catch-up). Every change is listed on the plan page with its reason | API tests for each rule, including "only once a week" |
+| Guided plan runs: the recorder walks through each step (warm up, 6 × 400 m, recover, cool down) with a spoken cue in the app's language: step changes, "10 seconds left", "100 metres to go", and speed up / ease off when outside the pace window for 30 s (at most every 45 s). Afterwards the run is graded against the plan (on pace / faster / slower) with the effort the person felt | Unit tests with a simulated runner: cues, timing, grading |
+| Route builder on a street map (OpenStreetMap tiles, pan, pinch and + / − zoom, tap to add points, loop back to start); saved routes (up to 100), "Save as a route" from any recorded activity, and "Follow this route" in the recorder: km to go, and a warning after 3 fixes more than 50 m off the route | API tests; unit tests for distance along and off a route |
+| Heatmap: every recorded route on one map, the streets used most glow brighter. Only the owner can see it | API test: another person sees nothing |
+| Live location for a trusted contact: an opt-in link (a random token; only its hash is stored) that shows this one activity, updated every 15 s, and stops 1 hour after the end or when sharing stops; a discarded run deletes it. The public page needs no sign-in, is rate-limited, and is never cached | API tests: ending, expiry, other people's links, the 240-point cap |
+| After each activity, a summary in plain words: faster or slower than usual, negative or even splits, fastest km, the climb, longest this month, records, and how it went against the plan | Unit tests for each note; no record notes on a first activity |
+| The street map is opt-in (a switch), so nothing is fetched from a map server until the person chooses it; data export includes routes, plans and live links (never the token) | API test for the export |
+| All new texts in 16 languages, the spoken cues too, and the server's messages (drafts) | Translation tests |
+
+GPS distance was already checked on simulated noisy tracks (within 1% on a steady 5 km, 3.5% on a winding city route). The
+plan's test, 5 real runs against a reference watch within ±3%, needs real runs outdoors: not done yet. Migration 0038 adds
+the tables: run `alembic upgrade head` on the dev DB. The OpenStreetMap tile server is fine for testing but its policy does not
+allow heavy app use: for production, set `VITE_MAP_TILES` to a paid tile host (for example MapTiler or Stadia Maps; the URL
+template uses {z}/{x}/{y}; it is not a secret) and add that host to `img-src` in the Caddyfile.
+
 ## Phase 11 progress (3 December 2026): Health Connect
 
 | Done | Measured |

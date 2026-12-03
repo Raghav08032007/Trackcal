@@ -12,7 +12,7 @@ export type ActivitySummary = {
 };
 export type Together = { handle: string; display_name: string; character_id: string; activity_id: string };
 export type Activity = ActivitySummary & { route: RoutePoint[]; splits: Split[]; best_efforts: BestEffort[]; mine: boolean; fixes_used?: number; fixes_dropped?: number;
-  post: import("./social").FeedPost | null; together: Together[]; records_set: string[]; segments?: ActivitySegment[] };
+  post: import("./social").FeedPost | null; together: Together[]; records_set: string[]; segments?: ActivitySegment[]; summary?: import("./outdoors").SummaryNote[] };
 /** A segment this activity was timed on. place: where this pass sits among the owner's own times (1 = their best). */
 export type ActivitySegment = { segment_id: string; name: string; distance_m: number; elapsed_s: number; place: number };
 export type SegmentEffortRow = { elapsed_s: number; date: string; activity_id: string };

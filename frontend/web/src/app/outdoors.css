@@ -1,0 +1,152 @@
+/* GPS outdoors (Phase 12): the street map, route builder, heatmap, running plans, guided runs and the live location link. */
+
+/* ── Street map ───────────────────────────────────────────────────────── */
+.street-map { position: relative; overflow: hidden; width: 100%; border-radius: 18px; background: var(--pro-sunken);
+  touch-action: none; user-select: none; cursor: grab; isolation: isolate; outline: 1px solid color-mix(in srgb, var(--pro-ink) 10%, transparent); outline-offset: -1px; }
+.street-map:active { cursor: grabbing; }
+.street-map.is-tappable { cursor: crosshair; }
+.street-map.no-streets { background-color: var(--pro-sunken);
+  background-image: linear-gradient(var(--pro-line) 1px, transparent 1px), linear-gradient(90deg, var(--pro-line) 1px, transparent 1px); background-size: 48px 48px; }
+.street-tiles { position: absolute; inset: 0; z-index: 0; }
+.street-tiles img { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; pointer-events: none; }
+html[data-theme=dark] .street-tiles img { filter: brightness(.72) contrast(1.15) saturate(.7) invert(.9) hue-rotate(180deg); }
+.street-lines { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.map-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.map-line-route { stroke: #ff5a36; stroke-width: 5; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px #0005); }
+.map-line-trail { stroke: #ff5a36; stroke-width: 5; filter: drop-shadow(0 0 1.5px #fff); }
+.map-line-plan { stroke: #7c3aed; stroke-width: 6; stroke-dasharray: 1 10; stroke-dashoffset: 0; opacity: .9; filter: drop-shadow(0 0 1.5px #fff); }
+.map-line-plan:only-child, .route-canvas .map-line-plan { stroke-dasharray: none; }
+.map-line-heat { stroke: #ff3d2e; stroke-width: 3; opacity: .22; mix-blend-mode: multiply; }
+html[data-theme=dark] .map-line-heat { stroke: #ffb02e; mix-blend-mode: screen; opacity: .3; }
+.map-line-ghost { stroke: var(--pro-muted); stroke-width: 3; opacity: .5; }
+.map-marker circle { stroke: #fff; stroke-width: 3; }
+.map-marker-start circle { fill: var(--pro-good); }
+.map-marker-end circle { fill: #e5484d; }
+.map-marker-point circle { fill: #7c3aed; stroke-width: 2; }
+.map-marker-km circle { fill: #fff; stroke: #ff5a36; stroke-width: 2; }
+.map-marker-km text { font-size: 9px; font-weight: 800; text-anchor: middle; fill: #1c1c1c; }
+.map-marker-me circle:last-child { fill: #1a73e8; }
+.map-marker-me .me-halo { fill: #1a73e833; stroke: none; }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion=reduced]) .map-marker-me .me-halo { animation: me-pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; } }
+@keyframes me-pulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.street-zoom { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; overflow: hidden; border-radius: 12px; background: var(--pro-surface); box-shadow: var(--pro-shadow); }
+.street-zoom button { width: 44px; height: 44px; border: 0; background: none; color: var(--pro-ink); font-size: 1.35rem; font-weight: 700; cursor: pointer; }
+.street-zoom button + button { border-top: 1px solid var(--pro-line); }
+.street-zoom button:hover { background: var(--pro-sunken); }
+.street-scale { position: absolute; z-index: 2; left: 10px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 6px;
+  background: color-mix(in srgb, var(--pro-surface) 80%, transparent); color: var(--pro-ink); font-size: .72rem; font-weight: 700; }
+.street-scale span { display: block; height: 6px; border: 2px solid currentColor; border-top: 0; }
+.street-credit { position: absolute; z-index: 2; right: 0; bottom: 0; padding: 2px 6px; border-top-left-radius: 8px; background: color-mix(in srgb, var(--pro-surface) 85%, transparent);
+  color: var(--pro-ink); font-size: .68rem; text-decoration: none; }
+.street-credit:hover { text-decoration: underline; }
+.streets-toggle { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-size: .9rem; cursor: pointer; }
+.streets-toggle input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--pro-fill); }
+.streets-toggle span { display: grid; gap: 2px; }
+.streets-toggle small { color: var(--pro-muted); text-wrap: pretty; }
+
+/* ── Page heroes ──────────────────────────────────────────────────────── */
+.outdoors-hero { position: relative; }
+.outdoors-hero::after { content: ""; position: absolute; inset: auto 0 -6px 0; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #ff5a36, #ffb02e 45%, #7c3aed); opacity: .8; }
+
+/* ── Route builder and saved routes ───────────────────────────────────── */
+.route-card { display: flex; gap: 14px; width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.route-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 12px 2px 4px; color: var(--pro-muted); font-size: .9rem; }
+.route-bar strong { color: var(--pro-ink); font-family: var(--tc-display, inherit); font-size: 1.8rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.route-tools { flex-wrap: wrap; align-items: center; }
+.route-total { margin: 10px 2px 0; color: var(--pro-muted); }
+.route-total strong { color: var(--pro-ink); font-variant-numeric: tabular-nums; }
+.route-needs-streets p { margin: 0 0 4px; }
+
+/* ── Heatmap ──────────────────────────────────────────────────────────── */
+.heat-card .empty-state { padding: 18px 4px; }
+
+/* ── Running plans ────────────────────────────────────────────────────── */
+.plan-progress { height: 10px; margin-top: 14px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, #ff5a36 14%, transparent); }
+.plan-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff5a36, #ffb02e); transition: width .8s var(--clay-spring, ease-out); }
+.plan-setup h2 { margin: 18px 0 8px; font-size: 1.05rem; }
+.plan-setup h2:first-child { margin-top: 0; }
+.plan-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.plan-goals button { display: grid; gap: 2px; min-height: 72px; padding: 12px; border-radius: 16px; border: 2px solid var(--pro-line); background: var(--pro-surface); color: inherit; text-align: left; cursor: pointer;
+  transition-property: border-color, background-color, transform; transition-duration: .15s; }
+.plan-goals button strong { font-size: 1.1rem; }
+.plan-goals button small { color: var(--pro-muted); }
+.plan-goals button[aria-checked=true] { border-color: #ff5a36; background: color-mix(in srgb, #ff5a36 10%, var(--pro-surface)); }
+.plan-goals button:active:not(:disabled) { transform: scale(.97); }
+.plan-goals button:disabled { opacity: .45; cursor: not-allowed; }
+.plan-time { display: grid; gap: 6px; margin-top: 12px; font-weight: 600; }
+.plan-time span { display: flex; align-items: center; gap: 6px; }
+.plan-time input { width: 64px; min-height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.plan-next h2 { margin: 6px 0 4px; }
+.plan-next > p { margin: 0 0 8px; color: var(--pro-muted); text-wrap: pretty; }
+.plan-steps { display: grid; gap: 6px; margin: 10px 0; padding: 0; list-style: none; counter-reset: step; }
+.plan-steps li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 10px 12px; border-radius: 12px; border-left: 5px solid var(--pro-line-strong); background: var(--pro-sunken);
+  transition-property: background-color, border-color, transform; transition-duration: .2s; }
+.plan-steps li[data-kind=run] { border-left-color: #ff5a36; }
+.plan-steps li[data-kind=recover], .plan-steps li[data-kind=walk] { border-left-color: #1a9e8f; }
+.plan-steps li[data-kind=warmup], .plan-steps li[data-kind=cooldown] { border-left-color: #ffb02e; }
+.plan-steps li strong { font-variant-numeric: tabular-nums; }
+.plan-steps li small { color: var(--pro-muted); }
+.plan-steps li[aria-current=step] { background: color-mix(in srgb, #ff5a36 14%, var(--pro-surface)); transform: translateX(4px); }
+.plan-paces dl { margin: 0; }
+.plan-changes ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.plan-changes li { padding: 10px 12px; border-radius: 12px; background: var(--pro-sunken); text-wrap: pretty; }
+.plan-changes li[data-why=faster] { background: color-mix(in srgb, var(--pro-good) 14%, var(--pro-surface)); }
+.plan-changes time { display: block; color: var(--pro-muted); font-size: .8rem; }
+.plan-week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-week-head h2 { margin: 0; }
+.plan-week-head button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--pro-line); background: var(--pro-surface); color: inherit; font-size: 1.4rem; cursor: pointer; }
+.plan-week-head button:disabled { opacity: .35; cursor: default; }
+.plan-runs { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.plan-run { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--pro-line); }
+.plan-run[data-status=today] { border-color: #ff5a36; box-shadow: 0 0 0 3px color-mix(in srgb, #ff5a36 18%, transparent); }
+.plan-run[data-status=done] { background: color-mix(in srgb, var(--pro-good) 10%, var(--pro-surface)); }
+.plan-run[data-status=missed] { opacity: .7; }
+.plan-day { font-weight: 800; color: var(--pro-muted); }
+.plan-what { display: grid; }
+.plan-what small { color: var(--pro-muted); font-variant-numeric: tabular-nums; }
+.plan-state { font-size: .9rem; font-weight: 700; text-align: right; }
+.plan-end { margin-top: 16px; }
+
+/* ── Guided run, route following, live link ───────────────────────────── */
+.guide-panel { display: grid; gap: 8px; margin-bottom: 8px; }
+.guide-now { padding: 14px 16px; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #ff5a36, #e0399b); box-shadow: 0 14px 30px -18px #ff5a36; }
+.guide-now[data-kind=recover], .guide-now[data-kind=walk] { background: linear-gradient(135deg, #0f9b8e, #1a73e8); }
+.guide-now[data-kind=warmup], .guide-now[data-kind=cooldown] { background: linear-gradient(135deg, #f59e0b, #ef6c00); }
+.guide-now[data-kind=done] { background: linear-gradient(135deg, #1f8f4e, #0f9b8e); }
+.guide-now small { display: block; opacity: .9; font-weight: 600; }
+.guide-now strong { display: block; font-family: var(--tc-display, inherit); font-size: 2.2rem; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.guide-now p { margin: 4px 0 0; font-weight: 600; text-wrap: pretty; }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion=reduced]) .guide-now { animation: coach-rise .35s var(--clay-spring, ease-out) both; } }
+.gps-stats:has(> div:nth-child(4)) { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 420px) { .gps-stats:has(> div:nth-child(4)) { grid-template-columns: repeat(2, 1fr); } }
+.off-route { font-weight: 700; }
+.live-choice { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--pro-sunken); }
+.live-choice label:not(.camera-voice) { display: grid; gap: 4px; font-weight: 600; }
+.live-choice input[type=text], .live-choice input:not([type]) { min-height: 44px; }
+.live-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+  background: color-mix(in srgb, #e5484d 10%, var(--pro-surface)); border: 1px solid color-mix(in srgb, #e5484d 35%, transparent); }
+.live-link .account-actions { margin: 0 0 0 auto; }
+.live-dot, .live-status span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #e5484d; }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion=reduced]) :is(.live-dot, .live-status[data-status=live] span) { animation: live-blink 1.6s ease-in-out infinite; } }
+@keyframes live-blink { 50% { opacity: .35; } }
+.live-status { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.live-status[data-status=finished] span { background: var(--pro-good); }
+.live-status[data-status=quiet] span, .live-status[data-status=waiting] span { background: #f59e0b; }
+.live-privacy { max-width: 60ch; text-wrap: pretty; }
+.effort-choice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; border: 0; }
+.effort-choice legend { margin-bottom: 6px; font-weight: 700; }
+.effort-choice button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--pro-line); background: var(--pro-surface); color: inherit; font-weight: 700; cursor: pointer; }
+.effort-choice button[aria-pressed=true] { border-color: #ff5a36; background: color-mix(in srgb, #ff5a36 12%, var(--pro-surface)); }
+.plan-saved { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--pro-sunken); font-weight: 600; }
+.plan-saved[data-verdict=on] { background: color-mix(in srgb, var(--pro-good) 14%, var(--pro-surface)); }
+.gps-footnote { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+
+/* ── Activity summary ─────────────────────────────────────────────────── */
+.activity-summary ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.activity-summary li { position: relative; padding: 10px 12px 10px 38px; border-radius: 12px; background: var(--pro-sunken); text-wrap: pretty; }
+.activity-summary li::before { content: "•"; position: absolute; left: 14px; top: 8px; color: #ff5a36; font-size: 1.3rem; line-height: 1; }
+.activity-summary li[data-kind=record]::before { content: "★"; color: #f5a524; font-size: 1rem; top: 11px; }
+.activity-summary li[data-kind=plan] { background: color-mix(in srgb, #7c3aed 10%, var(--pro-surface)); }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion=reduced]) .activity-summary li { animation: coach-rise .4s var(--clay-spring, ease-out) both; }
+  html:not([data-motion=reduced]) .activity-summary li:nth-child(2) { animation-delay: .06s; } html:not([data-motion=reduced]) .activity-summary li:nth-child(3) { animation-delay: .12s; }
+  html:not([data-motion=reduced]) .activity-summary li:nth-child(4) { animation-delay: .18s; } html:not([data-motion=reduced]) .activity-summary li:nth-child(5) { animation-delay: .24s; } }

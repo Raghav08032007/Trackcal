@@ -254,6 +254,9 @@ ACCOUNT_RECORDS = [
     ('class_results', models.ClassResult, ()),
     ('glucose_readings', models.GlucoseReading, ()),    # from Health Connect (Phase 11)
     ('sync_devices', models.SyncDevice, ('key_hash',)),  # linked phones; the sync key's hash stays out
+    ('saved_routes', models.SavedRoute, ()),            # GPS outdoors (Phase 12)
+    ('run_plans', models.RunPlan, ()),
+    ('live_shares', models.LiveShare, ('token_hash',)),  # live location links; the link's secret hash stays out
 ]
 EXPORTED_TABLES = {
     'users', 'meal_logs', 'recipes', 'user_profiles', 'user_settings', 'water_entries', 'custom_foods', 'user_workspaces',

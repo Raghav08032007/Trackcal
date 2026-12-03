@@ -9,6 +9,8 @@ import { SocialPost } from "@/components/social-post";
 import { SegmentsOnActivity } from "@/components/segments";
 import { avatar } from "@/lib/social";
 import { VISIBILITY, activities, duration, km, pace, paceLabel, sportTitle, when, type Activity, type Visibility } from "@/lib/activities";
+import { StreetMap, StreetsToggle, type MapMarker } from "@/components/street-map";
+import { noteText, outdoors, setStreets, streetsOn, type LatLon } from "@/lib/outdoors";
 
 export const metadata = { title:msg("TrackCal — Activity") };
 
@@ -38,6 +40,12 @@ function View({ activity: a, onChange }: { activity: Activity; onChange: (a: Act
     setBusy(true);
     try { await activities(a.id, "DELETE"); router.push("/activities"); } catch { setBusy(false); setNote(t("Could not delete. Try again.")); }
   }
+  async function keepRoute() {
+    setBusy(true); setNote("");
+    try { await outdoors("routes", "POST", { name: a.name.slice(0, 80), from_activity: a.id }); setNote(t("Saved to your routes. Follow it any time from Routes.")); }
+    catch (failure) { setNote(failure instanceof Error ? failure.message : t("Could not save.")); }
+    finally { setBusy(false); }
+  }
   const best = a.best_efforts;
   return <main className="wellness-page activity-page">
     <Link className="back-link" href="/activities">{t("← Activities")}</Link>
@@ -47,7 +55,7 @@ function View({ activity: a, onChange }: { activity: Activity; onChange: (a: Act
         : <><h1>{a.name}</h1>{a.notes && <p className="activity-notes">{a.notes}</p>}</>}
     </section>
     <section className="activity-grid">
-      <div className="account-card activity-map-card"><RouteMap route={a.route} showEnds={a.mine} label={t("Map of {name}", { name: a.name })} />{!a.mine && <p className="rep-replay-note">{t("The start, end and the owner's private places are hidden.")}</p>}</div>
+      <div className="account-card activity-map-card"><ActivityMap a={a} />{!a.mine && <p className="rep-replay-note">{t("The start, end and the owner's private places are hidden.")}</p>}</div>
       <div className="account-card activity-stats-card">
         <dl className="big-numbers">
           <div><dt>{t("Distance")}</dt><dd>{km(a.distance_m)}<small> km</small></dd></div>
@@ -60,6 +68,8 @@ function View({ activity: a, onChange }: { activity: Activity; onChange: (a: Act
         {a.mine && a.fixes_used !== undefined && <p className="rep-replay-note">{a.fixes_dropped ? t("Measured from {n} GPS points; {fixes_dropped} rough or impossible points were left out. Pauses don't count towards moving time.", { n: a.fixes_used, fixes_dropped: a.fixes_dropped }) : t("Measured from {n} GPS points. Pauses don't count towards moving time.", { n: a.fixes_used })}</p>}
       </div>
     </section>
+    {a.mine && (a.summary?.length ?? 0) > 0 && <section className="account-card activity-summary"><h2>{t("Summary")}</h2><ul>{a.summary!.map((n, i) => { const text = noteText(n); return text ? <li key={i} data-kind={n.kind}>{text}</li> : null; })}</ul>
+      <p className="rep-replay-note">{t("Worked out from your measured splits and your own earlier activities.")}</p></section>}
     <ElevationProfile route={a.route} />
     {a.splits.length > 0 && <section className="account-card"><h2>{t("Splits")}</h2><SplitBars splits={a.splits} sport={a.sport} /></section>}
     {best.length > 0 && <section className="account-card"><h2>{t("Best efforts")}</h2><ul className="best-efforts">{best.map(e => <li key={e.label}><span>{e.label}</span><strong>{duration(e.seconds)}</strong><small>{pace(a.sport, e.distance_m, e.seconds)}</small></li>)}</ul></section>}
@@ -69,8 +79,24 @@ function View({ activity: a, onChange }: { activity: Activity; onChange: (a: Act
       : a.mine && a.visibility !== "private" && <p className="rep-replay-note activity-feed-hint">{t("To show this in the feed with kudos and comments,")}{" "}<Link href="/feed">{t("choose a handle in Feed")}</Link>{t(", then change who can see it.")}</p>}
     {a.mine && <section className="account-card activity-owner"><h2>{t("Sharing")}</h2>
       <fieldset className="visibility-choice"><legend className="sr-only">{t("Who can see it")}</legend>{VISIBILITY.map(v => <label key={v.id}><input type="radio" name="visibility" disabled={busy} checked={a.visibility === v.id} onChange={() => void patch({ visibility: v.id })} /> <span><strong>{v.title}</strong><small>{v.detail}</small></span></label>)}</fieldset>
-      <div className="account-actions">{!editing && <button onClick={() => setEditing(true)}>{t("Edit name and notes")}</button>}<button className="danger-button" disabled={busy} onClick={() => void remove()}>{t("Delete activity")}</button></div>
+      <div className="account-actions">{!editing && <button onClick={() => setEditing(true)}>{t("Edit name and notes")}</button>}<button disabled={busy} onClick={() => void keepRoute()}>{t("Save as a route")}</button><button className="danger-button" disabled={busy} onClick={() => void remove()}>{t("Delete activity")}</button></div>
       {note && <p role="status" className="rep-replay-note">{note}</p>}
     </section>}
   </main>;
+}
+
+/** The plain drawing by default; the street map once the person turns streets on. */
+function ActivityMap({ a }: { a: Activity }) {
+  const [streets, setOn] = useState(streetsOn);
+  const points = a.route.map(p => [p[0], p[1]] as LatLon);
+  const markers: MapMarker[] = [];
+  if (a.mine && points.length > 1) markers.push({ at: points[0], kind: "start" }, { at: points[points.length - 1], kind: "end" });
+  let next = 1000;
+  a.route.forEach(p => { if (p[4] !== null && p[4] >= next) { markers.push({ at: [p[0], p[1]], kind: "km", label: String(next / 1000) }); next += 1000; } });
+  const kmMarks = markers.filter(m => m.kind === "km"), thin = kmMarks.length > 25 ? new Set(kmMarks.filter(m => Number(m.label) % 5 !== 0)) : new Set();
+  return <>
+    {streets && points.length > 1 ? <StreetMap lines={[{ points, tone: "route" }]} markers={markers.filter(m => !thin.has(m))} streets label={t("Map of {name}", { name: a.name })} height={340} />
+      : <RouteMap route={a.route} showEnds={a.mine} label={t("Map of {name}", { name: a.name })} />}
+    {points.length > 1 && <StreetsToggle on={streets} onChange={on => { setOn(on); setStreets(on); }} />}
+  </>;
 }

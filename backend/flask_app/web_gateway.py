@@ -478,6 +478,43 @@ def health_sync_routes(path):
         return error(msg('Health Connect sync is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
+OUTDOORS_ID = r'[0-9a-f-]{36}'
+OUTDOORS = [('GET', r'routes'), ('POST', r'routes'), ('GET', r'routes/' + OUTDOORS_ID), ('DELETE', r'routes/' + OUTDOORS_ID),
+            ('GET', r'heatmap'), ('GET', r'plan'), ('POST', r'plan'), ('DELETE', r'plan/' + OUTDOORS_ID),
+            ('POST', r'plan/' + OUTDOORS_ID + r'/runs/w\d{1,2}d\d'), ('POST', r'live'), ('POST', r'live/' + OUTDOORS_ID + r'/(point|end)'),
+            ('DELETE', r'live/' + OUTDOORS_ID)]
+
+
+@bp.route('/outdoors/<path:path>', methods=['GET', 'POST', 'DELETE'])
+def outdoors_routes(path):
+    """Saved routes, the heatmap, running plans and live location links (routers/outdoors.py), signed in."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in OUTDOORS): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(60_000, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        query = {k: request.args[k] for k in ('sport',) if k in request.args}
+        return forward(authenticated(method, '/outdoors/' + path + (f'?{urlencode(query)}' if query else ''), body))
+    except Exception:
+        return error(msg('This is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
+@bp.get('/live/<token>')
+def live_view(token):
+    """A live location link, opened by the trusted contact without signing in."""
+    if not re.fullmatch(r'[A-Za-z0-9_-]{16,64}', token): return error(msg('This live link has ended or does not exist.'), 404)
+    try:
+        response = forward(api('GET', '/outdoors/live/view/' + token))
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        return response
+    except Exception:
+        return error(msg('This is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
 @bp.post('/health-photo')
 def health_photo():
     """A photo of a report, read by the AI only with the person's consent for this photo. The values come back for them to check

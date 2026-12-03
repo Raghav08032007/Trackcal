@@ -3,7 +3,7 @@
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
 import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
-  BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, type LucideIcon } from "lucide-react";
+  BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, Route, Flame, Target, type LucideIcon } from "lucide-react";
 
 export type Destination = { href: string; title: string; text: string; icon: LucideIcon };
 export type Group = { title: string; items: Destination[] };
@@ -35,7 +35,7 @@ export const SECTIONS: Section[] = [
         { href: "/tools", title: "Recipe import and smart tools", text: "Bring in a recipe from a link, plan within a budget.", icon: Wand2 } ] } ] },
   { id: "move", label: "Move", href: "/move", icon: Activity,
     pages: [["/move", "Overview"], ["/workouts/muscles", "By muscle"], ["/workouts/camera", "Camera"], ["/workouts/gps", "Record"], ["/workouts", "Workouts"]],
-    also: ["/yoga", "/workouts/*", "/activities", "/activities/*", "/segments", "/segments/*", "/weekly", "/programs", "/recovery", "/plan", "/sleep", "/classes"],
+    also: ["/yoga", "/workouts/*", "/activities", "/activities/*", "/segments", "/segments/*", "/weekly", "/programs", "/recovery", "/plan", "/sleep", "/classes", "/run-plan", "/routes", "/heatmap", "/live/*"],
     groups: [
       { title: "Train", items: [
         { href: "/classes", title: "Classes", text: "Follow your 3D coach: strength, HIIT, mobility and yoga, with every rep counted.", icon: Play },
@@ -51,6 +51,9 @@ export const SECTIONS: Section[] = [
         { href: "/yoga?tab=meditation", title: "Meditation", text: "Guided or silent sessions of 3 to 20 minutes, in your language.", icon: Moon } ] },
       { title: "Outdoors", items: [
         { href: "/workouts/gps", title: "Record a route", text: "Run, walk, hike or ride with GPS.", icon: MapPin },
+        { href: "/run-plan", title: "Running plans", text: "5 km to marathon, with pace targets and a voice that guides each run. It adapts to how your runs go.", icon: Target },
+        { href: "/routes", title: "Route builder", text: "Draw a route on the map, see how far it is, and follow it on your next run.", icon: Route },
+        { href: "/heatmap", title: "Your heatmap", text: "Every route you've recorded on one map: the streets you love light up.", icon: Flame },
         { href: "/activities", title: "Your activities", text: "Routes, splits and personal records.", icon: Footprints },
         { href: "/weekly", title: "Your weeks", text: "Weekly effort against the WHO guideline, and your fitness trend.", icon: CalendarDays },
         { href: "/segments", title: "Segments", text: "Your favourite stretches, timed on every run and ride.", icon: Flag } ] },

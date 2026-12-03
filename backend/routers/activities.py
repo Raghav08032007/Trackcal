@@ -220,6 +220,12 @@ def detail(db, viewer, row):
     data.update({'splits': row.stats.get('splits', []), 'best_efforts': row.stats.get('best_efforts', []), 'mine': mine})
     if mine:
         data.update({'fixes_used': row.stats.get('fixes_used', 0), 'fixes_dropped': row.stats.get('fixes_dropped', 0)})
+        # The summary compares with the owner's own earlier activities, so only the owner sees it (Phase 12).
+        from routers.outdoors import plan_result_for
+        from services.activity_summary import notes
+        earlier = db.query(models.Activity).filter(models.Activity.user_id == row.user_id, models.Activity.sport == row.sport,
+                                                   models.Activity.is_deleted.is_(False), models.Activity.started_at < row.started_at)             .order_by(models.Activity.started_at.desc()).limit(40).all()
+        data['summary'] = notes(row, earlier, plan_result_for(db, row))
     else:
         # The route's ends are hidden, so its per-point times and distances must not give the start away either.
         data['route'] = [[p[0], p[1], None, p[3], None] for p in data['route']]
