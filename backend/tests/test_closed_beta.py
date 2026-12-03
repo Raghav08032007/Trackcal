@@ -20,13 +20,13 @@ def new_code(**kwargs):
 
 def test_with_the_gate_off_anyone_can_sign_up(monkeypatch):
     monkeypatch.setenv('FEATURE_CLOSED_BETA', 'false')
-    assert client.get('/api/v1/auth/signup-config').json() == {'invite_required': False}
+    assert client.get('/api/v1/auth/signup-config').json()['invite_required'] is False
     assert signup().status_code == 201
 
 
 def test_with_the_gate_on_a_valid_code_is_needed_and_each_seat_is_used_once(monkeypatch):
     monkeypatch.setenv('FEATURE_CLOSED_BETA', 'true')
-    assert client.get('/api/v1/auth/signup-config').json() == {'invite_required': True}
+    assert client.get('/api/v1/auth/signup-config').json()['invite_required'] is True
     code = new_code(max_uses=2)
     assert signup().status_code == 403 and signup('TC-NOPE-NOPE').status_code == 403
     refused = signup('')
@@ -58,7 +58,7 @@ def test_the_browser_signup_passes_the_code_through(monkeypatch):
     from tests.test_web_gateway import browser, post
     monkeypatch.setenv('FEATURE_CLOSED_BETA', 'true')
     code, person = new_code(), browser()
-    assert person.get('/api/account/signup-config').get_json() == {'invite_required': True}
+    assert person.get('/api/account/signup-config').get_json()['invite_required'] is True
     email = f'qa-beta-{uuid.uuid4().hex}@tests.example.com'
     assert post(person, '/api/account/signup', {'email': email, 'password': 'Synthetic-beta-123!'}).status_code == 403
     assert post(person, '/api/account/signup', {'email': email, 'password': 'Synthetic-beta-123!', 'invite_code': code}).status_code == 200

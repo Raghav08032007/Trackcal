@@ -18,7 +18,7 @@ it("recovers from an authentication timeout without inviting duplicate signup", 
 });
 it("announces pending sign-in and prevents repeated submission", async () => {
   let resolve!: (value: Response) => void;
-  const fetcher = vi.fn(() => new Promise<Response>(done => { resolve = done; }));
+  const fetcher = vi.fn((url: string) => url.endsWith("/signup-config") ? new Promise<Response>(() => {}) : new Promise<Response>(done => { resolve = done; }));
   vi.stubGlobal("fetch", fetcher);
   const user = userEvent.setup(); render(<AuthForm />);
   await user.type(screen.getByLabelText("Email address"), "qa@example.com");
@@ -27,19 +27,19 @@ it("announces pending sign-in and prevents repeated submission", async () => {
   const pending = screen.getByRole("button", { name: "Signing you in…" });
   expect((pending as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByRole("status").textContent).toContain("Securely connecting");
-  await user.click(pending); expect(fetcher).toHaveBeenCalledOnce();
+  await user.click(pending); expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith("/login"))).toHaveLength(1);
   resolve(Response.json({ error: "Please try again" }, { status: 503 }));
   expect((await screen.findByRole("alert")).textContent).toContain("Please try again");
   expect((screen.getByRole("button", { name: "Sign in" }) as HTMLButtonElement).disabled).toBe(false);
 });
 it("signs in with entered credentials and opens the account", async () => {
-  const fetcher = vi.fn().mockResolvedValue(Response.json({ status: "Signed in" })); vi.stubGlobal("fetch", fetcher);
+  const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => Response.json({ status: "Signed in" })); vi.stubGlobal("fetch", fetcher);
   const user = userEvent.setup(); render(<AuthForm />);
   await user.type(screen.getByLabelText("Email address"), "qa@example.com");
   await user.type(screen.getByLabelText(/^Password/), "Test-password-123");
   await user.click(screen.getByRole("button", { name: "Sign in" }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/account"));
-  expect(JSON.parse(fetcher.mock.calls[0][1].body).email).toBe("qa@example.com");
+  expect(JSON.parse(String(fetcher.mock.calls.find(([url]) => String(url).endsWith("/login"))![1]!.body)).email).toBe("qa@example.com");
   expect((screen.getByLabelText("Email address") as HTMLInputElement).value).toBe("");
   expect((screen.getByLabelText(/^Password/) as HTMLInputElement).value).toBe("");
   expect((screen.getByRole("button", { name: "Sign in" }) as HTMLButtonElement).disabled).toBe(false);

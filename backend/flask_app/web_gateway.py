@@ -131,8 +131,10 @@ def pick(data, *names):
 
 # ── Account ─────────────────────────────────────────────────────────────────
 
-ACCOUNT_READS = {'session': '/auth/me', 'profile': '/users/profile', 'backup': '/users/workspace', 'export': '/users/export', 'sync': '/users/sync'}
-ACCOUNT_WRITES = ['login', 'signup', 'profile', 'password', 'backup', 'sync', 'forgot-password', 'reset-password', 'verify-email', 'request-verification', 'close']
+ACCOUNT_READS = {'session': '/auth/me', 'profile': '/users/profile', 'backup': '/users/workspace', 'export': '/users/export', 'sync': '/users/sync',
+                 'sign-in-methods': '/auth/sign-in-methods'}
+ACCOUNT_WRITES = ['login', 'signup', 'profile', 'password', 'backup', 'sync', 'forgot-password', 'reset-password', 'verify-email', 'request-verification', 'close',
+                  'google', 'google-link', 'google-unlink']
 ACCOUNT_DOWN = msg('Account service is unavailable. Please try again shortly.')
 
 
@@ -163,6 +165,15 @@ def account_write(action):
             response = authenticated('DELETE', '/users/account')
             if response.ok: clear_tokens()
             return forward(response)
+        if action == 'google':  # Sign in with Google: the ID token from Google's button; the session goes into cookies as for a password
+            if not isinstance(body.get('credential'), str): return error('Invalid request.', 400)
+            response = api('POST', '/auth/google', body=pick(body, 'credential', 'invite_code', 'country_code', 'language_code'))
+            if not response.ok: return forward(response)
+            save_tokens(response.data)
+            return reply({'status': 'Account created' if response.data.get('created') else 'Signed in', 'created': bool(response.data.get('created')),
+                          'linked': bool(response.data.get('linked'))})
+        if action == 'google-link': return forward(authenticated('POST', '/auth/google/link', pick(body, 'credential')))
+        if action == 'google-unlink': return forward(authenticated('DELETE', '/auth/google'))
         if action in ('login', 'signup'):
             if not isinstance(body.get('email'), str) or not isinstance(body.get('password'), str): return error('Email and password are required.', 400)
             response = api('POST', '/auth/login', form={'username': body['email'], 'password': body['password']}) if action == 'login' \

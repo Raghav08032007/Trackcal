@@ -184,6 +184,24 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 14 progress (3 December 2026): Sign in with Google
+
+| Done | Measured |
+|---|---|
+| "Sign in with Google" on the sign-in and sign-up pages (Google's own button, in the app's language and light or dark), One Tap (through the browser's FedCM where it has it), and an "or use your email" divider. A first Google sign-in makes an account with no password, the name from Google and the app's language, then opens onboarding; later ones sign in. In the closed beta the invite code is still needed. Shown only when the server has a client ID; Google's script loads only on these pages and Me → Account | App tests (6); end to end on the production build under the production security policy: One Tap on a phone made an account and opened onboarding; on a laptop, sign out and the Google button signed back in to the same account; no policy refusals; the home page loaded no Google script |
+| The server checks every Google ID token itself (no Google library): the signature against Google's published keys (kept an hour; fetched again, at most once a minute, for a key it hasn't seen, which is how Google rotates them), audience = our client ID, Google as issuer, not expired, and an address Google has verified. The session goes into the usual HttpOnly cookies, so the browser never holds a token | API tests (9): wrong app, wrong issuer, expired, unverified address, another key, unknown key, altered token, "alg: none", garbage, all refused; both spellings of Google's issuer accepted. End to end: an altered token was refused with "Google could not confirm this sign-in" and the page stayed |
+| Accounts that already exist: Google links to the account with the same address. If that account's address was never verified, its password is cleared and its sessions end (someone could have registered an address they don't own; Google has now proved who owns it). A closed account is never reopened by Google; one Google account per TrackCal account, and one TrackCal account per Google account | API tests: link to a verified account keeps its password and sessions; the unverified password stops working and its session ends; closed account refused (403) |
+| Me → Account → Ways to sign in: email and password (on or off) and Google (the Google email and when it was last used), link with Google's button, unlink. Unlink needs a password, so the account can always be reached; a Google-only account is shown "Set a password" (Forgot password works for it) and has no "Change password" card | App tests (3); end to end: a password account linked Google on a laptop; a Google-only account on a phone showed Unlink disabled and the way to add a password. Screenshots: phone (light, dark, Arabic) and laptop |
+| Server messages and all new texts in 16 languages (drafts); the privacy page says what Google shares (id, verified email, name), what we keep, and that nothing else is asked for | Translation tests |
+
+Migration 0040 adds the Google email and "last used" to sign-in identities: run `alembic upgrade head` on the dev DB. To
+turn it on: Google Cloud console → APIs & Services → Credentials → Create credentials → OAuth client ID → "Web application";
+add the site's addresses under "Authorized JavaScript origins" (for example `https://trackcal.app` and
+`http://localhost:3000`; the button needs the exact origin, and localhost needs both `http://localhost` and
+`http://localhost:3000`); set the OAuth consent screen's app name and support email. Then put the client ID in
+`backend/.env` as `GOOGLE_CLIENT_ID=...apps.googleusercontent.com` (it is public, not a secret; no client secret is used) and
+restart the server. Apple sign-in waits for the iOS app.
+
 ## Phase 13 progress (3 December 2026): TrackCal on a Wear OS watch
 
 | Done | Measured |
@@ -362,7 +380,7 @@ Phases 10 onwards depend on your accounts. If those aren't ready when we get the
 | Packaged foods | Open Food Facts: free, no key · USDA FoodData Central: free key (api.data.gov) | Same | Optional: USDA key |
 | Maps for GPS | OpenStreetMap / MapLibre: free with attribution | A paid tile host (MapTiler, Stadia) at scale | No |
 | Email (verification, reset) | Gmail app password, or Brevo free (300 emails/day) | Brevo, Amazon SES or Postmark | Yes, for sign-up email |
-| Google sign-in | Google OAuth client ID: free | Free | Phase 14 |
+| Google sign-in | Google OAuth client ID: free | Free | Now (Phase 14 is built; it stays hidden until `GOOGLE_CLIENT_ID` is set) |
 | Payments | Razorpay test mode: free | Razorpay live (fee per payment) | Phase 15 |
 | Error monitoring | Sentry free tier | Sentry Team | Phase 20 |
 | Wearables | Health Connect: free, no key | Free | No |

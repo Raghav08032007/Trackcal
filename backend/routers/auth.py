@@ -88,12 +88,14 @@ def credential_stamp(password: str | None) -> str:
     return hmac.new(SECRET_KEY.encode(), (password or "").encode(), hashlib.sha256).hexdigest()
 
 
+# Every session carries a stamp of the account's password hash, so changing the password ends other sessions. An account that
+# signs in only with Google has no password: its stamp is of the empty string (a token without a stamp is refused in production).
 def _create_access_token(user_id: str, password: str | None = None) -> str:
-    return _create_token({"sub": user_id, "type": "access", **({"credential": credential_stamp(password)} if password is not None else {})}, timedelta(minutes=ACCESS_EXPIRE))
+    return _create_token({"sub": user_id, "type": "access", "credential": credential_stamp(password)}, timedelta(minutes=ACCESS_EXPIRE))
 
 
 def _create_refresh_token(user_id: str, password: str | None = None) -> str:
-    return _create_token({"sub": user_id, "type": "refresh", **({"credential": credential_stamp(password)} if password is not None else {})}, timedelta(days=REFRESH_EXPIRE))
+    return _create_token({"sub": user_id, "type": "refresh", "credential": credential_stamp(password)}, timedelta(days=REFRESH_EXPIRE))
 
 
 def _decode_token(token: str) -> TokenData:
@@ -144,7 +146,8 @@ def get_current_active_user(current_user: models.User = Depends(get_current_user
 def signup_config(db: Session = Depends(get_db)):
     """Public: whether sign-up currently needs an invite code."""
     from services.feature_flags import is_enabled
-    return {"invite_required": is_enabled(db, "closed_beta")}
+    from services.google_signin import web_client_id
+    return {"invite_required": is_enabled(db, "closed_beta"), "google_client_id": web_client_id()}  # the client ID is public
 
 
 def signup(req: SignupRequest, request: Request, db: Session = Depends(get_db)):
@@ -358,3 +361,110 @@ def consume_ai(user: models.User = Depends(get_current_active_user), db: Session
     from services.billing import ai_daily_limit
     remaining = consume(db, "web-ai", str(user.id), ai_daily_limit(db, user), 86400)  # Premium gets more
     return {"remaining": remaining}
+
+
+
+# ── Sign in with Google (Phase 14) ──────────────────────────────
+
+from services.i18n import msg  # noqa: E402
+
+GOOGLE_OFF = msg("Sign in with Google is not set up on this server yet. Use your email and password.")
+GOOGLE_NO = msg("Google could not confirm this sign-in. Try again.")
+ACCOUNT_CLOSED = msg("This account has been closed.")
+
+
+class GoogleSignIn(BaseModel):
+    credential: str = Field(min_length=20, max_length=4096)       # the ID token from Google's button or One Tap
+    invite_code: Optional[str] = Field(default=None, max_length=40)
+    country_code: Optional[str] = Field(default=None, max_length=2)
+    language_code: Optional[str] = Field(default=None, max_length=8)
+
+
+class GoogleCredential(BaseModel):
+    credential: str = Field(min_length=20, max_length=4096)
+
+
+def _google(token):
+    from services import google_signin
+    try: return google_signin.verify(token)
+    except google_signin.NotConfigured: raise HTTPException(503, GOOGLE_OFF)
+    except google_signin.Rejected: raise HTTPException(401, GOOGLE_NO)
+
+
+def _identity(db, sub):
+    return db.query(models.AuthIdentity).filter_by(provider="google", provider_user_id=sub).first()
+
+
+def _tokens(user, **extra):
+    return {"access_token": _create_access_token(user.id, user.hashed_password), "refresh_token": _create_refresh_token(user.id, user.hashed_password),
+            "token_type": "bearer", "user_id": user.id, "email": user.email, "role": user.role.value, **extra}
+
+
+def google_signin(data: GoogleSignIn, request: Request, db: Session = Depends(get_db)):
+    """Sign in with Google: the Google account already linked, else the TrackCal account with the same (Google-verified)
+    address, else a new account. A new account has no password; a password can be added later with "Forgot password"."""
+    production_limit(db, "google-ip", request.client.host or "unknown", LOGIN_PER_IP, 900)
+    google = _google(data.credential)
+    identity = _identity(db, google.sub)
+    if identity:
+        user = db.get(models.User, identity.user_id)
+        if not user or not user.is_active or user.deleted_at: raise HTTPException(403, ACCOUNT_CLOSED)
+        identity.last_used_at = utcnow(); identity.email = google.email; db.commit()
+        return _tokens(user, created=False, linked=False)
+    user = db.query(models.User).filter(models.User.email == google.email).first()
+    if user:
+        if not user.is_active or user.deleted_at: raise HTTPException(403, ACCOUNT_CLOSED)
+        if db.query(models.AuthIdentity).filter_by(user_id=user.id, provider="google").first():
+            raise HTTPException(409, msg("This TrackCal account is linked to a different Google account. Sign in with that one, or with your password."))
+        if not user.email_verified:
+            # Someone could have registered this address without owning it. Google has now proved who owns it, so the unproven
+            # password stops working (and every session made with it ends); the owner can set their own with "Forgot password".
+            user.hashed_password = None
+            user.email_verified = True
+        db.add(models.AuthIdentity(user_id=user.id, provider="google", provider_user_id=google.sub, email=google.email, last_used_at=utcnow()))
+        db.commit()
+        return _tokens(user, created=False, linked=True)
+    production_limit(db, "signup-ip", request.client.host or "unknown", SIGNUP_PER_IP, 3600)
+    production_limit(db, "signup-global", "all", 100, 3600)
+    from services import invites
+    invites.redeem(db, data.invite_code, request.client.host or "unknown")  # no-op unless the closed beta is on
+    user = models.User(email=google.email, hashed_password=None, email_verified=True, role=models.UserRole.user)
+    db.add(user); db.flush()
+    language = (data.language_code or (google.locale or "en").split("-")[0])[:8]
+    db.add(models.UserProfile(user_id=user.id, display_name=google.name or google.email.split("@")[0], country_code=(data.country_code or "US").upper()[:2], language_code=language))
+    db.add(models.UserSettings(user_id=user.id)); db.add(models.Subscription(user_id=user.id))
+    db.add(models.AuthIdentity(user_id=user.id, provider="google", provider_user_id=google.sub, email=google.email, last_used_at=utcnow()))
+    db.commit(); db.refresh(user)
+    return _tokens(user, created=True, linked=False)
+
+
+def sign_in_methods(user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db)):
+    """How this account can sign in: a password, Google, or both."""
+    from services.google_signin import web_client_id
+    google = db.query(models.AuthIdentity).filter_by(user_id=user.id, provider="google").first()
+    stamp = lambda at: at.isoformat() + "Z" if at else None
+    return {"password": bool(user.hashed_password), "email": user.email, "google_client_id": web_client_id(),
+            "google": {"email": google.email, "linked_at": stamp(google.created_at), "last_used_at": stamp(google.last_used_at)} if google else None}
+
+
+def google_link(data: GoogleCredential, user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db)):
+    """Signed in already: add Google as a way to sign in to this account."""
+    from services.abuse_limits import consume
+    consume(db, "google-link", user.id, 20, 3600)
+    google = _google(data.credential)
+    if db.query(models.AuthIdentity).filter_by(user_id=user.id, provider="google").first():
+        raise HTTPException(409, msg("A Google account is already linked. Unlink it first to use another one."))
+    taken = _identity(db, google.sub)
+    if taken: raise HTTPException(409, msg("That Google account already signs in to another TrackCal account."))
+    db.add(models.AuthIdentity(user_id=user.id, provider="google", provider_user_id=google.sub, email=google.email, last_used_at=utcnow()))
+    db.commit()
+    return sign_in_methods(user, db)
+
+
+def google_unlink(user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db)):
+    """Stop signing in with Google. Only with a password set, so the account can still be reached."""
+    if not user.hashed_password:
+        raise HTTPException(400, msg("Set a password first (use Forgot password on the sign-in page), so you can still sign in."))
+    db.query(models.AuthIdentity).filter_by(user_id=user.id, provider="google").delete()
+    db.commit()
+    return sign_in_methods(user, db)

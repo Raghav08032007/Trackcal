@@ -358,11 +358,13 @@ class AuthIdentity(Base):
     __tablename__ = "auth_identities"
 
     id = Column(CHAR(36), primary_key=True, default=_uuid)
-    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"))
+    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
     provider = Column(String(50))  # google, apple, email
     provider_user_id = Column(String(255))
     access_token_hash = Column(String(255), nullable=True)
+    email = Column(String(254), nullable=True)           # the provider's address, shown in Me -> Account
     created_at = Column(DateTime, default=_now)
+    last_used_at = Column(DateTime, nullable=True)
 
     user = relationship("User", back_populates="auth_identities")
     __table_args__ = (UniqueConstraint("provider", "provider_user_id"),)
