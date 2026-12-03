@@ -1,7 +1,10 @@
 // TrackCal for Android. The app is a Trusted Web Activity (androidx.browser via Google's android-browser-helper): Chrome shows
 // the TrackCal web app full screen, with its camera, 3D coach, offline cache and notifications, and no browser bar once the
 // domain proves it owns the app (/.well-known/assetlinks.json). Until then it opens as a Custom Tab, which is how tests run.
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
 
 def host = project.findProperty('trackcalHost') ?: 'trackcal.example'
 def launchUrl = project.findProperty('trackcalUrl') ?: "https://${host}/"
@@ -11,15 +14,17 @@ if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
 
 android {
     namespace 'app.trackcal'
-    compileSdk 35
+    compileSdk 36              // Health Connect 1.1.0 is compiled against Android 16; the app still targets 35
 
     defaultConfig {
         applicationId 'app.trackcal'
-        minSdk 24                  // Android 7: Chrome's Trusted Web Activities need 4.4+, the camera page needs a modern Chrome
+        minSdk 26                  // Android 8: Health Connect's library needs it (Phase 11); Android 7 is about 1% of phones
         targetSdk 35
         versionCode 1
         versionName '1.0.0'
         manifestPlaceholders = [hostName: host, launchUrl: launchUrl]
+        // The phone app's own calls (Health Connect sync) go to the same site the web app comes from.
+        buildConfigField 'String', 'TRACKCAL_URL', "\"${launchUrl}\""
         // The Digital Asset Link the app claims; the website's assetlinks.json claims the app back.
         resValue 'string', 'asset_statements',
             "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${host}\\\"}}]"
@@ -41,6 +46,8 @@ android {
             if (keys['storeFile']) signingConfig signingConfigs.upload
         }
     }
+    buildFeatures { buildConfig true }
+    kotlinOptions { jvmTarget = '17' }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -49,4 +56,10 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    // Health Connect (Phase 11): reads steps, sleep, heart rate, weight, workouts and glucose; writes meals and workouts.
+    implementation 'androidx.health.connect:connect-client:1.1.0'
+    implementation 'androidx.work:work-runtime-ktx:2.10.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation 'androidx.activity:activity-ktx:1.9.3'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
 }

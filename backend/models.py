@@ -1410,6 +1410,7 @@ class DailyWellness(Base):
     wake_time=Column(String(5),nullable=True)           # HH:MM woke up on this day
     awakenings=Column(SmallInteger,nullable=True)       # times woken in the night
     resting_hr=Column(SmallInteger,nullable=True)       # beats a minute, measured on waking
+    device_fields=Column(JSON,nullable=True)            # fields last filled from the phone (Health Connect, Phase 11); a hand edit removes its name
     updated_at=Column(DateTime,nullable=False,default=_now,onupdate=_now)
     __table_args__=(UniqueConstraint('user_id','day',name='uq_daily_wellness_user_day'),)
 
@@ -1561,3 +1562,40 @@ class ClassResult(Base):
     steps = Column(JSON, nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow)
     __table_args__ = (Index('ix_class_results_class_created', 'class_id', 'created_at'),)
+
+
+class SyncDevice(Base):
+    """A phone linked to an account for Health Connect sync (Phase 11). Only a hash of its sync key is kept; the key can only
+    send health data and read back meals and workouts, and unlinking revokes it."""
+    __tablename__ = 'sync_devices'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    key_hash = Column(String(64), nullable=False, unique=True)
+    label = Column(String(80), nullable=False, default='')
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    last_sync_at = Column(DateTime, nullable=True)
+    last_counts = Column(JSON, nullable=True)          # what the last sync brought in, by kind
+    revoked_at = Column(DateTime, nullable=True)
+
+
+class SyncLinkCode(Base):
+    """A one-time code (10 minutes) the web app hands to the phone app to link it; only its hash is kept."""
+    __tablename__ = 'sync_link_codes'
+    code_hash = Column(String(64), primary_key=True)
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+
+
+class GlucoseReading(Base):
+    """A blood glucose reading from Health Connect (a meter or a sensor), in mg/dL. The id comes from the reading's own id,
+    so syncing twice keeps one copy."""
+    __tablename__ = 'glucose_readings'
+    id = Column(CHAR(36), primary_key=True)
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    at = Column(DateTime, nullable=False)
+    mg_dl = Column(Float, nullable=False)
+    relation = Column(String(20), nullable=False, default='')   # fasting, before_meal, after_meal, general
+    source = Column(String(40), nullable=False, default='Health Connect')
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    __table_args__ = (Index('ix_glucose_user_at', 'user_id', 'at'),)

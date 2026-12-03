@@ -184,6 +184,21 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 11 progress (3 December 2026): Health Connect
+
+| Done | Measured |
+|---|---|
+| Me → Health Connect: link the Android app with a one-time code (10 minutes); the phone gets its own sync key, which can only send health data and read back meals and workouts, is never a sign-in, is kept out of phone backups, and is stored on the server only as a hash. Unlink stops it at once | API tests (7): one-time codes, expired codes, the key refused everywhere else, unlinking, other people can't unlink |
+| The Android app reads steps, sleep (bedtime, wake time, hours asleep, times woken), resting heart rate, weight, workouts and blood glucose for the last 30 days, then every 6 hours in the background (with Health Connect's background permission) | On the Pixel 8 emulator (Android 15): linked, permissions granted in Health Connect's own screens, test data synced, every value checked on the server (steps 6,000/6,900/7,800; sleep 7.3 h, 23:15 → 06:45, woken once; resting heart rate 58-60; 72.4 kg; a 32-minute run; glucose 96 fasting and 138 after a meal) |
+| A phone value fills a day only where the person hasn't typed one; a hand edit always wins and stays theirs. Weights, workouts and readings keep the phone record's own id, so syncing twice stores one copy, and a workout deleted in TrackCal never comes back | API tests |
+| TrackCal's meals (calories, protein, carbs, fat) and the workouts logged in TrackCal are written into Health Connect, replaced rather than duplicated on the next sync; what TrackCal wrote is never read back in | Emulator: 2 written (a meal and a workout); API test: the phone's own workouts aren't sent back |
+| Glucose readings are kept for Phase 19 (which foods spike you); data export includes readings and linked phones (never the key); account deletion removes them | API tests |
+| The privacy page and the Play Store notes (Data safety, Health Connect declaration) name the same data types; all new texts in 16 languages, the Android screen too (drafts) | Translation tests |
+
+Migration 0037 adds the sync tables: run `alembic upgrade head` on the dev DB. The Android app now needs Android 8 or newer (Health
+Connect's library); Health Connect itself needs Android 9. Before the app can read health data on Play, Google reviews the Health
+Connect declaration (docs/PLAY_STORE.md). iPhone (Apple Health) needs a native iOS app: not started.
+
 ## Phase 9 progress (2 December 2026): follow-along classes and a leaderboard
 
 | Done | Measured |

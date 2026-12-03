@@ -3,7 +3,7 @@
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
 import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
-  BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, type LucideIcon } from "lucide-react";
+  BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, type LucideIcon } from "lucide-react";
 
 export type Destination = { href: string; title: string; text: string; icon: LucideIcon };
 export type Group = { title: string; items: Destination[] };
@@ -63,7 +63,7 @@ export const SECTIONS: Section[] = [
     also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy"] },
   { id: "me", label: "Me", href: "/me", icon: UserRound,
     pages: [["/me", "Overview"], ["/progress", "Progress"], ["/account", "Account"], ["/health", "My report"], ["/routine", "Reminders"]],
-    also: ["/medicine", "/premium", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/body-preview", "/design", "/coach/clients", "/me/character"],
+    also: ["/medicine", "/health-connect", "/premium", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/body-preview", "/design", "/coach/clients", "/me/character"],
     groups: [
       { title: "You", items: [
         { href: "/account", title: "Account and profile", text: "Your name, password and what's saved to your account.", icon: UserRound },
@@ -75,6 +75,7 @@ export const SECTIONS: Section[] = [
         { href: "/onboarding", title: "About you", text: "Age, goals, injuries and food you eat. Change any time.", icon: ClipboardList } ] },
       { title: "Settings", items: [
         { href: "/routine", title: "Reminders", text: "Gentle nudges for water, meals, workouts and sleep.", icon: Bell },
+        { href: "/health-connect", title: "Health Connect", text: "Steps, sleep, heart rate, weight and glucose from your phone or watch, automatically.", icon: Watch },
         { href: "/premium", title: "Premium", text: "Longer history and extra coaching.", icon: Gem },
         { href: "/tools?tab=device", title: "This device and offline", text: "What works offline and what's stored here.", icon: HeartPulse } ] },
       { title: "Help", items: [

@@ -41,6 +41,8 @@ export const TRANSLATED_FILES = [
   "src/components/classes-page.tsx",
   "src/components/class-board.tsx",
   "src/components/rest-timer.tsx",
+  "src/lib/health-sync.ts",
+  "src/components/health-connect-page.tsx",
   "src/app/classes/page.tsx",
   "src/components/grocery-order.tsx",
   "src/components/medicine-companion.tsx",
@@ -327,6 +329,8 @@ export const CORE_PHASES = [
     "src/lib/sleep.ts", "src/components/sleep-page.tsx", "src/app/sleep/page.tsx",
     // Phase 9: classes, the class leaderboard, personal records and the rest timer
     "src/lib/classes.ts", "src/components/classes-page.tsx", "src/components/class-board.tsx", "src/components/rest-timer.tsx", "src/app/classes/page.tsx",
+    // Phase 11: Health Connect
+    "src/lib/health-sync.ts", "src/components/health-connect-page.tsx", "src/app/health-connect/page.tsx",
   ],
   [ // 3: Move, Play and Me: camera workouts and the live coach, routes, journal, progress, sports games, your character, account, Premium
     "src/lib/pose/exercise-config.ts",

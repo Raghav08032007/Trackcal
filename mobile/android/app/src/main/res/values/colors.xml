@@ -3,4 +3,7 @@
     <!-- The app's Today teal and its warm paper background (frontend/web/src/app/vivid.css). -->
     <color name="brand">#0B7A6C</color>
     <color name="surface">#F8F5EE</color>
+    <!-- Text on the Health Connect screen (Phase 11): 14:1 and 7:1 on the paper background. -->
+    <color name="ink">#1C1917</color>
+    <color name="muted">#57534E</color>
 </resources>

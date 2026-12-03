@@ -252,6 +252,8 @@ ACCOUNT_RECORDS = [
     ('medicine_doses', models.MedicineDose, ()),
     ('side_effects', models.SideEffectLog, ()),
     ('class_results', models.ClassResult, ()),
+    ('glucose_readings', models.GlucoseReading, ()),    # from Health Connect (Phase 11)
+    ('sync_devices', models.SyncDevice, ('key_hash',)),  # linked phones; the sync key's hash stays out
 ]
 EXPORTED_TABLES = {
     'users', 'meal_logs', 'recipes', 'user_profiles', 'user_settings', 'water_entries', 'custom_foods', 'user_workspaces',
@@ -265,6 +267,7 @@ EXPORT_EXCLUDED = {
     'auth_identities': 'sign-in provider token hashes (credentials)',
     'audit_logs': 'security record kept by the operator; available on request',
     'coach_slots': "the coach's own published schedule, not the client's record",
+    'sync_link_codes': 'one-time phone link code digests (secrets, 10 minutes)',
 }
 
 

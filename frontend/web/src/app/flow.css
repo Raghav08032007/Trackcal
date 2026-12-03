@@ -955,3 +955,11 @@ html[data-theme="dark"] body .pa-start-item small { color: color-mix(in srgb, va
 html[data-theme="dark"] .yoga-card-text small { color: #c4b5fd; }
 html[data-theme="dark"] .yoga-card-text small[data-level="2"] { color: #fcd34d; }
 html[data-theme="dark"] .yoga-card-text small[data-level="3"] { color: #fca5a5; }
+/* Health Connect (Phase 11): what comes in and goes out side by side, one column on phones. */
+.hc-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px 24px; }
+.hc-flow h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; margin: 0 0 6px; }
+.hc-flow ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.hc-flow > p { grid-column: 1 / -1; margin: 0; }
+.health-connect-page .account-card > h2 { display: flex; align-items: center; gap: 8px; }
+.hc-device { align-items: center; }
+.health-connect-page .account-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }

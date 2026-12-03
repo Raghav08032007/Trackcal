@@ -5,4 +5,12 @@
         <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowBackground">@color/surface</item>
     </style>
+    <!-- The Health Connect screen (Phase 11) is an AndroidX activity, so it needs an AppCompat theme. -->
+    <style name="Theme.TrackCal.Sync" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorAccent">@color/brand</item>
+        <item name="android:statusBarColor">@color/brand</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowBackground">@color/surface</item>
+    </style>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same for Android 12 and newer: the sync key stays on this phone; link a new phone from Me → Health Connect. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="sharedpref" path="health_sync.xml" /></cloud-backup>
+    <device-transfer><exclude domain="sharedpref" path="health_sync.xml" /></device-transfer>
+</data-extraction-rules>

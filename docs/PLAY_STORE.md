@@ -49,7 +49,7 @@ screenshots (the `docs/p6-…`, `docs/p7-…`, `docs/p8-…` and `docs/p9-…` i
 |---|---|
 | Does the app collect or share user data? | Yes, collects. Not shared with third parties for their own use. |
 | Personal info | Email address and name (optional): account, app functionality. |
-| Health and fitness | Meals, weight, workouts, sleep, heart rate, water, medicine doses and side effects: app functionality, personalisation. |
+| Health and fitness | Meals, weight, workouts, sleep, heart rate, water, medicine doses and side effects, and (with Health Connect, Phase 11) steps and blood glucose: app functionality, personalisation. |
 | Photos | Meal photos the person chooses to analyse: app functionality. Sent to the AI provider only to read the meal. |
 | App activity | In-app actions and XP: app functionality, analytics (first-party only). |
 | Device or other IDs | Push notification token: app functionality. |
@@ -64,3 +64,8 @@ screenshots (the `docs/p6-…`, `docs/p7-…`, `docs/p8-…` and `docs/p9-…` i
   limits; say so in the "Target audience and content" section.
 - **Health apps declaration:** wellness and fitness tracking, nutrition, medication reminders (not a medical device).
 - **Ads:** none.
+- **Health Connect (Phase 11):** Play Console → App content → Health Connect. Declare each data type and why:
+  read steps, sleep, resting heart rate, weight, exercise and blood glucose (to fill in the day, readiness and progress);
+  write nutrition and exercise (the person's own meals and workouts, for their other health apps); read in the background
+  (a sync every 6 hours). The privacy explanation Health Connect shows is the app's own Health Connect screen; the
+  privacy policy must name the same data types. Google reviews this before the app can read health data.

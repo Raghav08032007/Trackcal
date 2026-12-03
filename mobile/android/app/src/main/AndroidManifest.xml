@@ -3,9 +3,25 @@
 
     <!-- Reminders from the web app (water, medicine, sleep) arrive as Android notifications through Chrome. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Health Connect sync (Phase 11): the person chooses each of these in Health Connect's own screen, and can take any back. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE" />
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
+    <!-- To find the Health Connect app (Android 13 and lower, where it is a separate app). -->
+    <queries><package android:name="com.google.android.apps.healthdata" /></queries>
 
     <application
         android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -43,6 +59,36 @@
         </activity>
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
+
+        <!-- Health Connect (Phase 11): opened by the web app with trackcal://health-sync?code=… to link this phone and sync,
+             and by Health Connect to show why TrackCal asks for access (Android 13 and lower). -->
+        <activity
+            android:name="app.trackcal.health.HealthSyncActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.TrackCal.Sync"
+            android:label="@string/hs_title">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="trackcal" android:host="health-sync" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <!-- The same explanation on Android 14 and newer, where Health Connect is part of Android. -->
+        <activity-alias
+            android:name="app.trackcal.health.ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity="app.trackcal.health.HealthSyncActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Lets Chrome show the web app's notifications under the TrackCal app. -->
         <service

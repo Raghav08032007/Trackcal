@@ -40,6 +40,19 @@ or skip them for testing:
 & "$sdk\platform-tools\adb.exe" shell am set-debug-app --persistent com.android.chrome
 ```
 
+### Health Connect (Phase 11)
+
+The app's own screen (`app/src/main/java/app/trackcal/health`) links the phone from Me → Health Connect in the web app, asks
+Health Connect for access, syncs the last 30 days and then every 6 hours. Debug builds add an "Add test data" button that writes
+sample steps, sleep, heart rate, weight, a run and glucose readings, so the whole sync can be tried on the emulator (Android 14 and
+newer have Health Connect built in). To test without the web app, make a link code with the API and open the screen directly:
+
+```powershell
+& "$sdk\platform-tools\adb.exe" shell am start -a android.intent.action.VIEW -d "'trackcal://health-sync?code=THE_CODE'"
+```
+
+The screen's texts in 16 languages come from `tools/android/health_strings.py` (run it after editing).
+
 On `localhost` the app shows a small address bar at the top: Android can only confirm that a real HTTPS site and the app belong
 together (step 4). On your own domain it opens full screen.
 

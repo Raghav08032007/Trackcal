@@ -108,7 +108,7 @@ def half_up(value):
 def view(day, row, weight, routes_kcal=0.0):
     logged = round(row.burn_kcal, 1) if row else 0
     goal = row.water_goal_ml if row and row.water_goal_ml else None
-    return {'day': day, 'water_ml': row.water_ml if row else 0, 'water_goal_ml': goal or water_goal(weight), 'water_goal_set': bool(goal), 'water_goal_basis': 'yours' if goal else 'weight' if weight else 'general',
+    return {'day': day, 'from_phone': list(row.device_fields or []) if row else [], 'water_ml': row.water_ml if row else 0, 'water_goal_ml': goal or water_goal(weight), 'water_goal_set': bool(goal), 'water_goal_basis': 'yours' if goal else 'weight' if weight else 'general',
             'steps': row.steps if row else 0, 'active_minutes': row.active_minutes if row else 0, 'activity': row.activity if row else '',
             'burn_kcal': logged, 'route_kcal': half_up(routes_kcal), 'burned_total': half_up(logged + routes_kcal),
             'weight_kg': row.weight_kg if row else None, 'sleep_hours': row.sleep_hours if row else None, 'sleep_quality': row.sleep_quality if row else None,
@@ -136,6 +136,9 @@ def apply(row, update: DayUpdate):
         row.sleep_hours = duration(row.bed_time, row.wake_time)   # bed and wake times give the hours, unless typed separately
     for field, amount in update.add.model_dump().items():
         if amount: setattr(row, field, min(LIMITS[field], max(0, (getattr(row, field) or 0) + amount)))
+    # A field the person sets or changes by hand is theirs from now on: Health Connect sync no longer overwrites it (Phase 11).
+    edited = set(given) | {f for f, amount in update.add.model_dump().items() if amount}
+    if row.device_fields and edited & set(row.device_fields): row.device_fields = sorted(set(row.device_fields) - edited)
     if isinstance(row.burn_kcal, float): row.burn_kcal = round(row.burn_kcal, 1)
 
 

@@ -1,0 +1,22 @@
+"""Server translations: Health Connect sync (routers/health_sync.py, the gateway, Phase 11). Draft: native review needed.
+Columns: hi, bn, mr, te, ta, es, pt, id, ar, kn, ml, gu, pa, ur, fr, de."""
+
+LANGS = ['hi', 'bn', 'mr', 'te', 'ta', 'es', 'pt', 'id', 'ar', 'kn', 'ml', 'gu', 'pa', 'ur', 'fr', 'de']
+
+T = {
+ "This phone is not linked any more. Link it again from Me → Health Connect.": [
+  "यह फ़ोन अब जुड़ा नहीं है। Me → Health Connect से इसे फिर से जोड़ें।", "এই ফোনটি আর যুক্ত নেই। Me → Health Connect থেকে আবার যুক্ত করুন।", "हा फोन आता जोडलेला नाही. Me → Health Connect मधून तो पुन्हा जोडा.", "ఈ ఫోన్ ఇప్పుడు లింక్ కాలేదు. Me → Health Connect నుంచి మళ్లీ లింక్ చేయండి.", "இந்த ஃபோன் இப்போது இணைக்கப்படவில்லை. Me → Health Connect இலிருந்து மீண்டும் இணைக்கவும்.",
+  "Este teléfono ya no está vinculado. Vuelve a vincularlo desde Yo → Health Connect.", "Este telefone não está mais vinculado. Vincule de novo em Eu → Health Connect.", "Ponsel ini tidak tertaut lagi. Tautkan lagi dari Saya → Health Connect.", "هذا الهاتف لم يعد مرتبطًا. اربطه من جديد من «أنا» ← Health Connect.",
+  "ಈ ಫೋನ್ ಈಗ ಲಿಂಕ್ ಆಗಿಲ್ಲ. Me → Health Connect ನಿಂದ ಮತ್ತೆ ಲಿಂಕ್ ಮಾಡಿ.", "ഈ ഫോൺ ഇനി ബന്ധിപ്പിച്ചിട്ടില്ല. Me → Health Connect ൽ നിന്ന് വീണ്ടും ബന്ധിപ്പിക്കൂ.", "આ ફોન હવે જોડાયેલો નથી. Me → Health Connect માંથી ફરી જોડો.", "ਇਹ ਫ਼ੋਨ ਹੁਣ ਜੁੜਿਆ ਨਹੀਂ ਹੈ। Me → Health Connect ਤੋਂ ਮੁੜ ਜੋੜੋ।", "یہ فون اب منسلک نہیں ہے۔ Me → Health Connect سے اسے دوبارہ منسلک کریں۔",
+  "Ce téléphone n’est plus associé. Associez-le de nouveau depuis Moi → Health Connect.", "Dieses Handy ist nicht mehr verknüpft. Verknüpfe es erneut unter Ich → Health Connect."],
+ "That link has expired. Start again from Me → Health Connect.": [
+  "यह लिंक समाप्त हो गया है। Me → Health Connect से फिर शुरू करें।", "লিঙ্কটির মেয়াদ শেষ। Me → Health Connect থেকে আবার শুরু করুন।", "ही लिंक कालबाह्य झाली आहे. Me → Health Connect मधून पुन्हा सुरू करा.", "ఆ లింక్ గడువు ముగిసింది. Me → Health Connect నుంచి మళ్లీ మొదలుపెట్టండి.", "அந்த இணைப்பு காலாவதியாகிவிட்டது. Me → Health Connect இலிருந்து மீண்டும் தொடங்குங்கள்.",
+  "Ese enlace ha caducado. Empieza de nuevo desde Yo → Health Connect.", "Esse link expirou. Comece de novo em Eu → Health Connect.", "Tautan itu sudah kedaluwarsa. Mulai lagi dari Saya → Health Connect.", "انتهت صلاحية هذا الرابط. ابدأ من جديد من «أنا» ← Health Connect.",
+  "ಆ ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ. Me → Health Connect ನಿಂದ ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ.", "ആ ലിങ്കിന്റെ കാലാവധി കഴിഞ്ഞു. Me → Health Connect ൽ നിന്ന് വീണ്ടും തുടങ്ങൂ.", "આ લિંકની મુદત પૂરી થઈ ગઈ છે. Me → Health Connect માંથી ફરી શરૂ કરો.", "ਇਸ ਲਿੰਕ ਦੀ ਮਿਆਦ ਖ਼ਤਮ ਹੋ ਗਈ ਹੈ। Me → Health Connect ਤੋਂ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ।", "یہ لنک ختم ہو گیا ہے۔ Me → Health Connect سے دوبارہ شروع کریں۔",
+  "Ce lien a expiré. Recommencez depuis Moi → Health Connect.", "Der Link ist abgelaufen. Starte erneut unter Ich → Health Connect."],
+ "Health Connect sync is unavailable right now. Nothing was changed; retry in a moment.": [
+  "Health Connect सिंक अभी उपलब्ध नहीं है। कुछ नहीं बदला; थोड़ी देर में फिर कोशिश करें।", "Health Connect সিঙ্ক এখন পাওয়া যাচ্ছে না। কিছুই বদলায়নি; একটু পরে আবার চেষ্টা করুন।", "Health Connect सिंक सध्या उपलब्ध नाही. काहीही बदलले नाही; थोड्या वेळाने पुन्हा प्रयत्न करा.", "Health Connect సింక్ ఇప్పుడు అందుబాటులో లేదు. ఏదీ మారలేదు; కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.", "Health Connect ஒத்திசைவு இப்போது கிடைக்கவில்லை. எதுவும் மாறவில்லை; சற்று நேரம் கழித்து மீண்டும் முயலுங்கள்.",
+  "La sincronización con Health Connect no está disponible ahora. No se cambió nada; inténtalo de nuevo en un momento.", "A sincronização com o Health Connect não está disponível agora. Nada foi alterado; tente de novo em instantes.", "Sinkronisasi Health Connect sedang tidak tersedia. Tidak ada yang berubah; coba lagi sebentar lagi.", "مزامنة Health Connect غير متاحة الآن. لم يتغير شيء؛ أعد المحاولة بعد قليل.",
+  "Health Connect ಸಿಂಕ್ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ; ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", "Health Connect സമന്വയം ഇപ്പോൾ ലഭ്യമല്ല. ഒന്നും മാറിയിട്ടില്ല; അൽപ്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.", "Health Connect સિંક હમણાં ઉપલબ્ધ નથી. કંઈ બદલાયું નથી; થોડી વાર પછી ફરી પ્રયાસ કરો.", "Health Connect ਸਿੰਕ ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੁਝ ਨਹੀਂ ਬਦਲਿਆ; ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।", "Health Connect سنک ابھی دستیاب نہیں ہے۔ کچھ نہیں بدلا؛ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+  "La synchronisation Health Connect est indisponible pour le moment. Rien n’a été modifié ; réessayez dans un instant.", "Die Health-Connect-Synchronisierung ist gerade nicht verfügbar. Nichts wurde geändert; versuche es gleich noch einmal."],
+}

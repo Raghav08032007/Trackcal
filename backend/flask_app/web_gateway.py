@@ -462,6 +462,22 @@ def class_routes(path):
         return error(msg('The class leaderboard is unavailable right now. Your workout is saved; retry in a moment.'), 503)
 
 
+HEALTH_SYNC = [('POST', r'link'), ('GET', r'status'), ('DELETE', r'devices/[0-9a-f-]{36}')]
+
+
+@bp.route('/health-sync/<path:path>', methods=['GET', 'POST', 'DELETE'])
+def health_sync_routes(path):
+    """Linking the Android app to Health Connect (routers/health_sync.py), signed in only. The phone app's own sync calls go
+    straight to /api/v1/health-sync with its sync key, never through here."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in HEALTH_SYNC): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        return forward(authenticated(method, '/health-sync/' + path, {} if method == 'POST' else None))
+    except Exception:
+        return error(msg('Health Connect sync is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
 @bp.post('/health-photo')
 def health_photo():
     """A photo of a report, read by the AI only with the person's consent for this photo. The values come back for them to check

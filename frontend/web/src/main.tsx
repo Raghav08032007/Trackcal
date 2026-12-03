@@ -2,6 +2,7 @@ import { StrictMode, useMemo, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 // Fonts are bundled with the app (no requests to third-party font services).
+import { noteAndroidApp } from "@/lib/health-sync";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/600.css";
@@ -46,4 +47,5 @@ function appStyles(): Promise<void> {
 
 // Styles and the chosen language's text first, so the first draw is styled and in the right language.
 sendLanguageToServer();   // the server writes its messages in the chosen language
+noteAndroidApp();   // opened by the TrackCal Android app: Health Connect can be linked from here (Phase 11)
 void Promise.all([appStyles(), initI18n().catch(() => {})]).then(() => createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>));
