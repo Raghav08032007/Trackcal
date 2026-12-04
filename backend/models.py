@@ -830,6 +830,10 @@ class Subscription(Base):
     cancelled_at = Column(DateTime, nullable=True)
     ai_scans_used_today = Column(Integer, default=0)
     ai_scans_reset_at = Column(DateTime, nullable=True)
+    currency = Column(String(3), nullable=True)            # INR, USD, EUR or GBP: fixed once a paid plan starts
+    lifetime = Column(Boolean, nullable=False, default=False)
+    scheduled_plan_id = Column(String(50), nullable=True)  # a plan switch waiting for the next renewal
+    refund_used_at = Column(DateTime, nullable=True)       # the one self-serve refund (cooling-off) was used
     created_at = Column(DateTime, default=_now)
     updated_at = Column(DateTime, default=_now, onupdate=_now)
 
@@ -847,6 +851,13 @@ class Payment(Base):
     status = Column(String(50))  # succeeded, failed, refunded
     provider = Column(String(50))
     external_payment_id = Column(String(255), nullable=True, unique=True)  # one row per provider payment
+    user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="SET NULL", name="fk_payments_user_id"), nullable=True, index=True)  # kept for accounting after erasure
+    plan_id = Column(String(50), nullable=True)
+    kind = Column(String(20), nullable=False, default="subscription")   # subscription | lifetime | check
+    external_order_id = Column(String(64), nullable=True)
+    refunded_minor = Column(Integer, nullable=False, default=0)
+    refunded_at = Column(DateTime, nullable=True)
+    refund_id = Column(String(64), nullable=True)
     created_at = Column(DateTime, default=_now)
 
     subscription = relationship("Subscription", back_populates="payments")
@@ -1016,6 +1027,61 @@ class NotificationEvent(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     kind = Column(String(20), nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+
+
+class BillingOrder(Base):
+    """A one-time purchase (the lifetime plan, or the operator's ₹1 check) waiting for or done with Razorpay Checkout."""
+    __tablename__ = 'billing_orders'
+    id = Column(String(64), primary_key=True)
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    product = Column(String(50), nullable=False)
+    amount_minor = Column(Integer, nullable=False)
+    currency = Column(String(3), nullable=False)
+    status = Column(String(12), nullable=False, default='created')
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    paid_at = Column(DateTime, nullable=True)
+
+
+class BillingProfile(Base):
+    """What a person wants on their invoices: a name or business name, address, GST state and GSTIN (all optional)."""
+    __tablename__ = 'billing_profiles'
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    legal_name = Column(String(120), nullable=True)
+    address = Column(String(300), nullable=True)
+    state_code = Column(String(2), nullable=True)
+    gstin = Column(String(15), nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class InvoiceCounter(Base):
+    """The last number used in each series and financial year, so invoice numbers run in order without gaps."""
+    __tablename__ = 'invoice_counters'
+    series = Column(String(4), primary_key=True)
+    fiscal = Column(String(4), primary_key=True)
+    last = Column(Integer, nullable=False)
+
+
+class Invoice(Base):
+    """A tax invoice for a payment, or a credit note for its refund. Fixed once issued: seller and buyer are copied in."""
+    __tablename__ = 'invoices'
+    __table_args__ = (UniqueConstraint('payment_id', 'kind', name='uq_invoices_payment_kind'),)
+    id = Column(CHAR(36), primary_key=True, default=_uuid)
+    number = Column(String(16), nullable=False, unique=True)
+    kind = Column(String(12), nullable=False)
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)   # tax law: kept 8 years, even after erasure
+    payment_id = Column(CHAR(36), ForeignKey('payments.id', ondelete='CASCADE'), nullable=False, index=True)
+    original_id = Column(CHAR(36), ForeignKey('invoices.id', ondelete='CASCADE'), nullable=True)
+    issued_at = Column(DateTime, nullable=False, default=utcnow)
+    description = Column(String(200), nullable=False)
+    currency = Column(String(3), nullable=False)
+    total_minor = Column(Integer, nullable=False)
+    taxable_minor = Column(Integer, nullable=False)
+    cgst_minor = Column(Integer, nullable=False, default=0)
+    sgst_minor = Column(Integer, nullable=False, default=0)
+    igst_minor = Column(Integer, nullable=False, default=0)
+    tax_mode = Column(String(12), nullable=False)
+    seller = Column(JSON, nullable=False)
+    buyer = Column(JSON, nullable=False)
 
 
 class BillingEvent(Base):

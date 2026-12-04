@@ -33,6 +33,7 @@ const pages: Record<string, () => Promise<PageModule>> = {
   "/reset-password": () => import("@/app/reset-password/page"),
   "/routine": () => import("@/app/routine/page"),
   "/premium": () => import("@/app/premium/page"),
+  "/invoice": () => import("@/app/invoice/page"),
   "/feed": () => import("@/app/feed/page"),
   "/u/:handle": () => import("@/app/profile/page"),
   "/moderation": () => import("@/app/moderation/page"),

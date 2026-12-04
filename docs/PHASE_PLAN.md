@@ -184,6 +184,32 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 15 progress (4 December 2026): payments and subscriptions
+
+| Done | Measured |
+|---|---|
+| Three ways to pay on one Premium page: **Premium** (₹99 a month, ₹799 a year), **Premium+** (₹199 a month, ₹1,599 a year: everything in Premium, plus the AI coach, chat and estimates without a daily limit, fair use 1,000 a day, unlimited AI grocery lists and meal plans, and new programs two weeks early) and **Premium for life** (₹2,999 once). A 7-day free trial on the first subscription. Monthly/yearly switch with the saving shown; every feature list in the person's language | App tests (14); API tests; end to end: the three cards on a phone and a laptop |
+| Four currencies: INR, USD, EUR, GBP. Suggested from the device's time zone and changeable; fixed once a paid plan starts. Prices in INR include GST; other currencies say they are card-only (UPI is for rupees). Each currency has its own Razorpay plan (env names with _USD, _EUR, _GBP); a missing one is refused before anything is charged | End to end: £2.49 / £4.99 / £74.99 shown, and Premium for life paid in GBP; API test for the missing plan |
+| Premium for life as a single Razorpay **order**: the server checks the order signature, grants it (or the `order.paid` webhook does, if the browser never comes back), and cancels a running subscription at once. Nothing to cancel afterwards | API tests; end to end: paid, "You have Premium for life", no Cancel button |
+| **GST invoices** for every payment and **credit notes** for every refund: numbered without gaps per financial year (TC/2627/000001, TCN/2627/000001), CGST + SGST in the seller's state (or when the state is unknown), IGST for another state, zero-rated export under LUT for foreign currencies, "not registered under GST" until a GSTIN is set. Printable page (one A4 sheet, or save as PDF); buyer details (name, address, state, GSTIN) in "Details for your invoices", checked before saving; issued invoices never change | API tests: the split (₹2,999 → 2,541.53 + 228.73 + 228.74), IGST, numbering, unregistered, export. End to end: ₹199 from Karnataka to a Maharashtra GSTIN → ₹168.64 + IGST ₹30.36; the GBP payment → export invoice with the LUT number |
+| **Refunds**: within 7 days of a payment, once, the person refunds it on the Premium page (two steps), and the plan ends. The operator refunds any payment, in full or in part, from Operator tools (admins only); refunds made in Razorpay's dashboard arrive by webhook. Each is recorded once, with its credit note | API tests: self refund, 8 days too late, partial operator refund with Razorpay's echo ignored, dashboard refund by webhook. End to end: refunded ₹199, credit note against the invoice, plan ended |
+| **Changing plan** (Premium ⇄ Premium+, monthly ⇄ yearly) from the next renewal, with the new price and date shown before confirming; a plan paid by UPI can't be changed (Razorpay's limit) and says so | API test; end to end: "From January 3, 2027 you'll pay ₹799 a year for Premium, yearly" |
+| The **₹1 live check** for the operator: a real ₹1 order through checkout, the server's check, the webhook and an invoice, granting nothing, then refunded from the same card | API test; end to end with the test stand-in: ₹1 paid, invoice issued, refunded; a non-admin gets 403 and never sees the card |
+| **No ads, ever, on any plan** on the Premium page. Invoices and payments are kept about 8 years (tax law) and survive account erasure without the link to the person; the privacy page says so; the export includes payments, invoices, invoice details and purchases | API test: erasure keeps the invoice without the person id |
+| All new texts in 16 languages (drafts), including the plan features and invoice descriptions sent by the server | Translation tests |
+
+The end to end ran on the production build under the production security policy, against the test API with the simulated
+gateway: Razorpay's checkout script was replaced by a stand-in served at Razorpay's own address, signing with the test key, so
+the signature checks were real. No policy refusals, no page errors, no sideways scrolling on phones; Arabic right to left.
+Razorpay's script loads only after a buy button is tapped.
+
+**Still to do (owner):** run `alembic upgrade head` on the dev DB (migration 0041); create the Razorpay plans per currency and
+fill `RAZORPAY_PLAN_*`; enable international payments for USD/EUR/GBP; add the new webhook events; set `BUSINESS_*` (GSTIN
+and LUT once registered); confirm the placeholder prices (USD/EUR/GBP, Premium+ yearly); have an accountant check the GST
+treatment (docs/BILLING.md lists the questions); then make the real ₹1 payment with Live keys (steps in docs/BILLING.md).
+Known limits: one credit note per payment; no proration on plan changes; the currency is the person's choice (INR is the
+cheapest); the place of supply on export invoices comes from the profile's country, which defaults to US.
+
 ## Phase 14 progress (3 December 2026): Sign in with Google
 
 | Done | Measured |

@@ -673,7 +673,9 @@ def feedback():
 
 # ── Premium (flag billing) ────────────────────────────────────────────────
 
-BILLING = {('GET', 'plans'), ('GET', 'status'), ('GET', 'history'), ('POST', 'checkout'), ('POST', 'verify'), ('POST', 'cancel')}
+BILLING = {('GET', 'plans'), ('GET', 'status'), ('GET', 'history'), ('POST', 'checkout'), ('POST', 'verify'), ('POST', 'cancel'),
+           ('POST', 'switch'), ('POST', 'refund'), ('GET', 'invoices'), ('GET', 'billing-details'), ('POST', 'billing-details')}
+UPSTREAM_METHOD = {('POST', 'billing-details'): 'PUT'}   # saving invoice details replaces them
 
 
 @bp.route('/billing/<action>', methods=['GET', 'POST'])
@@ -686,9 +688,27 @@ def billing_routes(action):
         if request.method == 'POST':
             body, failed = json_object(4000, (msg('Request too large'), 413), msg('Invalid JSON'))
             if failed: return failed
-        return forward(authenticated(request.method, '/subscriptions/' + action, body))
+        return forward(authenticated(UPSTREAM_METHOD.get((request.method, action), request.method), '/subscriptions/' + action, body))
     except Exception:
         return error("Premium is unavailable right now. You haven't been charged; please retry later.", 503)
+
+
+@bp.get('/billing/invoices/<invoice_id>')
+def billing_invoice(invoice_id):
+    if not re.fullmatch(r'[0-9a-f-]{36}', invoice_id): return error('Not found', 404)
+    try: return forward(authenticated('GET', '/subscriptions/invoices/' + invoice_id))
+    except Exception: return error("Premium is unavailable right now. You haven't been charged; please retry later.", 503)
+
+
+@bp.post('/billing/admin/<action>')
+def billing_admin(action):
+    """The operator's ₹1 payment check and refunds; the API refuses anyone who isn't an administrator."""
+    if action not in ('refund', 'payment-check'): return error('Not found', 404)
+    if not same_origin(): return error('Origin rejected', 403)
+    body, failed = json_object(4000, (msg('Request too large'), 413), msg('Invalid JSON'))
+    if failed: return failed
+    try: return forward(authenticated('POST', '/subscriptions/admin/' + action, body))
+    except Exception: return error("Premium is unavailable right now. You haven't been charged; please retry later.", 503)
 
 
 # ── Push notifications (flag web_push) ────────────────────────────────────

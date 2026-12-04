@@ -1,0 +1,112 @@
+/* Phase 15: Premium, Premium+ and Premium for life; plan changes, refunds, invoice details, and the printable invoice. */
+.premium-page .premium-controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin: 4px 0 16px; }
+.premium-currency { display: grid; gap: 4px; font-weight: 600; font-size: .875rem; }
+.premium-currency select { min-height: 44px; padding: 0 36px 0 14px; border: 1px solid #cfc6e8; border-radius: 12px; background: var(--card, #fff); color: inherit; font: inherit; font-weight: 700; }
+.premium-currency select:disabled { opacity: .7; }
+.premium-period { display: inline-flex; gap: 4px; padding: 4px; border-radius: 16px; background: #efeafc; }
+.premium-page .premium-period button { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; background: transparent; font-weight: 700;
+  transition-property: background-color, color, box-shadow, transform; transition-duration: .18s; transition-timing-function: ease-out; }
+.premium-page .premium-period button[aria-pressed=true] { background: #fff; color: #3b2a8c; box-shadow: 0 1px 2px rgb(30 20 80 / .12), 0 4px 12px rgb(30 20 80 / .08); }
+.premium-page .premium-period button:active { transform: scale(.96); }
+.premium-save { padding: 2px 8px; border-radius: 999px; background: #ffe08c; color: #4a3500; font-size: .75rem; font-weight: 800; }
+
+.premium-page .premium-plans { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: stretch; }
+.premium-page .premium-plan { display: flex; flex-direction: column; gap: 6px; animation: premium-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+.premium-page .premium-plan:nth-child(2) { animation-delay: .06s; } .premium-page .premium-plan:nth-child(3) { animation-delay: .12s; }
+.premium-page .premium-plan h2 { margin: 0; font-variant-numeric: tabular-nums; }
+.premium-page .premium-plans > .premium-plan { margin: 0; }   /* a grid: no stacked-card spacing, so the cards line up */
+.premium-page :is(.premium-plan, .premium-current) ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 8px; text-wrap: pretty; }
+.premium-page :is(.premium-plan, .premium-current) li { position: relative; padding-inline-start: 28px; line-height: 1.45; }
+.premium-page :is(.premium-plan, .premium-current) li::before { content: ""; position: absolute; inset-inline-start: 0; top: .15em; width: 18px; height: 18px; border-radius: 50%;
+  background: #e3f6ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23138a57' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.premium-page .premium-plus li::before { background-color: #ece6ff; }
+.premium-page .premium-plan > p { text-wrap: pretty; }
+.premium-page .premium-plan .account-primary { margin-top: auto; min-height: 48px; }
+.premium-tier { margin: 0; font-weight: 800; letter-spacing: .02em; color: #3b2a8c; }
+.premium-plus { border: 2px solid #7c5cff; background: linear-gradient(160deg, #f6f2ff 0%, #fff 55%); }
+.premium-plus .premium-badge { background: linear-gradient(90deg, #7c5cff, #c04cd6); color: #fff; }
+.premium-lifetime { border: 2px solid #e3a21a; background: linear-gradient(160deg, #fff6df 0%, #fff 55%); }
+.premium-lifetime .premium-tier { color: #8a5a00; }
+.premium-tax { margin-top: 12px; font-weight: 600; }
+@keyframes premium-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.premium-switch, .premium-refund { margin: 16px 0; padding-top: 14px; border-top: 1px solid rgb(0 0 0 / .08); }
+.premium-switch h3, .premium-refund h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.premium-switch-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.premium-page .premium-switch-options button[aria-pressed=true] { border-color: #7c5cff; box-shadow: 0 0 0 2px #7c5cff inset; }
+.premium-page .premium-confirm { margin-top: 10px; }
+
+.premium-no-ads { display: flex; gap: 16px; align-items: center; color: #0d4b3a; background: linear-gradient(120deg, #dff8ee, #e6f0ff); border: 1px solid #b6e6d2; }
+.premium-no-ads svg { flex: none; color: #12805c; }
+.premium-no-ads h2 { margin: 0 0 4px; } .premium-no-ads p { margin: 0; text-wrap: pretty; }
+
+.premium-payments ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.premium-payments li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 12px; border-radius: 12px; background: rgb(0 0 0 / .03); font-variant-numeric: tabular-nums; }
+.premium-payments li a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.premium-status { padding: 2px 10px; border-radius: 999px; font-size: .8125rem; font-weight: 700; background: #e7f6ee; color: #135c3c; }
+.premium-status-refunded, .premium-status-failed { background: #fdeaea; color: #8a1c1c; }
+
+.premium-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; }
+.premium-details summary::-webkit-details-marker { display: none; }
+.premium-details summary h2 { margin: 0; } .premium-details summary h2::after { content: " ▾"; font-size: .8em; opacity: .6; }
+.premium-details[open] summary h2::after { content: " ▴"; }
+.premium-details form { display: grid; gap: 12px; max-width: 560px; }
+.premium-details label { display: grid; gap: 4px; font-weight: 600; }
+.premium-details :is(input, textarea, select) { min-height: 44px; padding: 8px 12px; border: 1px solid #cfc6e8; border-radius: 12px; background: var(--card, #fff); color: inherit; font: inherit; font-weight: 400; }
+.premium-details .account-primary { justify-self: start; }
+
+.premium-operator { display: grid; gap: 10px; border: 2px dashed #b9a8ff; }
+.premium-operator h2, .premium-operator h3 { margin: 0; } .premium-operator > .account-primary { justify-self: start; }
+.premium-operator label { display: grid; gap: 4px; font-weight: 600; max-width: 520px; }
+.premium-operator input:not([type=checkbox]) { min-height: 44px; padding: 8px 12px; border: 1px solid #cfc6e8; border-radius: 12px; background: var(--card, #fff); color: inherit; font: inherit; font-weight: 400; }
+.premium-operator .premium-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.premium-operator .premium-check input { width: 20px; height: 20px; }
+.premium-operator > button:not(.account-primary) { justify-self: start; }
+.premium-id { font-size: .75rem; opacity: .75; overflow-wrap: anywhere; user-select: all; }
+
+html[data-theme=dark] .premium-period { background: #2a2346; }
+html[data-theme=dark] .premium-page .premium-period button[aria-pressed=true] { background: #463a7a; color: #fff; }
+html[data-theme=dark] .premium-tier { color: #c9bcff; } html[data-theme=dark] .premium-lifetime .premium-tier { color: #ffd27a; }
+html[data-theme=dark] .premium-plus { background: linear-gradient(160deg, #2c2450 0%, var(--card, #1c1a26) 60%); }
+html[data-theme=dark] .premium-lifetime { background: linear-gradient(160deg, #3b2e10 0%, var(--card, #1c1a26) 60%); }
+html[data-theme=dark] .premium-no-ads { color: #d9fff0; background: linear-gradient(120deg, #123b30, #172a45); border-color: #2c6a55; }
+html[data-theme=dark] .premium-no-ads svg { color: #6fe0b4; }
+html[data-theme=dark] .premium-payments li { background: rgb(255 255 255 / .05); }
+html[data-theme=dark] .premium-status { background: #17432f; color: #b9f3d6; }
+html[data-theme=dark] :is(.premium-status-refunded, .premium-status-failed) { background: #4a1d1d; color: #ffd0d0; }
+html[data-theme=dark] :is(.premium-currency select, .premium-details input, .premium-details textarea, .premium-details select) { border-color: #4b4470; }
+
+/* The invoice: a plain sheet that prints on A4 without the app around it. */
+.invoice-page { max-width: 860px; }
+.invoice-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.invoice-actions a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.invoice-sheet { padding: clamp(18px, 4vw, 40px); border-radius: 18px; background: #fff; color: #1b1b1f; border: 1px solid #e4e1ec; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 10px 30px rgb(30 20 80 / .07); }
+.invoice-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 3px solid #7c5cff; }
+.invoice-head h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); }
+.invoice-number { margin: 4px 0 0; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.invoice-head dl { display: grid; grid-template-columns: auto auto; gap: 4px 14px; margin: 0; }
+.invoice-head dt { font-weight: 600; color: #5b5870; } .invoice-head dd { margin: 0; font-weight: 700; }
+.invoice-parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; margin: 20px 0; }
+.invoice-parties h2 { margin: 0 0 6px; font-size: .8125rem; text-transform: uppercase; letter-spacing: .08em; color: #5b5870; }
+.invoice-parties p { margin: 2px 0; overflow-wrap: anywhere; } .invoice-address { white-space: pre-line; }
+.invoice-lines { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.invoice-lines :is(th, td) { padding: 10px 8px; text-align: start; border-bottom: 1px solid #ece9f3; }
+.invoice-lines :is(th, td):last-child { text-align: end; white-space: nowrap; }
+.invoice-lines thead th { font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: #5b5870; }
+.invoice-lines tfoot th { font-weight: 600; text-align: end; }
+.invoice-total :is(th, td) { font-size: 1.15rem; font-weight: 800; border-bottom: 0; border-top: 2px solid #1b1b1f; }
+.invoice-note { margin: 12px 0 0; font-size: .875rem; color: #4a475c; text-wrap: pretty; }
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-page .premium-plan { animation: none; }
+  .premium-page .premium-period button { transition: none; }
+}
+@media print {   /* only the sheet is printed: everything else is removed (not just hidden), so no blank pages follow */
+  body:has(.invoice-sheet) :not(:has(.invoice-sheet), .invoice-sheet, .invoice-sheet *) { display: none !important; }
+  body:has(.invoice-sheet) :has(.invoice-sheet) { min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+    box-shadow: none !important; background: none !important; transform: none !important; animation: none !important; }
+  html:has(.invoice-sheet), body:has(.invoice-sheet) { min-height: 0 !important; height: auto !important; padding: 0 !important; background: #fff !important; }
+  .invoice-sheet, .invoice-sheet * { visibility: visible; }
+  .invoice-sheet { position: static; width: 100%; border: 0; box-shadow: none; padding: 0; background: #fff !important; color: #000 !important; }
+  @page { size: A4; margin: 16mm; }
+}

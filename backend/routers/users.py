@@ -221,6 +221,10 @@ ACCOUNT_RECORDS = [
     ('support_tickets', models.SupportTicket, ()),
     ('coach_bookings', models.CoachBooking, ()),
     ('subscription', models.Subscription, ()),
+    ('payments', models.Payment, ()),
+    ('invoices', models.Invoice, ()),
+    ('billing_details', models.BillingProfile, ()),
+    ('purchases', models.BillingOrder, ()),
     ('devices', models.UserDevice, ('device_token',)),  # a push credential, not personal content
     ('notification_settings', models.NotificationSettings, ()),
     ('push_subscriptions', models.PushSubscription, ('endpoint', 'endpoint_hash', 'p256dh', 'auth')),  # push credentials

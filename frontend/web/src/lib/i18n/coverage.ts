@@ -167,6 +167,7 @@ export const TRANSLATED_FILES = [
   "src/lib/progress-insights.ts",
   "src/components/ds/metrics.tsx",
   "src/app/premium/page.tsx",
+  "src/app/invoice/page.tsx",
   "src/lib/food-history.ts",
   "src/app/profile/page.tsx",
   "src/lib/billing.ts",
@@ -299,6 +300,14 @@ export const TRANSLATED_FILES = [
 ];
 /** Texts that reach t() only at run time (from the server, or a variable): listed so every language must have them too. */
 export const RUNTIME_KEYS = [
+  // Premium (Phase 15): the plan features, the no-ads promise and invoice descriptions come from the server (services/billing.py, invoices.py)
+  "Your full history in detail, however old (free keeps the last 7 days in detail plus monthly summaries)", "More AI estimates (100 a day instead of 15)",
+  "Book new coach slots 24 hours before everyone else", "Premium companion accessories", "Everything in Premium",
+  "The AI coach, chat and estimates with no daily limit (fair use: 1,000 a day)", "Unlimited AI grocery lists and meal plans", "New programs two weeks before everyone else",
+  "No ads, ever, on any plan, free or paid. We never sell your data.", "Your blood reports, and monthly summaries of all your history", "Your data export, with everything",
+  "Food logging, barcode lookup and the food catalog", "Camera rep counting", "Reminders and notifications", "XP, characters and achievements",
+  "Cancel any time; Premium stays until the end of the period you paid for.", "TrackCal Premium, monthly", "TrackCal Premium, yearly", "TrackCal Premium+, monthly",
+  "TrackCal Premium+, yearly", "TrackCal Premium, lifetime", "TrackCal Coach, monthly", "TrackCal Coach, yearly",
   "light", "moderate",                                                     // exercise intensity from a health report (services/health_plan.py)
   "owner", "moderator", "member", "going", "waitlist",                    // community roles and event sign-up states (server values)
   "calories", "protein", "carbs", "fat",                                  // nutrient names in the daily progress card
@@ -376,6 +385,7 @@ export const CORE_PHASES = [
     "src/components/sport-games.tsx",
     "src/components/adventure-hub.tsx",
     "src/app/premium/page.tsx",
+    "src/app/invoice/page.tsx",
     "src/components/progress-insights.tsx",
     "src/app/account/page.tsx",
     "src/app/progress/page.tsx",
