@@ -184,6 +184,27 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 16 progress (4 December 2026): human coaches and dietitians
+
+| Done | Measured |
+|---|---|
+| **Apply and check**: coaches, dietitians and yoga teachers apply in "For experts" (kind, headline, bio, specialties, languages, years, qualifications, registration number, price ₹99–₹9,999 or free, 30/45/60 min, video link, UPI ID; verified email needed). The operator's experts desk lists them by status; approve, pause, or reject with a note. Changing kind, qualifications or registration sends an approved profile back to be checked | API tests (21 in test_experts); end to end: applied → "We're checking your profile" → approved → "You're live"; a non-admin gets 403 at the desk |
+| **Find and book**: the Experts page (filters by kind, specialty, language; sorted by next free time, then rating), a profile with "checked by TrackCal" (the registration number stays private), reviews by first name, days and times in the member's time zone, and opt-in sharing (diary totals, workouts, weight) | End to end on a phone: 1 card, no sideways scrolling, 2 times / 1 time on the day tabs |
+| **Paid sessions** through Razorpay orders: the time is held 15 minutes; the server checks the signature, or the `order.paid` webhook confirms it; a payment that lands after the time was lost is refunded in full automatically. Each payment gets a GST invoice "Session with a TrackCal expert". TrackCal keeps `COACH_COMMISSION_PERCENT` (default 15), stored per booking | End to end: ₹499 paid → "You're booked", invoice TC/2627/…; expert earns ₹424.15 |
+| **Cancel, move, rate, report**: free cancellation up to 24 hours before (full refund and credit note), later the session stays paid; experts cancelling always refund; moving to another of the same expert's times; one rating after the session; reporting a problem until 48 hours after, which the operator refunds or dismisses | End to end: "You get ₹499 back in full" → refunded with a credit note; rated 5; a reported no-show refunded by the operator |
+| **Chat** between a member and their expert (open with a booking or a coaching link), "Seen" marks, a safety note, push notifications for sessions and messages, 60 messages an hour | End to end: both sides, the reply arrives on the member's screen within one poll |
+| **Earnings and payouts**: the expert sees what is waiting, due and paid out per session; the operator's "Payouts due" lists each expert's total with their UPI ID and records the transfer reference | End to end: ₹424.15 due after 48 hours → paid → "Paid out" with the reference |
+| Export (profile, messages, reviews, payouts), erasure, the privacy page, and all new texts in 16 languages (drafts), with proper singular and plural forms (Arabic six forms) | Translation tests; export test |
+
+The end to end ran on the production build under the production security policy against the test API with the simulated
+gateway (signature checks real): no page errors, no policy refusals, no sideways scrolling; Arabic right to left in dark mode.
+Screenshots: docs/p16-*.png. Setup and rules: docs/EXPERTS.md.
+
+**Still to do (owner):** run `alembic upgrade head` on the dev DB (migration 0042); set `FEATURE_EXPERTS=true`; recruit and
+check the first two or three real coaches and dietitians; pay them by UPI from the desk. **Known limits:** payouts are manual;
+rupees only; chat is checked every 8 seconds rather than live; video uses the expert's own Meet or Zoom link; whether TrackCal
+invoices as the supplier or as an e-commerce operator (TCS) needs an accountant's view before launch.
+
 ## Phase 15 progress (4 December 2026): payments and subscriptions
 
 | Done | Measured |

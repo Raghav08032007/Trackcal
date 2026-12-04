@@ -1,0 +1,235 @@
+/* Phase 16: coaches, dietitians and yoga teachers. One colour per kind of expert (coral coaches, green dietitians, violet
+   yoga teachers), used on the monogram, the chip and the card's top edge; everything else stays in the app's neutrals. */
+.experts-page { --coach-a: #ff8a4c; --coach-b: #f0466b; --diet-a: #23c287; --diet-b: #0d8a6c; --yoga-a: #9b6bff; --yoga-b: #c94fd8; }
+.experts-page .account-title.experts-hero { margin-bottom: 18px; }
+.experts-page .account-title h1 { text-wrap: balance; }
+.experts-promises { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 14px 0 0; }
+.experts-promises li { display: inline-flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 600; color: #2b5b46; }
+.experts-promises svg { color: #12805c; }
+.experts-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.experts-links a { min-height: 44px; }
+.experts-unread { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: #f0466b; color: #fff;
+  font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.experts-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--ds-muted, #5b5870); margin-top: 8px; }
+.experts-subhead { font-size: 1.1rem; margin: 26px 0 12px; }
+.experts-note { margin-top: 24px; }
+
+/* Filters */
+.experts-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-bottom: 18px; }
+.experts-filters label { display: grid; gap: 4px; font-size: .8125rem; font-weight: 600; min-width: 160px; flex: 1 1 160px; max-width: 260px; }
+.experts-page select, .experts-page input:not([type=checkbox]):not([type=radio]), .experts-page textarea {
+  min-height: 44px; padding: 8px 12px; border: 1px solid #d9d3e6; border-radius: 12px; background: var(--card, #fff); color: inherit; font: inherit; width: 100%; box-sizing: border-box; }
+.experts-page textarea { resize: vertical; line-height: 1.5; }
+.experts-page :is(select, input, textarea):focus-visible { outline: 3px solid #7c5cff55; outline-offset: 1px; border-color: #7c5cff; }
+.experts-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.experts-page .experts-chips button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #ddd6ea; background: #fff; color: #3a3550; font-weight: 650;
+  transition-property: background-color, color, border-color, transform; transition-duration: .16s; transition-timing-function: ease-out; }
+.experts-page .experts-chips button[aria-pressed=true] { background: #2f2463; border-color: #2f2463; color: #fff; }
+.experts-page .experts-chips button:active { transform: scale(.96); }
+
+/* Cards */
+.experts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.experts-page .expert-card { display: flex; flex-direction: column; gap: 12px; margin: 0; position: relative; overflow: hidden; padding: 22px;
+  animation: expert-rise .45s cubic-bezier(.2, .8, .2, 1) both; transition: box-shadow .2s ease-out, transform .2s ease-out; }
+.experts-page .expert-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--k-a), var(--k-b)); }
+.experts-page .expert-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(30 20 80 / .06), 0 14px 30px rgb(30 20 80 / .10); }
+.expert-card-coach, .expert-avatar-coach, .expert-kind-coach { --k-a: var(--coach-a); --k-b: var(--coach-b); }
+.expert-card-dietitian, .expert-avatar-dietitian, .expert-kind-dietitian { --k-a: var(--diet-a); --k-b: var(--diet-b); }
+.expert-card-yoga, .expert-avatar-yoga, .expert-kind-yoga { --k-a: var(--yoga-a); --k-b: var(--yoga-b); }
+.expert-card-head { display: flex; align-items: center; gap: 12px; }
+.expert-card-head h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.expert-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.expert-avatar { flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 800; letter-spacing: .02em;
+  background: linear-gradient(135deg, var(--k-a, #8b7cff), var(--k-b, #5b46d6)); box-shadow: inset 0 -3px 0 rgb(0 0 0 / .12), 0 4px 12px rgb(30 20 80 / .14); }
+.expert-avatar-sm { width: 40px; height: 40px; font-size: .9rem; }
+.expert-avatar-md { width: 56px; height: 56px; font-size: 1.15rem; }
+.expert-avatar-lg { width: 88px; height: 88px; font-size: 1.8rem; }
+.expert-kind { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 750;
+  color: color-mix(in srgb, var(--k-b) 80%, #000); background: color-mix(in srgb, var(--k-a) 16%, #fff); }
+.expert-verified { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 750; color: #0b6b9c; }
+.expert-rating { display: inline-flex; align-items: center; gap: 4px; font-size: .875rem; color: #b26b00; font-variant-numeric: tabular-nums; }
+.expert-rating strong { color: #3a3550; } .expert-rating span { color: #6d6880; }
+.expert-new { padding: 2px 10px; border-radius: 999px; background: #fff3d6; color: #7a5200; font-size: .75rem; font-weight: 750; }
+.experts-page .expert-headline { margin: 0; font-size: .9375rem; color: #2e2b3d; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+.expert-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+.expert-tags li { padding: 3px 10px; border-radius: 999px; background: #f3f0fa; color: #4a4466; font-size: .75rem; font-weight: 600; }
+.expert-facts { display: grid; gap: 6px; margin: 0; font-size: .8125rem; color: #5b5870; }
+.expert-facts div { display: flex; gap: 8px; align-items: center; } .expert-facts dd { margin: 0; }
+.expert-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; font-size: .8125rem; color: #5b5870; }
+.expert-price { font-size: 1.25rem; color: #1f1b33; font-variant-numeric: tabular-nums; }
+.experts-page .expert-card .account-primary { min-height: 48px; margin-top: 0; }
+.experts-empty { text-align: center; }
+.expert-skeleton { min-height: 260px; background: linear-gradient(100deg, #f3f0f8 30%, #fbfaff 50%, #f3f0f8 70%) 0 0 / 300% 100%; animation: expert-shimmer 1.3s linear infinite; border: 0; }
+.expert-skeleton-tall { min-height: 420px; }
+
+/* One expert */
+.expert-profile { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; position: relative; overflow: hidden; margin: 8px 0 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--k-a) 12%, #fff), #fff 60%); }
+.expert-profile-text { flex: 1 1 260px; min-width: 0; }
+.expert-profile h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.1rem); }
+.experts-page .expert-profile .expert-sub { margin: 6px 0 0; }
+.experts-page .expert-chat-link { margin-top: 0; min-height: 44px; }
+.expert-columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.expert-about { display: grid; gap: 16px; } .expert-about .account-card { margin: 0; }
+.experts-page .expert-bio { white-space: pre-line; color: #3a3550; text-wrap: pretty; }
+.expert-line { display: flex; gap: 8px; align-items: flex-start; } .expert-line svg { flex: none; margin-top: 3px; color: #6b5bd6; }
+.expert-reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.expert-reviews li { padding-bottom: 14px; border-bottom: 1px solid #efecf5; } .expert-reviews li:last-child { border-bottom: 0; }
+.experts-page .expert-reviews p { margin: 6px 0; color: #2e2b3d; } .expert-reviews p svg { color: #b9b1d6; margin-inline-end: 6px; vertical-align: -2px; }
+.expert-reviews small { color: #6d6880; }
+.expert-book { position: sticky; top: 16px; margin: 0; border: 2px solid #ebe5ff; }
+.experts-page .expert-price-line { margin-top: 0; }
+.expert-days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.experts-page .expert-days button { flex: none; scroll-snap-align: start; display: grid; gap: 2px; min-width: 88px; min-height: 56px; padding: 8px 12px; border-radius: 14px;
+  border: 1px solid #e2dcef; background: #fff; text-align: center; font-weight: 700; color: #2e2b3d; transition: background-color .16s ease-out, border-color .16s ease-out; }
+.expert-days small { font-weight: 500; color: #6d6880; font-size: .75rem; }
+.experts-page .expert-days button[aria-selected=true] { background: #2f2463; border-color: #2f2463; color: #fff; } .expert-days button[aria-selected=true] small { color: #d9d2ff; }
+.expert-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 12px; }
+.experts-page .expert-times button { min-height: 44px; border-radius: 12px; border: 1px solid #d9d3e6; background: #fff; font-weight: 700; font-variant-numeric: tabular-nums;
+  transition-property: background-color, color, border-color, transform; transition-duration: .16s; transition-timing-function: ease-out; }
+.experts-page .expert-times button:hover { border-color: #7c5cff; }
+.experts-page .expert-times button[aria-checked=true] { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+.experts-page .expert-times button:active { transform: scale(.96); }
+.expert-confirm { margin-top: 16px; padding-top: 16px; border-top: 1px dashed #ddd6ea; animation: expert-rise .3s ease-out both; }
+.expert-confirm h3 { margin: 0 0 10px; }
+.expert-confirm fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.expert-confirm legend { font-weight: 700; margin-bottom: 6px; }
+.expert-share { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+.expert-share:hover { background: #f7f5fc; }
+.expert-share input { width: 20px; height: 20px; margin-top: 2px; accent-color: #7c5cff; flex: none; }
+.expert-share span { display: grid; gap: 2px; } .expert-share small { color: #6d6880; font-size: .78rem; line-height: 1.4; }
+.expert-rules { margin: 12px 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: .8125rem; color: #4a4466; }
+.experts-page .expert-pay { width: 100%; min-height: 52px; font-size: 1rem; }
+.expert-booked { text-align: center; display: grid; justify-items: center; gap: 4px; margin-top: 24px; }
+.expert-booked svg { color: #12805c; animation: expert-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.expert-booked .account-actions { display: flex; flex-wrap: wrap; justify-content: center; }
+
+/* Sessions */
+.experts-page .session-card { margin: 0 0 12px; padding: 20px; animation: expert-rise .35s ease-out both; }
+.session-head { display: flex; align-items: center; gap: 12px; }
+.session-head > div { flex: 1; min-width: 0; } .session-head h3 { margin: 0; font-size: 1.05rem; }
+.experts-page .session-head p { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.session-status { flex: none; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 750; background: #e7f6ee; color: #135c3c; white-space: nowrap; }
+.session-status-pending_payment, .session-status-held, .session-status-upcoming { background: #fff3d6; color: #7a5200; }
+.session-status-cancelled, .session-status-cancelled_late, .session-status-refunded, .session-status-expired { background: #f1eff5; color: #5b5870; }
+.session-status-disputed { background: #fdeaea; color: #8a1c1c; }
+.session-status-paid_out { background: #e6f0ff; color: #1f4f99; }
+.experts-page .session-card .account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.experts-page .session-card .account-actions > * { min-height: 44px; margin: 0; }
+.session-panel { margin-top: 12px; padding: 14px; border-radius: 14px; background: #f8f6fc; display: grid; gap: 10px; animation: expert-rise .25s ease-out both; }
+.experts-page .session-panel p { margin: 0; }
+.session-panel label { display: grid; gap: 4px; font-weight: 600; font-size: .875rem; }
+.session-panel > button { justify-self: start; min-height: 44px; }
+.experts-page .account-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0;
+  background: #c4314b; color: #fff; font-weight: 700; } .experts-page .account-danger:hover { background: #a8263e; }
+.expert-stars { display: flex; gap: 4px; }
+.experts-page .expert-stars button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: #c9c2dc; border-radius: 10px;
+  transition: color .12s ease-out, transform .12s ease-out; }
+.experts-page .expert-stars button.on { color: #f2a91c; } .experts-page .expert-stars button:active { transform: scale(.9); }
+.experts-inbox ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.experts-inbox a { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 10px 12px; min-height: 44px; border-radius: 12px; color: inherit; text-decoration: none; }
+.experts-inbox a:hover { background: #f7f5fc; }
+.experts-inbox small { grid-column: 1; color: #6d6880; font-size: .75rem; } .experts-inbox strong { grid-column: 1; }
+.experts-last { grid-column: 1; color: #4a4466; font-size: .8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.experts-inbox .experts-unread { grid-column: 2; grid-row: 1 / span 3; }
+
+/* Chat */
+.chat-card { display: flex; flex-direction: column; gap: 10px; padding: 0; overflow: hidden; margin-top: 8px; min-height: min(72vh, 720px); }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #efecf5; }
+.chat-head h1 { margin: 0; font-size: 1.2rem; } .experts-page .chat-head p { margin: 0; }
+.experts-page .chat-safety { display: flex; gap: 8px; align-items: flex-start; margin: 0 20px; padding: 8px 12px; border-radius: 10px; background: #fff7e6; color: #6b4a00; font-size: .78rem; line-height: 1.45; }
+.chat-safety svg { flex: none; margin-top: 1px; }
+.chat-log { flex: 1; overflow-y: auto; padding: 8px 20px; display: flex; flex-direction: column; gap: 6px; max-height: 58vh; overscroll-behavior: contain; }
+.experts-page .chat-day { text-align: center; font-size: .75rem; font-weight: 700; color: #8a849c; margin: 10px 0 4px; }
+.experts-page .chat-empty { text-align: center; margin: auto; max-width: 320px; }
+.chat-row-wrap { display: flex; flex-direction: column; }
+.chat-bubble { max-width: min(80%, 520px); padding: 9px 13px; border-radius: 18px; animation: chat-in .22s ease-out both; }
+.experts-page .chat-bubble p { margin: 0; color: inherit; font-size: .9375rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-bubble small { display: block; margin-top: 2px; font-size: .6875rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.chat-bubble.mine { align-self: flex-end; background: linear-gradient(135deg, #7c5cff, #5b3fe0); color: #fff; border-end-end-radius: 6px; }
+.chat-bubble.theirs { align-self: flex-start; background: #f1eff7; color: #24202f; border-end-start-radius: 6px; }
+.chat-compose { display: flex; gap: 8px; align-items: flex-end; padding: 12px 16px 16px; border-top: 1px solid #efecf5; }
+.experts-page .chat-compose textarea { min-height: 48px; max-height: 160px; }
+.experts-page .chat-compose button { flex: none; width: 52px; min-height: 48px; padding: 0; margin: 0; border-radius: 14px; }
+.chat-card .account-error { margin: 0 20px; }
+
+/* The expert's studio and the operator's desk */
+.experts-page .expert-status-card { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; border-inline-start: 6px solid #f2a91c; }
+.expert-status-card > div { flex: 1 1 240px; } .experts-page .expert-status-card h2 { margin: 0; } .experts-page .expert-status-card p { margin: 4px 0 0; }
+.expert-status-approved { border-inline-start-color: #18a46f !important; } .expert-status-approved > svg { color: #18a46f; }
+.expert-status-rejected { border-inline-start-color: #d23f57 !important; } .expert-status-rejected > svg { color: #d23f57; }
+.expert-status-pending > svg { color: #d48a00; } .expert-status-paused > svg { color: #6d6880; }
+.studio-note { padding: 8px 12px; border-radius: 10px; background: #f8f6fc; }
+.studio-form { display: grid; gap: 14px; }
+.studio-form label, .studio-row label { display: grid; gap: 4px; font-weight: 600; font-size: .875rem; }
+.studio-form fieldset { border: 0; padding: 0; margin: 0; } .studio-form legend { font-weight: 700; font-size: .875rem; margin-bottom: 8px; }
+.experts-page .studio-form p { margin: 0; }
+.studio-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.studio-row > label { flex: 1 1 160px; } .studio-row > button { min-height: 44px; }
+.studio-form input[aria-invalid=true] { border-color: #d23f57; }
+.experts-page .expert-studio-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.expert-studio-preview > div { flex: 1 1 220px; } .experts-page .expert-studio-preview h2 { margin: 0; } .experts-page .expert-studio-preview p { margin: 4px 0 0; }
+.studio-slots { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; }
+.studio-slots li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #f8f6fc; font-variant-numeric: tabular-nums; }
+.experts-page .studio-slots button { min-height: 40px; margin: 0; }
+.studio-earnings h2 { display: flex; align-items: center; gap: 8px; }
+.studio-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.studio-totals div { padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #f1fbf6, #f6f3ff); display: grid; gap: 4px; }
+.studio-totals small { color: #5b5870; font-weight: 600; } .studio-totals strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.studio-table-wrap { overflow-x: auto; }
+.studio-table { width: 100%; border-collapse: collapse; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.studio-table :is(th, td) { padding: 8px; text-align: start; border-bottom: 1px solid #efecf5; vertical-align: top; }
+.studio-table td small { display: block; color: #6d6880; }
+.studio-clients { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.studio-clients li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #f8f6fc; font-size: .875rem; }
+.admin-app { padding: 16px 0; border-top: 1px solid #efecf5; display: grid; gap: 8px; }
+.experts-page .admin-app p { margin: 0; }
+.admin-app label { display: grid; gap: 4px; font-weight: 600; font-size: .875rem; }
+.experts-page .admin-app .account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.admin-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: .8125rem; }
+.admin-facts dt { font-weight: 700; color: #5b5870; } .admin-facts dd { margin: 0; }
+
+@keyframes expert-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes expert-shimmer { to { background-position: -300% 0; } }
+@keyframes expert-pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes chat-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 860px) {
+  .expert-columns { grid-template-columns: 1fr; }
+  .expert-book { position: static; order: -1; }
+}
+@media (max-width: 560px) {
+  .experts-filters label { max-width: none; }
+  .experts-page .expert-card { padding: 18px; }
+  .expert-profile { justify-content: center; text-align: center; } .expert-profile .expert-meta { justify-content: center; }
+  .chat-log { padding: 8px 12px; max-height: 60vh; } .experts-page .chat-safety { margin: 0 12px; }
+  .chat-bubble { max-width: 88%; }
+}
+
+html[data-theme=dark] .experts-page { --card: #1c1a26; }
+html[data-theme=dark] .experts-promises li { color: #b9f3d6; }
+html[data-theme=dark] .experts-page .experts-chips button, html[data-theme=dark] .experts-page .expert-days button, html[data-theme=dark] .experts-page .expert-times button
+  { background: #24212f; border-color: #3b3650; color: #e8e4f3; }
+html[data-theme=dark] .experts-page .experts-chips button[aria-pressed=true], html[data-theme=dark] .experts-page .expert-days button[aria-selected=true] { background: #7c5cff; border-color: #7c5cff; }
+html[data-theme=dark] .experts-page :is(select, input:not([type=checkbox]):not([type=radio]), textarea) { border-color: #3b3650; background: #1c1a26; }
+html[data-theme=dark] .experts-page :is(.expert-headline, .expert-bio, .expert-reviews p, .expert-rating strong) { color: #ece8f6; }
+html[data-theme=dark] .expert-price { color: #fff; }
+html[data-theme=dark] .expert-tags li, html[data-theme=dark] :is(.session-panel, .studio-slots li, .studio-clients li, .studio-note) { background: #2a2638; color: #ddd8ec; }
+html[data-theme=dark] .expert-kind { color: #fff; background: color-mix(in srgb, var(--k-a) 35%, #1c1a26); }
+html[data-theme=dark] .expert-verified { color: #7cc8f2; }
+html[data-theme=dark] .expert-profile { background: linear-gradient(135deg, color-mix(in srgb, var(--k-a) 22%, #1c1a26), #1c1a26 60%); }
+html[data-theme=dark] .expert-book { border-color: #3b3363; }
+html[data-theme=dark] .chat-bubble.theirs { background: #2a2638; color: #ece8f6; }
+html[data-theme=dark] :is(.chat-head, .chat-compose, .expert-reviews li) { border-color: #2f2b3d; }
+html[data-theme=dark] .experts-page .chat-safety { background: #3a2f12; color: #ffe3a3; }
+html[data-theme=dark] .studio-totals div { background: linear-gradient(135deg, #15342a, #251f42); }
+html[data-theme=dark] .studio-totals small, html[data-theme=dark] .expert-facts, html[data-theme=dark] .expert-card-foot { color: #b8b2c9; }
+html[data-theme=dark] .expert-skeleton { background: linear-gradient(100deg, #24212f 30%, #2e2a3c 50%, #24212f 70%) 0 0 / 300% 100%; }
+html[data-theme=dark] .expert-share:hover, html[data-theme=dark] .experts-inbox a:hover { background: #2a2638; }
+
+@media (prefers-reduced-motion: reduce) {
+  .experts-page :is(.expert-card, .session-card, .session-panel, .expert-confirm, .chat-bubble, .expert-booked svg) { animation: none; }
+  .expert-skeleton { animation: none; }
+  .experts-page .expert-card:hover { transform: none; }
+  .experts-page :is(.experts-chips button, .expert-times button, .expert-stars button, .expert-days button) { transition: none; }
+}

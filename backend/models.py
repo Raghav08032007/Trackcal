@@ -14,7 +14,7 @@ from sqlalchemy import (
     ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.mysql import CHAR, LONGTEXT, MEDIUMTEXT
+from sqlalchemy.dialects.mysql import CHAR, DATETIME, LONGTEXT, MEDIUMTEXT
 from sqlalchemy.orm import relationship
 
 from database import Base
@@ -189,8 +189,22 @@ class CoachBooking(Base):
     id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     slot_id = Column(CHAR(36), ForeignKey("coach_slots.id", ondelete="CASCADE"), nullable=False, index=True)
     user_id = Column(CHAR(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    status = Column(String(20), nullable=False, default="confirmed")
+    status = Column(String(20), nullable=False, default="confirmed")   # pending_payment | confirmed | cancelled | expired
     created_at = Column(DateTime, nullable=False, default=utcnow)
+    # Paid sessions with an expert (Phase 16, routers/experts.py). Free bookings leave these empty.
+    price_minor = Column(Integer, nullable=False, default=0)
+    currency = Column(String(3), nullable=True)
+    commission_minor = Column(Integer, nullable=False, default=0)       # TrackCal's part; the expert earns the rest
+    order_id = Column(String(64), nullable=True, index=True)            # Razorpay order while paying
+    payment_id = Column(CHAR(36), ForeignKey("payments.id", ondelete="SET NULL"), nullable=True)
+    hold_until = Column(DateTime, nullable=True)                        # a pending booking keeps the slot until then
+    cancelled_by = Column(String(10), nullable=True)                    # member | expert | system
+    cancelled_at = Column(DateTime, nullable=True)
+    share = Column(JSON, nullable=True)                                 # progress the member chose to share when booking
+    disputed_at = Column(DateTime, nullable=True)                       # "the expert didn't come": the operator decides
+    dispute_reason = Column(String(300), nullable=True)
+    dispute_outcome = Column(String(10), nullable=True)                 # refunded | dismissed
+    payout_id = Column(CHAR(36), ForeignKey("expert_payouts.id", ondelete="SET NULL"), nullable=True, index=True)
 
 
 # ──────────────────────────────────────────────
@@ -1204,6 +1218,70 @@ class CoachClient(Base):
     created_at = Column(DateTime, nullable=False, default=utcnow)
     accepted_at = Column(DateTime, nullable=True)
     ended_at = Column(DateTime, nullable=True)
+
+
+class ExpertProfile(Base):
+    """A coach, dietitian or yoga teacher's public profile (Phase 16). Anyone can apply; an operator checks the
+    credentials and approves, which makes the account a professional one. status: pending, approved, rejected, paused."""
+    __tablename__ = 'expert_profiles'
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    kind = Column(String(12), nullable=False)                 # coach | dietitian | yoga
+    headline = Column(String(120), nullable=False)
+    bio = Column(Text, nullable=False)
+    specialties = Column(JSON, nullable=False, default=list)
+    languages = Column(JSON, nullable=False, default=list)
+    years = Column(SmallInteger, nullable=False, default=0)
+    credentials = Column(String(300), nullable=False)          # qualifications, as the expert states them
+    registration = Column(String(80), nullable=True)           # a registration or licence number the operator checks
+    price_minor = Column(Integer, nullable=False, default=0)   # per session, in paise (INR); 0 = free
+    session_minutes = Column(SmallInteger, nullable=False, default=45)
+    meeting_link = Column(String(300), nullable=True)          # shown only to members with a confirmed session
+    payout_upi = Column(String(80), nullable=True)             # where the operator sends earnings
+    status = Column(String(10), nullable=False, default='pending', index=True)
+    review_note = Column(String(300), nullable=True)
+    applied_at = Column(DateTime, nullable=False, default=utcnow)
+    reviewed_at = Column(DateTime, nullable=True)
+    reviewed_by = Column(CHAR(36), nullable=True)
+    updated_at = Column(DateTime, nullable=True)
+
+
+class ExpertMessage(Base):
+    """Chat between an expert and a member who booked them or shares progress with them."""
+    __tablename__ = 'expert_messages'
+    __table_args__ = (Index('ix_expert_messages_pair', 'coach_id', 'client_id', 'created_at'),)
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    coach_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    client_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    sender_id = Column(CHAR(36), nullable=False)
+    body = Column(Text, nullable=False)
+    created_at = Column(DATETIME(fsp=6), nullable=False, default=utcnow)   # to the microsecond, so messages keep their order
+    read_at = Column(DateTime, nullable=True)
+
+
+class ExpertReview(Base):
+    """One rating per finished session, by the member who had it."""
+    __tablename__ = 'expert_reviews'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    booking_id = Column(CHAR(36), ForeignKey('coach_bookings.id', ondelete='CASCADE'), nullable=False, unique=True)
+    coach_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    client_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    rating = Column(SmallInteger, nullable=False)
+    text = Column(String(600), nullable=True)
+    hidden = Column(Boolean, nullable=False, default=False)   # the operator can hide abuse
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class ExpertPayout(Base):
+    """Earnings the operator sent to an expert, covering the sessions that point at it."""
+    __tablename__ = 'expert_payouts'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    coach_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    amount_minor = Column(Integer, nullable=False)
+    currency = Column(String(3), nullable=False, default='INR')
+    reference = Column(String(80), nullable=False)             # the bank or UPI transfer reference
+    sessions = Column(Integer, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    created_by = Column(CHAR(36), nullable=True)
 
 
 class ContentReport(Base):

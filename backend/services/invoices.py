@@ -22,7 +22,8 @@ from timeutil import utcnow
 GST_RATE_BP = 1800   # 18.00 %
 DESCRIPTIONS = {'premium_monthly': 'TrackCal Premium, monthly', 'premium_annual': 'TrackCal Premium, yearly', 'plus_monthly': 'TrackCal Premium+, monthly',
                 'plus_annual': 'TrackCal Premium+, yearly', 'premium_lifetime': 'TrackCal Premium, lifetime', 'coach_monthly': 'TrackCal Coach, monthly',
-                'coach_annual': 'TrackCal Coach, yearly', 'payment_check': 'Payment check'}
+                'coach_annual': 'TrackCal Coach, yearly', 'payment_check': 'Payment check',
+                'expert_session': 'Session with a TrackCal expert'}
 
 
 def seller():

@@ -197,7 +197,10 @@ def verify(data: VerifyRequest, user: models.User = Depends(get_current_active_u
             raise HTTPException(400, "The payment confirmation didn't check out. You haven't been given Premium; contact support if you were charged.")
         if order.status != "paid":
             payment = {"id": data.razorpay_payment_id, "amount": order.amount_minor, "currency": order.currency}
-            if order.product == "premium_lifetime":
+            if order.product == "expert_session":
+                from routers.experts import settle
+                settle(db, order, payment)
+            elif order.product == "premium_lifetime":
                 running = billing.grant_lifetime(db, user.id, order, payment)
                 if running:
                     try: gateway.cancel(running, now=True)        # never charged again; a webhook confirms it later

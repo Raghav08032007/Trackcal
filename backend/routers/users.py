@@ -263,6 +263,12 @@ ACCOUNT_RECORDS = [
     ('live_shares', models.LiveShare, ('token_hash',)),  # live location links; the link's secret hash stays out
     ('watch_devices', models.WatchDevice, ('key_hash',)),  # Wear OS watches (Phase 13); the watch key's hash stays out
     ('watch_workouts', models.WatchWorkout, ()),
+    ('expert_profile', models.ExpertProfile, ()),                          # Phase 16: your profile if you are an expert
+    ('messages_with_your_experts', models.ExpertMessage, (), 'client_id'),
+    ('messages_with_your_clients', models.ExpertMessage, (), 'coach_id'),
+    ('reviews_you_wrote', models.ExpertReview, (), 'client_id'),
+    ('reviews_of_you', models.ExpertReview, (), 'coach_id'),
+    ('payouts_to_you', models.ExpertPayout, (), 'coach_id'),
 ]
 EXPORTED_TABLES = {
     'users', 'meal_logs', 'recipes', 'user_profiles', 'user_settings', 'water_entries', 'custom_foods', 'user_workspaces',

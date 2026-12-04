@@ -28,6 +28,7 @@ import "@/app/outdoors.css";     // GPS outdoors (Phase 12): street map, route b
 import "@/app/watch.css";        // Me → Watch (Phase 13): linking a Wear OS watch and its workouts
 import "@/app/signin.css";       // Sign in with Google (Phase 14): Google's button, the divider, Me → Account → Ways to sign in
 import "@/app/billing.css";      // Premium, Premium+ and lifetime (Phase 15): plans, refunds, invoice details, the printable invoice
+import "@/app/experts.css";      // coaches, dietitians and yoga teachers (Phase 16): browse, book, chat, studio, desk
 import "@/app/delight.css";      // after everything: section-coloured heroes on inner pages, rings that fill, bars that grow
 import { createRouter } from "@/routes";
 import { initI18n, locale, sendLanguageToServer, subscribe } from "@/lib/i18n";

@@ -2,6 +2,12 @@
 // t("{count} meals logged today", { count: 1 }) would read "1 meals logged today". Used when the chosen language has no
 // entry for the text (English, or a language still being translated). Keys match the English text in t() exactly.
 export const EN_PLURALS: Record<string, { one: string; other: string }> = {
+  "{count} sessions": { one: "{count} session", other: "{count} sessions" },
+  "{count} years": { one: "{count} year", other: "{count} years" },
+  "{count} workouts, {m} min": { one: "{count} workout, {m} min", other: "{count} workouts, {m} min" },
+  "{count} times": { one: "{count} time", other: "{count} times" },
+  "{count} sessions on TrackCal": { one: "{count} session on TrackCal", other: "{count} sessions on TrackCal" },
+  "{count} years' experience": { one: "{count} year's experience", other: "{count} years' experience" },
   "Copied {count} meals to today · +{xp} participation XP.": { one: "Copied {count} meal to today · +{xp} participation XP.", other: "Copied {count} meals to today · +{xp} participation XP." },
   "Copied {count} meals to your diary. Copying again won’t duplicate them; your device journal is unchanged.": { one: "Copied {count} meal to your diary. Copying again won’t duplicate it; your device journal is unchanged.", other: "Copied {count} meals to your diary. Copying again won’t duplicate them; your device journal is unchanged." },
   "Copy {count} meals to today": { one: "Copy {count} meal to today", other: "Copy {count} meals to today" },

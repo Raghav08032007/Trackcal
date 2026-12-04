@@ -43,11 +43,14 @@ TYPES = {
     'weekly_summary': {'time': '09:00', 'weekday': 0, 'title': msg('Your week in TrackCal'), 'body': msg('Your weekly summary is ready.'), 'url': '/weekly'},
     # Reminders: the event's name stays out of the message, as with event updates.
     'event_reminder': {'time': None, 'title': msg('Your event starts soon'), 'body': msg('An event you signed up for starts within the hour. Check the place and time.'), 'url': '/events'},
+    # Experts (Phase 16): who and what stay out of the message, as with social.
+    'expert_session': {'time': None, 'title': msg('A session has changed'), 'body': msg('A session with an expert was booked, moved or cancelled. Open TrackCal to see it.'), 'url': '/experts/sessions'},
+    'expert_message': {'time': None, 'title': msg('You have a new message'), 'body': msg('Open TrackCal to read it.'), 'url': '/experts/sessions'},
     'trial_ending': {'time': None, 'title': msg('Your Premium trial ends soon'), 'body': msg('Your trial ends in two days. Keep Premium, or cancel any time in Me. Nothing is charged before the trial ends.'), 'url': '/premium'},
 }
 SOCIAL_BUNDLE_MINUTES = 30   # kudos, comments and follows within one half hour arrive as one notification
 SCHEDULED = [t for t, v in TYPES.items() if v['time']]
-DEFAULT_TYPES = {t: {'enabled': t in ('daily_plan', 'milestone', 'event_update', 'social', 'record', 'weekly_summary', 'event_reminder', 'trial_ending'), 'time': v['time']} for t, v in TYPES.items()}
+DEFAULT_TYPES = {t: {'enabled': t in ('daily_plan', 'milestone', 'event_update', 'social', 'record', 'weekly_summary', 'event_reminder', 'trial_ending', 'expert_session', 'expert_message'), 'time': v['time']} for t, v in TYPES.items()}
 EVENT_REMINDER_MINUTES, TRIAL_REMINDER_HOURS = 60, 48
 
 

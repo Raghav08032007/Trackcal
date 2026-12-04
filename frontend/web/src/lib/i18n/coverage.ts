@@ -168,6 +168,8 @@ export const TRANSLATED_FILES = [
   "src/components/ds/metrics.tsx",
   "src/app/premium/page.tsx",
   "src/app/invoice/page.tsx",
+  "src/app/experts/page.tsx", "src/app/expert/page.tsx", "src/app/experts/sessions/page.tsx", "src/app/experts/chat/page.tsx",   // Phase 16: experts
+  "src/app/experts/studio/page.tsx", "src/app/experts/admin/page.tsx", "src/lib/experts.ts", "src/components/expert-bits.tsx",
   "src/lib/food-history.ts",
   "src/app/profile/page.tsx",
   "src/lib/billing.ts",
@@ -386,6 +388,8 @@ export const CORE_PHASES = [
     "src/components/adventure-hub.tsx",
     "src/app/premium/page.tsx",
     "src/app/invoice/page.tsx",
+    "src/app/experts/page.tsx", "src/app/expert/page.tsx", "src/app/experts/sessions/page.tsx", "src/app/experts/chat/page.tsx",   // Phase 16: experts
+    "src/app/experts/studio/page.tsx", "src/app/experts/admin/page.tsx", "src/lib/experts.ts", "src/components/expert-bits.tsx",
     "src/components/progress-insights.tsx",
     "src/app/account/page.tsx",
     "src/app/progress/page.tsx",

@@ -341,6 +341,35 @@ def coach_client_routes(path):
         return error(ACCOUNT_DOWN, 503)
 
 
+ID36 = r'[0-9a-f-]{36}'
+EXPERTS = [('GET', r''), ('GET', r'me'), ('PUT', r'me'), ('POST', r'me/pause'), ('GET', r'earnings'), ('GET', r'clients'),
+           ('GET', r'bookings'), ('POST', r'bookings'), ('POST', r'bookings/verify'), ('POST', r'bookings/' + ID36 + r'/(cancel|move|review|report)'),
+           ('GET', r'threads'), ('GET', r'threads/' + ID36 + '/' + ID36), ('POST', r'threads/' + ID36 + '/' + ID36),
+           ('GET', r'admin/(applications|payouts|disputes)'), ('POST', r'admin/applications/' + ID36), ('POST', r'admin/payouts'),
+           ('POST', r'admin/disputes/' + ID36), ('POST', r'admin/reviews/' + ID36 + r'/hide'), ('GET', ID36)]
+EXPERT_QUERY = {'': ('kind', 'specialty', 'language'), 'admin/applications': ('status',)}
+
+
+@bp.route('/experts', defaults={'path': ''}, methods=['GET'])
+@bp.route('/experts/<path:path>', methods=['GET', 'POST', 'PUT'])
+def expert_routes(path):
+    """Human coaches and dietitians (Phase 16): only the listed paths pass, with their own query words."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in EXPERTS): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method in ('POST', 'PUT'):
+            if not request.get_data(cache=True): body = {}
+            else:
+                body, failed = json_object(8000, (msg('Request too large'), 413), msg('Invalid JSON'))
+                if failed: return failed
+        words = {k: request.args[k][:40] for k in EXPERT_QUERY.get(path, ()) if request.args.get(k)}
+        return forward(authenticated(method, '/experts' + (f'/{path}' if path else '') + (f'?{urlencode(words)}' if words else ''), body))
+    except Exception:
+        return error('Experts are unavailable right now. Please try again.', 503)
+
+
 @bp.route('/accuracy', methods=['GET'])
 def accuracy_report():
     """Site admins: how far estimates were from what people kept (routers/accuracy.py)."""

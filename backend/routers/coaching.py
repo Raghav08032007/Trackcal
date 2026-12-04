@@ -61,6 +61,8 @@ def publish(data:NewSlot,user=Depends(get_current_active_user),db:Session=Depend
     slot=models.CoachSlot(coach_id=user.id,starts_at=start,ends_at=end,published_at=utcnow());db.add(slot);db.commit();db.refresh(slot);return slot_data(slot,db)
 
 def slots(coach_id:str,user=Depends(get_current_active_user),db:Session=Depends(get_db)):
+    from routers.experts import release_expired
+    release_expired(db)
     coach=db.query(models.User).filter_by(id=coach_id,is_active=True,email_verified=True).first()
     if not coach or coach.deleted_at or coach.role not in (models.UserRole.professional,models.UserRole.admin): raise HTTPException(404,"Coach not found.")
     rows=db.query(models.CoachSlot).filter(models.CoachSlot.coach_id==coach_id,models.CoachSlot.active.is_(True),models.CoachSlot.starts_at>utcnow(),models.CoachSlot.reserved_booking_id.is_(None)).order_by(models.CoachSlot.starts_at).limit(200).all()
@@ -83,10 +85,16 @@ def validate_slot(slot,user,db,exclude=None):
     if exclude: overlaps=overlaps.filter(models.CoachBooking.id!=exclude)
     if overlaps.with_for_update().first(): raise HTTPException(409,"This time overlaps one of your appointments.")
 
+def paid_expert(db,coach_id):
+    """An expert who charges is booked (and paid) through /experts, never here."""
+    profile=db.get(models.ExpertProfile,coach_id)
+    if profile and profile.price_minor and profile.status=="approved": raise HTTPException(409,"This expert's sessions are paid: book them from Experts.")
+
 def reserve(data:Reserve,user=Depends(get_current_active_user),db:Session=Depends(get_db)):
     if not user.email_verified: raise HTTPException(403,"Verify your email before booking a coach.")
     db.query(models.User).filter_by(id=user.id).with_for_update().first()
     slot=db.query(models.CoachSlot).filter_by(id=data.slot_id).with_for_update().first();validate_slot(slot,user,db)
+    paid_expert(db,slot.coach_id)
     until=priority_until(slot,db)
     if until:
         from services.billing import entitlements
@@ -102,6 +110,7 @@ def reschedule(booking_id:str,data:Reserve,user=Depends(get_current_active_user)
     db.query(models.User).filter_by(id=user.id).with_for_update().first()
     booking=db.query(models.CoachBooking).filter_by(id=booking_id,user_id=user.id,status="confirmed").with_for_update().first()
     if not booking: raise HTTPException(404,"Active appointment not found.")
+    if booking.price_minor or booking.payment_id: raise HTTPException(409,"This is a paid session: move it from Experts, My sessions.")
     locked=db.query(models.CoachSlot).filter(models.CoachSlot.id.in_([booking.slot_id,data.slot_id])).order_by(models.CoachSlot.id).with_for_update().all()
     old=next((row for row in locked if row.id==booking.slot_id),None)
     if not old or old.starts_at<=utcnow(): raise HTTPException(409,"Past appointments cannot be rescheduled.")
@@ -113,6 +122,7 @@ def cancel(booking_id:str,user=Depends(get_current_active_user),db:Session=Depen
     if not booking: raise HTTPException(404,"Appointment not found.")
     slot=db.query(models.CoachSlot).filter_by(id=booking.slot_id).with_for_update().first()
     if booking.user_id!=user.id and slot.coach_id!=user.id: raise HTTPException(404,"Appointment not found.")
+    if booking.price_minor or booking.payment_id: raise HTTPException(409,"This is a paid session: cancel it from Experts, My sessions, so any refund is handled.")
     if slot.starts_at<=utcnow(): raise HTTPException(409,"Past appointments cannot be cancelled.")
     booking.status="cancelled"
     if slot.reserved_booking_id==booking.id:slot.reserved_booking_id=None

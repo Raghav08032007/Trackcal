@@ -8,7 +8,7 @@ export function keysOf(path: string, source: string): string[] {
   for (const m of source.matchAll(/\b(?:t|msg)\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));   // t('…') too
   if (/sections\.ts$/.test(path)) {
     for (const m of source.matchAll(/\b(?:title|text|label): "((?:[^"\\]|\\.)*)"/g)) add(m[1]);
-    for (const m of source.matchAll(/\["\/[^"]*", "((?:[^"\\]|\\.)*)"\]/g)) add(m[1]);
+    for (const m of source.matchAll(/\["\/[^"]*", "((?!\/)(?:[^"\\]|\\.)*)"\]/g)) add(m[1]);   // a label, never a second path
     for (const m of source.matchAll(/"\/[^"]*": "((?:[^"\\]|\\.)*)"/g)) add(m[1]);
   }
   for (const m of source.matchAll(/<SectionHub [^>]*intro="([^"]+)"/g)) keys.add(m[1]);

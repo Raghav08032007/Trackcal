@@ -3,7 +3,7 @@
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
 import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
-  BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, Route, Flame, Target, Smartphone, type LucideIcon } from "lucide-react";
+  BadgeCheck, BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, Route, Flame, Target, Smartphone, type LucideIcon } from "lucide-react";
 
 export type Destination = { href: string; title: string; text: string; icon: LucideIcon };
 export type Group = { title: string; items: Destination[] };
@@ -13,7 +13,7 @@ export type Section = { id: "today" | "food" | "move" | "play" | "me"; label: st
   groups?: Group[] };                 // the overview page, when the section has one
 
 export const SECTIONS: Section[] = [
-  { id: "today", label: "Today", href: "/", icon: House, pages: [["/", "Today"], ["/tracker", "Journal"], ["/coach", "Coach"]], also: [] },
+  { id: "today", label: "Today", href: "/", icon: House, pages: [["/", "Today"], ["/tracker", "Journal"], ["/coach", "Coach"], ["/experts", "Experts"]], also: ["/expert", "/experts/*"] },
   { id: "food", label: "Food", href: "/food", icon: Utensils,
     pages: [["/food", "Overview"], ["/nutrition", "Diary"], ["/scanner", "Log food"], ["/meal-plans", "Meal plans"], ["/recipes", "Recipes"]],
     also: ["/barcode", "/describe", "/food-library", "/fasting", "/habits", "/journal", "/tools", "/menu"],
@@ -72,6 +72,7 @@ export const SECTIONS: Section[] = [
         { href: "/account", title: "Account and profile", text: "Your name, password and what's saved to your account.", icon: UserRound },
         { href: "/health", title: "My report", text: "Your blood report, turned into food and exercise advice.", icon: FileHeart },
         { href: "/medicine", title: "Weight-loss medicine", text: "Doses, side effects and keeping muscle on Ozempic, Wegovy, Mounjaro and similar.", icon: Pill },
+        { href: "/experts", title: "Coaches and dietitians", text: "Book a real expert whose qualifications we've checked. Chat, and share your progress if you choose.", icon: BadgeCheck },
         { href: "/progress", title: "Progress", text: "Habits, training load and how each exercise is going.", icon: Trophy },
         { href: "/tracker", title: "Journal", text: "Every workout and meal by day, month and year, with your best days.", icon: CalendarDays },
         { href: "/me/character", title: "Your character", text: "Dress your 3D character, or start from a photo. New kit unlocks as you train.", icon: Sparkles },
@@ -98,7 +99,8 @@ export function sectionFor(path: string): Section | null {
 export function pageTitle(path: string): string | null {
   for (const s of SECTIONS) for (const g of s.groups ?? []) for (const d of g.items) if (d.href === path) return d.title;
   const named: Record<string, string> = { "/coach": "Coach", "/journal": "On this device", "/workouts/holds": "Holds", "/premium": "Premium", "/invoice": "Invoice", "/help": "Help",
-    "/guide": "Test drive", "/terms": "Terms", "/credits": "Photo credits", "/body-preview": "Body preview", "/design": "Design", "/moderation": "Moderation", "/accuracy": "Accuracy", "/coach/clients": "Your clients" };
+    "/guide": "Test drive", "/terms": "Terms", "/credits": "Photo credits", "/body-preview": "Body preview", "/design": "Design", "/moderation": "Moderation", "/accuracy": "Accuracy", "/coach/clients": "Your clients",
+    "/expert": "Expert", "/experts/sessions": "My sessions", "/experts/chat": "Messages", "/experts/studio": "For experts", "/experts/admin": "Experts desk" };
   return named[path] ?? null;
 }
 

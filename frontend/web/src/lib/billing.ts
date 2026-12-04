@@ -21,8 +21,8 @@ export type Invoice = { id: string; number: string; kind: "invoice" | "credit_no
   seller: { name: string; address: string | null; state_code: string | null; gstin: string | null; sac: string; lut: string | null; email: string | null };
   buyer: { name: string; email: string | null; address: string | null; state_code: string | null; gstin: string | null; country: string | null } };
 export type BillingDetails = { legal_name: string | null; address: string | null; state_code: string | null; gstin: string | null };
-type Checkout = { subscription_id?: string; order_id?: string; amount?: number; currency?: string; key_id: string; trial_days?: number; name: string; description: string; prefill: { email: string } };
-type RazorpayResponse = { razorpay_payment_id: string; razorpay_subscription_id?: string; razorpay_order_id?: string; razorpay_signature: string };
+export type Checkout = { subscription_id?: string; order_id?: string; amount?: number; currency?: string; key_id: string; trial_days?: number; name: string; description: string; prefill: { email: string } };
+export type RazorpayResponse = { razorpay_payment_id: string; razorpay_subscription_id?: string; razorpay_order_id?: string; razorpay_signature: string };
 type RazorpayInstance = { open: () => void; on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance } }
 
@@ -55,14 +55,20 @@ export async function paymentCheck(): Promise<BillingStatus | null> {
   return pay(await billingRequest<Checkout>("admin/payment-check", {}));
 }
 
-async function pay(session: Checkout): Promise<BillingStatus | null> {
+function pay(session: Checkout): Promise<BillingStatus | null> {
+  return openCheckout(session, response => billingRequest<BillingStatus>("verify", response));
+}
+
+/** Razorpay Checkout for any order or subscription; `verify` sends the signed result to the server. Resolves with what
+ *  verify returns, or null if the person closed the window without paying. */
+export async function openCheckout<T>(session: Checkout, verify: (response: RazorpayResponse) => Promise<T>): Promise<T | null> {
   await loadCheckout();
   return new Promise((resolve, reject) => {
     const target = session.order_id ? { order_id: session.order_id, amount: session.amount, currency: session.currency } : { subscription_id: session.subscription_id };
     const checkout = new window.Razorpay!({
       key: session.key_id, ...target, name: session.name, description: session.description,
       prefill: session.prefill, theme: { color: "#214c38" },
-      handler: (response: RazorpayResponse) => { billingRequest<BillingStatus>("verify", response).then(resolve, reject); },
+      handler: (response: RazorpayResponse) => { verify(response).then(resolve, reject); },
       modal: { ondismiss: () => resolve(null) },
     });
     checkout.on("payment.failed", event => reject(new Error(event.error?.description || t("The payment didn't go through. You haven't been charged."))));
@@ -93,7 +99,7 @@ export function priceLabel(plan: Plan, currency: Currency) {
 }
 export function planName(key: string) {
   return ({ premium_monthly: t("Premium, monthly"), premium_annual: t("Premium, yearly"), plus_monthly: t("Premium+, monthly"), plus_annual: t("Premium+, yearly"),
-    premium_lifetime: t("Premium for life"), coach_monthly: t("Coach, monthly"), coach_annual: t("Coach, yearly"), payment_check: t("Payment check") } as Record<string, string>)[key] ?? key;
+    premium_lifetime: t("Premium for life"), coach_monthly: t("Coach, monthly"), coach_annual: t("Coach, yearly"), payment_check: t("Payment check"), expert_session: t("Session with an expert") } as Record<string, string>)[key] ?? key;
 }
 export const dateText = (iso: string | null) => iso ? new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }) : "";
 

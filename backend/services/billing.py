@@ -199,6 +199,9 @@ def handle_event(db, event_id, body, now=None):
         order = db.query(models.BillingOrder).filter_by(id=payment_entity['order_id']).with_for_update().first()
         if not order or order.status == 'paid': db.commit(); return 'ignored' if not order else kind
         if order.product == 'premium_lifetime': grant_lifetime(db, order.user_id, order, payment_entity, now)
+        elif order.product == 'expert_session':
+            from routers.experts import settle
+            settle(db, order, payment_entity, now)
         else:
             order.status, order.paid_at = 'paid', now
             record_payment(db, order.user_id, subscription(db, order.user_id), payment_entity, 'check', order.product, order.id, now)
