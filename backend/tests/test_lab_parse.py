@@ -118,3 +118,64 @@ def test_a_real_pdf_is_read():
     text = lab_parse.pdf_text(_pdf(['HbA1c 6.8 % 4.0 - 5.6', 'LDL Cholesterol 171 mg/dL < 100', 'Hemoglobin 11.2 g/dL 12.0 - 15.5']))
     r = by_code(text)
     assert r['hba1c']['value'] == 6.8 and r['ldl']['value'] == 171 and r['hemoglobin']['value'] == 11.2
+
+
+# ---- Phase 18: blood counts, the rest of the common panels, and the 20-report benchmark -----------------------------------------
+
+COUNTS = """
+Total Leucocyte Count (TLC)   7,500     /cumm          4,000 - 11,000
+RBC Count                     4.85      million/cumm   4.5 - 5.5
+Platelet Count                2,50,000  /cumm          1,50,000 - 4,10,000
+WBC                           6.9       x10^3/uL       4.0 - 11.0
+Mean Platelet Volume          9.8       fL             6.5 - 12.0
+"""
+
+
+def test_blood_counts_in_every_unit_labs_print():
+    r = by_code(COUNTS)
+    assert r['wbc']['value'] == 7.5 and (r['wbc']['ref_low'], r['wbc']['ref_high']) == (4.0, 11.0)   # the first white count wins
+    assert r['rbc']['value'] == 4.85 and r['platelets']['value'] == 250 and r['platelets']['ref_low'] == 150
+    assert by_code('Platelets 1.12 lakhs/cumm 1.5 - 4.1')['platelets']['value'] == 112
+    assert by_code('Platelets 231 x10^9/L 150 - 400')['platelets']['value'] == 231
+    assert by_code('Red cell count 4.95 x10^12/L')['rbc']['value'] == 4.95
+    assert by_code('White cell count 6.2 x 10³/µL')['wbc']['value'] == 6.2    # not the 10 or the 3 of the unit
+
+
+def test_a_count_without_a_unit_is_read_only_when_it_cannot_be_mistaken():
+    assert by_code('WBC 7500')['wbc']['value'] == 7.5                     # only thousands per µL makes sense
+    assert by_code('Platelets 2.5 1.5 - 4.5')['platelets']['value'] == 250    # the printed range says lakhs
+    assert 'platelets' not in by_code('Platelet count 2.5')               # 2.5 lakh, or a dangerous 2.5 thousand: ask instead
+
+
+def test_ifcc_hba1c_decimal_commas_and_the_year_in_an_equation_name():
+    assert by_code('HbA1c 48 mmol/mol')['hba1c']['value'] == pytest.approx(6.5, abs=0.05)
+    assert by_code('Hämoglobin 13,5 g/dl 12,0 - 16,0')['hemoglobin']['value'] == 13.5
+    assert by_code('eGFR (CKD-EPI 2021)\n78 mL/min/1.73m² > 60')['egfr']['value'] == 78
+    assert 'potassium' not in by_code('WBC 6.9 K/uL 4.0 - 11.0') and by_code('WBC 6.9 K/uL')['wbc']['value'] == 6.9
+
+
+def test_look_alike_tests_are_not_read_as_the_real_one():
+    r = by_code("""Bilirubin, Direct 0.4 mg/dL
+Bilirubin, Total 1.6 mg/dL 0.3 - 1.2
+TIBC 412 ug/dL 250 - 450
+Iron, Serum 42 ug/dL 50 - 170
+Calcium, Ionised 1.18 mmol/L
+Calcium, Total 8.9 mg/dL 8.6 - 10.3
+Alkaline Phosphatase 96 U/L 40 - 129
+Phosphorus, Inorganic 3.4 mg/dL 2.5 - 4.5
+Triglycerides (fasting) 150 mg/dL < 150
+Free T4 1.1 ng/dL 0.8 - 1.8
+T4, Total 7.2 ug/dL 5.0 - 12.0""")
+    assert r['bilirubin']['value'] == 1.6 and r['iron']['value'] == 42 and r['calcium']['value'] == 8.9
+    assert r['alp']['value'] == 96 and r['phosphorus']['value'] == 3.4 and 'glucose_fasting' not in r
+    assert r['free_t4']['value'] == 1.1 and r['t4']['value'] == 7.2
+
+
+def test_the_twenty_report_benchmark_reads_98_percent_and_never_a_wrong_number():
+    from scripts.lab_report_bench import REPORTS, pdf_of, score
+    correct = values = wrong = 0
+    for report in REPORTS:
+        s = score(report, lab_parse.parse_text(lab_parse.pdf_text(pdf_of(report))))
+        correct, values, wrong = correct + s['correct'], values + s['values'], wrong + len(s['wrong']) + len(s['extra'])
+    assert len(REPORTS) == 20 and values >= 120
+    assert correct / values >= 0.98 and wrong == 0

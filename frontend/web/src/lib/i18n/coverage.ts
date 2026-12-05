@@ -161,6 +161,7 @@ export const TRANSLATED_FILES = [
   "src/components/journey-companion.tsx",
   "src/components/personal-onboarding.tsx",
   "src/app/health/page.tsx",
+  "src/components/health-results.tsx",
   "src/components/ds/body-map-3d.tsx",
   "src/components/push-settings.tsx",
   "src/lib/targets.ts",
@@ -422,6 +423,7 @@ export const CORE_PHASES = [
     "src/components/food-workspace.tsx",
     "src/components/barcode-camera.tsx",
     "src/app/health/page.tsx",
+    "src/components/health-results.tsx",
   ],
   [ // 5: food tools: pantry, shopping list and prices, recipe import and editor, meal planner
     "src/components/meal-planner.tsx",

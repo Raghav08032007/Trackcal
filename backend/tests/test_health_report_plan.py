@@ -18,7 +18,7 @@ def test_a_range_printed_before_the_result_is_never_read_as_the_result():
 
 
 def test_flags_between_value_and_unit_keep_the_unit_so_the_value_is_converted():
-    assert read('LDL Cholesterol    3.06 *    mmol/L') == {'ldl': round(3.06 * 38.67, 3)}
+    assert read('LDL Cholesterol    3.06 *    mmol/L') == {'ldl': 118.3}   # 118.33, printed as a lab would
     assert read('Fasting Blood Sugar    10.6 H    mmol/L') == {'glucose_fasting': round(10.6 * 18, 3)}
 
 

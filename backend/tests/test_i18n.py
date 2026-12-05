@@ -60,7 +60,7 @@ def data_texts():
     for m in plans.EDUCATION.values(): out += [('personalization.py', m[f], False) for f in ('title', 'text', 'question')] + [('personalization.py', o, False) for o in m['options']]
     out.append(('personalization.py', plans.RECOVERY, False))
     from services import health_plan, lab_reference, recovery
-    for test in lab_reference.BY_CODE.values(): out += [('lab_reference.py', t, False) for t in (test.name, test.explain_high, test.explain_low) if t]
+    for test in lab_reference.BY_CODE.values(): out += [('lab_reference.py', t, False) for t in (test.name, test.explain_high, test.explain_low, test.about) if t]
     for rule in health_plan.RULES.values(): out += [('health_plan.py', t, False) for t in rule['diet'] + rule['move']]
     out += [('health_plan.py', about, False) for about, _ in health_plan.WHY.values()]
     out += [('recovery.py', t, False) for t in list(recovery.NAMES.values()) + list(recovery.RED_FLAGS.values()) + [recovery.SOURCE]]

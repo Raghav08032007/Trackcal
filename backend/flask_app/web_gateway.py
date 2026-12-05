@@ -13,6 +13,7 @@ import json
 import os
 import re
 import threading
+import time
 from urllib.parse import urlencode, urlsplit
 
 import httpx
@@ -638,6 +639,36 @@ def live_view(token):
         return error(msg('This is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
+class LabPhotoError(Exception):
+    """unavailable: no AI provider answered; unreadable: an answer came back but held no results."""
+
+
+def lab_photo_text(image):
+    """The printed rows of a report photo as plain lines ('name value unit range'), from the first AI provider that answers (the
+    same order as food photos: a free backup first when AI_PRIMARY=backup). The rows are then read by the same rules as a PDF."""
+    unreadable = False
+    for url, key, fields in _ai_providers():
+        payload = {**fields, 'temperature': 0, 'max_tokens': 2500, 'response_format': {'type': 'json_object'}, 'messages': [{'role': 'user', 'content': [
+            {'type': 'text', 'text': LAB_PROMPT}, {'type': 'image_url', 'image_url': {'url': image}}]}]}
+        try:
+            for attempt in range(2):   # a busy provider (429, 5xx) gets one more try after a pause
+                response = _external('POST', url, json=payload, timeout=40,
+                                     headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'X-Title': 'TrackCal'})
+                if response.status_code not in (429, 500, 502, 503, 504) or attempt: break
+                time.sleep(1.5)
+            if response.status_code >= 400: continue   # never forward provider bodies: they can echo request details
+            raw = (response.json().get('choices') or [{}])[0].get('message', {}).get('content')
+            parsed = json.loads(re.sub(r'\s*```$', '', re.sub(r'^```(?:json)?\s*', '', raw.strip(), flags=re.I)))
+            rows = parsed.get('tests') if isinstance(parsed, dict) else None
+            if not isinstance(rows, list): raise ValueError
+        except Exception:
+            unreadable = True; continue
+        clean = lambda v, n: ' '.join(str(v).split())[:n] if isinstance(v, (str, int, float)) else ''
+        return chr(10).join(f"{clean(r.get('name'), 80)} {clean(r.get('value'), 20)} {clean(r.get('unit'), 20)} {clean(r.get('range'), 40)}"
+                            for r in rows[:80] if isinstance(r, dict))
+    raise LabPhotoError('unreadable' if unreadable else 'unavailable')
+
+
 @bp.post('/health-photo')
 def health_photo():
     """A photo of a report, read by the AI only with the person's consent for this photo. The values come back for them to check
@@ -653,20 +684,11 @@ def health_photo():
     except photo_prep.PhotoError as failure: return error(str(failure), 400)
     refused = _ai_allowance()
     if refused: return refused
-    payload = {**model_fields(), 'temperature': 0, 'max_tokens': 2500, 'response_format': {'type': 'json_object'}, 'messages': [{'role': 'user', 'content': [
-        {'type': 'text', 'text': LAB_PROMPT}, {'type': 'image_url', 'image_url': {'url': image}}]}]}
     try:
-        response = _external('POST', 'https://openrouter.ai/api/v1/chat/completions', json=payload, timeout=40,
-                             headers={'Authorization': f"Bearer {os.environ['OPENROUTER_API_KEY']}", 'Content-Type': 'application/json', 'X-Title': 'TrackCal'})
-        if response.status_code >= 400: return error('The AI reader is unavailable. Retry, or type the values.', 502)
-        raw = (response.json().get('choices') or [{}])[0].get('message', {}).get('content')
-        parsed = json.loads(re.sub(r'\s*```$', '', re.sub(r'^```(?:json)?\s*', '', raw.strip(), flags=re.I)))
-        rows = parsed.get('tests') if isinstance(parsed, dict) else None
-        if not isinstance(rows, list): raise ValueError
-    except Exception:
+        text = lab_photo_text(image)
+    except LabPhotoError as failure:
+        if str(failure) == 'unavailable': return error('The AI reader is unavailable. Retry, or type the values.', 502)
         return error('Could not read that photo. Try a flat, well-lit, straight-on photo of the results page.', 502)
-    clean = lambda v, n: ' '.join(str(v).split())[:n] if isinstance(v, (str, int, float)) else ''
-    text = chr(10).join(f"{clean(r.get('name'), 80)} {clean(r.get('value'), 20)} {clean(r.get('unit'), 20)} {clean(r.get('range'), 40)}" for r in rows[:80] if isinstance(r, dict))
     try: return forward(authenticated('POST', '/health/read', {'kind': 'text', 'data': text or ' '}))
     except Exception: return error('Reports are unavailable right now. Nothing was saved; retry in a moment.', 503)
 

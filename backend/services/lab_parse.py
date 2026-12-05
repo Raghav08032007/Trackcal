@@ -9,13 +9,18 @@ from __future__ import annotations
 import io
 import re
 
-from services.lab_reference import TESTS, Test, to_canonical
+from services.lab_reference import TESTS, Test, normal_range, to_canonical
 from services.i18n import msg
 
-UNITS = r'(ml/min/1\.73\s*m(?:2|²)?|ml/min|%|mg/dl|g/dl|g/l|ng/ml|pg/ml|ug/l|µg/l|miu/l|miu/ml|uiu/ml|µiu/ml|u/l|iu/l|mmol/l|umol/l|µmol/l|nmol/l|pmol/l|meq/l)'
+# Blood counts: '10^3/µL', 'x 10³/cumm', '10^9/L', '/cumm', 'cells/µL', 'lakhs/cumm', 'million/cumm', 'K/uL'.
+SPACE = r'(?:cumm|cu\.?\s*mm|cmm|mm3|mm³|[uµ]l)'
+COUNT = (r'(?:[x×]\s*)?(?:10\s*[\^*e]?\s*(?:12|9|6|3)(?![\d.])|10[³⁶⁹]|10¹²)\s*/\s*(?:' + SPACE[3:-1] + r'|l)\b'
+         r'|(?:thousands?|thou|k|lakhs?|lacs?|millions?|mill?|cells?)?\s*/\s*' + SPACE + r'(?![a-z])')
+UNITS = (r'(ml/min/1\.73\s*m(?:2|²)?|ml/min|mmol/mol|%|mg/dl|mg/l|g/dl|g/l|ng/ml|ng/dl|pg/ml|[uµ]g/dl|mcg/dl|[uµ]g/l|mcg/l|miu/l|miu/ml|[uµ]iu/ml'
+         r'|u/l|iu/l|mmol/l|[uµ]mol/l|nmol/l|pmol/l|meq/l|fl(?![a-z])|' + COUNT + ')')
 NUMBER = r'(\d+(?:\.\d+)?)'
 # Text inside a test's name that contains digits but is not the result.
-NOISE = (r'25[\s-]*\(?\s*(oh|hydroxy)\s*\)?\s*(d3?|vitamin\s*d)?', r'\bd3\b', r'\bd2\b', r'\b2\s*h(ou)?rs?\b', r'\(\s*hplc\s*\)', r'method\s*:?\s*[a-z /-]*')
+NOISE = (r'25[\s-]*\(?\s*(oh|hydroxy)\s*\)?\s*(d3?|vitamin\s*d)?', r'\bd3\b', r'\bd2\b', r'\b2\s*h(ou)?rs?\b', r'\(\s*hplc\s*\)', r'method\s*:?\s*[a-z /-]*', r'(ckd[\s-]*epi|mdrd|cockcroft[\s-]*gault)[\s-]*(\(?\s*(19|20)\d{2}\s*\)?)?')
 MAX_PAGES = 30
 
 
@@ -32,7 +37,12 @@ def pdf_text(data: bytes) -> str:
 
 
 def _clean(line: str) -> str:
-    return re.sub(r'\s+', ' ', line.replace(' ', ' ').replace('–', '-').replace('—', '-')).strip()
+    line = line.replace('\u00a0', ' ').replace('–', '-').replace('—', '-').replace('μ', 'µ')
+    # Thousands separators, including Indian grouping: 7,500 and 2,50,000 are one number. A comma before one or two digits is a
+    # decimal comma (13,5 g/dL), as European labs print it.
+    line = re.sub(r'(?<![\d.,])\d{1,3}(?:,\d{2})*,\d{3}(?![\d,])', lambda m: m.group().replace(',', ''), line)
+    line = re.sub(r'(?<=\d),(?=\d{1,2}(?![\d,]))', '.', line)
+    return re.sub(r'\s+', ' ', line).strip()
 
 
 def _find(test: Test, low: str):
@@ -57,6 +67,7 @@ def _reading(rest: str):
     for noise in NOISE:
         rest = re.sub(noise, ' ', rest)
     taken = [m.span() for m in re.finditer(RANGE, rest)] + [m.span() for m in re.finditer(LIMIT, rest)]
+    taken += [m.span() for m in re.finditer(UNITS, rest)]   # the 10 and 3 of "10^3/µL", the 1.73 of eGFR's unit
     value_match = next((m for m in re.finditer(r'(?<![\w.])' + NUMBER + r'(?![\w.])', rest)
                         if not any(a <= m.start() < b for a, b in taken)), None)
     if not value_match:
@@ -78,6 +89,22 @@ def _reading(rest: str):
         high = float(below.group(1)) if below else None
         low = float(above.group(1)) if above else None
     return value, unit, low, high
+
+
+def _count_scale(test, value, ref_low, ref_high):
+    """A blood count printed without its unit: 7500 white cells means 7.5 thousand per µL, but 2.5 platelets could be 2.5 lakh or a
+    dangerously low 2.5 thousand. The scale is taken only when one reading makes sense, or when the printed range settles it;
+    otherwise the value is left out for the person to type, rather than guessed."""
+    factors = [1.0] + sorted({f for f in test.convert.values() if not isinstance(f, tuple) and f != 1.0})
+    fits = [f for f in factors if test.plausible[0] <= value * f <= test.plausible[1]]
+    if len(fits) == 1:
+        return fits[0]
+    if ref_low is not None and ref_high is not None:
+        low, high = normal_range(test, 'any')
+        for f in fits:
+            if low is not None and high is not None and 0.5 * low <= ref_low * f <= 2 * low and 0.5 * high <= ref_high * f <= 2 * high:
+                return f
+    return None
 
 
 def parse_text(text: str) -> list[dict]:
@@ -102,13 +129,20 @@ def parse_text(text: str) -> list[dict]:
             if reading is None:
                 continue
             value, unit, ref_low, ref_high = reading
-            canonical = to_canonical(test, value, unit)
+            if test.counts and not unit:
+                factor = _count_scale(test, value, ref_low, ref_high)
+                if factor is None:
+                    continue
+                to = lambda x, f=factor: x * f
+            else:
+                to = lambda x, t=test, u=unit: to_canonical(t, x, u)
+            canonical = to(value)
             if canonical is None or not (test.plausible[0] <= canonical <= test.plausible[1]):
                 continue
             def conv(x):
                 if x is None:
                     return None
-                c = to_canonical(test, x, unit)
+                c = to(x)
                 return round(c, 3) if c is not None else None
             found[test.code] = {'code': test.code, 'name': test.name, 'value': round(canonical, 3), 'unit': test.unit,
                                 'ref_low': conv(ref_low), 'ref_high': conv(ref_high), 'source': line[:160]}

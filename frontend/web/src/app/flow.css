@@ -782,8 +782,8 @@ html body .journal-links a { display: inline-flex; align-items: center; }
 .medicine-report { margin-top: 14px; }
 .medicine-report-warn { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #ef4444 12%, transparent); }
 @media print {
-  body * { visibility: hidden; }
-  .medicine-report, .medicine-report * { visibility: visible; }
+  body:has(.medicine-report) * { visibility: hidden; }   /* only on the medicine page: other pages print their own sheets */
+  body:has(.medicine-report) .medicine-report, body:has(.medicine-report) .medicine-report * { visibility: visible; }
   .medicine-report { position: absolute; inset: 0 auto auto 0; width: 100%; }
   .medicine-report button { display: none; }
 }

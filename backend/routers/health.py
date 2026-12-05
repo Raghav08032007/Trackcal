@@ -13,6 +13,7 @@ from flask_app.params import Depends, HTTPException
 from routers.auth import get_current_active_user
 from services import health_plan, lab_parse
 from services.abuse_limits import consume
+from services.i18n import tr
 from services.lab_reference import BY_CODE, TESTS
 from services.personalization_inputs import Preferences
 
@@ -66,7 +67,7 @@ class ReportInput(BaseModel):
 
 def catalogue():
     """The tests we understand, for the manual entry form."""
-    return {'tests': [{'code': t.code, 'name': t.name, 'unit': t.unit} for t in TESTS]}
+    return {'tests': sorted(({'code': t.code, 'name': tr(t.name), 'unit': t.unit} for t in TESTS), key=lambda x: x['name'].casefold())}
 
 
 def read(data: ReadInput, user=Depends(get_current_active_user), db: Session = Depends(get_db)):
@@ -87,7 +88,7 @@ def read(data: ReadInput, user=Depends(get_current_active_user), db: Session = D
             raise HTTPException(status_code=422, detail='That PDF could not be opened. Try saving it again or take a photo instead.')
     else:
         text = data.data[:200_000]
-    readings = lab_parse.parse_text(text)
+    readings = [{**r, 'name': tr(r['name'])} for r in lab_parse.parse_text(text)]
     note = '' if readings else ('This PDF looks like a scan with no text inside. Take a photo of the report instead, or type the values.' if data.kind == 'pdf' and len(text.strip()) < 40
                                 else 'No known tests were found. You can type the values instead.')
     return {'readings': readings, 'note': note}

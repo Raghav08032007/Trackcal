@@ -184,6 +184,28 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 18 progress (5 December 2026): reading lab reports
+
+| Done | Measured |
+|---|---|
+| **More tests read**: 44 instead of 19, adding random glucose, VLDL, non-HDL, the blood count (WBC, RBC, haematocrit, MCV, platelets), bilirubin, albumin, total protein, ALP, GGT, urea, BUN, T3, T4, free T4, calcium, magnesium, phosphorus, chloride, iron, folate and CRP | 20 sample reports in six layouts (Indian tables, colon lists, values on the next line, the range first, the unit first, H/L flags) with SI units, Indian counts (2,50,000 /cumm, lakhs), European decimal commas and look-alike tests that must not be read: **PDF 126 of 126 values (100%), 0 wrong**; **photos 125 of 126 (99.2%), 0 wrong** (target 98%). See docs/LAB-ACCURACY.md |
+| **Plain words**: each result says what the test is, the lab's range, and how it moved since the last report ("Closer to normal than on 20 May 2026"); results are grouped as doctors read them (blood sugar, heart, blood count, vitamins, liver, kidneys, thyroid, minerals) with a chip per group that jumps to it | End to end: an SI-unit PDF uploaded, 13 values checked and confirmed; "4 of 13 results need attention"; 5 changes since May shown |
+| **Foods that help**, only for results out of range, matched to the person's diet (no fish or egg for vegetarians), each opening the food library | Tests; end to end: "Oats" opens /food-library?q=oats |
+| **Questions for the doctor**: up to three about the results furthest out of range, plus two general ones, with a copy button | Tests; the same order on every run |
+| **Print for my doctor**: one A4 page with every value, its range, its status and the questions | End to end: one page, nothing else from the app printed |
+| **Never a diagnosis**: a test checks every explanation and question against diagnosing words; the safety stop ("See a doctor today") stays first | test_health_plan |
+| **Lab photos work again**: the photo reader used only OpenRouter, which is out of credits (402), so photos failed live. It now tries every AI provider in turn (the free Gemini backup first) and retries once on a busy answer | 20 photos through the backup reader, above |
+| Converted values are rounded as a lab prints them (6.177 → 6.18 %); dates follow the app's language; all new texts in 16 languages on the web and the 9 server languages (drafts) | Translation tests |
+
+The end to end ran on the production build under the production security policy against the test API: no page errors, no
+policy refusals, no sideways scrolling; Arabic right to left in dark mode. Screenshots: docs/p18-*.png. Also fixed: printing
+any page other than the medicine report printed a blank page (a print rule from Phase 5 hid everything).
+
+**Still to do (owner):** have a doctor review the explanations, foods and questions (backend/services/lab_reference.py and
+health_plan.py); try 20 real reports (names blacked out); add OpenRouter credits or keep relying on the free Gemini backup.
+**Known limits:** the sample date is not read from the report (the person sets it on the check screen); the sample reports
+were written by us, so real reports are the independent check; in the 7 newer languages the server's explanations show in English.
+
 ## Phase 17 progress (5 December 2026): families
 
 | Done | Measured |

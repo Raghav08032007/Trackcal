@@ -92,7 +92,36 @@ def _food(line, diet):
     return tr(line, **{key: tr(value) if value else '' for key, value in words.items() if '{' + key + '}' in line})
 
 
-def judge(result, sex):
+NOT_VEG, NOT_VEGAN = {'egg', 'fish'}, {'egg', 'fish', 'milk', 'curd', 'paneer'}
+FOODS = [msg('oats'), msg('rajma'), msg('chana'), msg('brown rice'), msg('salad'), msg('moong dal'), msg('almonds'), msg('walnuts'), msg('flaxseed'),
+         msg('fish'), msg('spinach'), msg('ragi'), msg('dates'), msg('egg'), msg('milk'), msg('mushroom'), msg('curd'), msg('paneer'), msg('cherries'),
+         msg('cucumber'), msg('green tea'), msg('dal'), msg('pumpkin seeds'), msg('banana')]
+# Questions worth taking to the doctor: never a diagnosis, only what to ask.
+ASK_HIGH, ASK_LOW = msg('What could be making my {name} high?'), msg('What could be making my {name} low?')
+ASK_GENERAL = [msg('Should any of my medicines change because of these results?'), msg('Do I need any other tests, and when should I repeat these?')]
+
+
+def foods_for(test, diet):
+    """Foods that help this result, as {'name': in the person's language, 'query': for the food library}, fitted to their diet."""
+    skip = NOT_VEGAN if diet == 'vegan' else {'fish'} if diet == 'eggetarian' else NOT_VEG if diet in VEG else set()
+    return [{'name': tr(f), 'query': f} for f in test.foods if f not in skip][:4]
+
+
+def questions(findings):
+    """Up to five questions for the doctor, about the results that are out of range (most urgent first)."""
+    order = {'today': 0, 'soon': 1, 'watch': 2}
+
+    def outside(f):   # how far out of range, relative to the range, so the same report always asks the same questions first
+        low, high, v = f.get('low'), f.get('high'), f['value']
+        span = max((high if high is not None else v) - (low or 0), 1e-9)
+        return (v - high) / span if high is not None and v > high else (low - v) / span if low is not None and v < low else 0
+
+    out = [tr(ASK_HIGH if f['status'] == 'high' else ASK_LOW, name=f['name'])
+           for f in sorted((f for f in findings if f['status'] != 'normal'), key=lambda f: (order.get(f['severity'], 3), -outside(f), f['code']))][:3]
+    return out + [tr(q) for q in ASK_GENERAL] if out else []
+
+
+def judge(result, sex, diet='balanced'):
     """Status and severity of one confirmed value, using the lab's printed range first."""
     test = BY_CODE[result['code']]
     low, high = normal_range(test, sex)
@@ -112,17 +141,20 @@ def judge(result, sex):
     rule = test.high_rule if status == 'high' else test.low_rule if status == 'low' else None
     explanation = tr(test.explain_high) if status == 'high' else tr(test.explain_low) if status == 'low' else tr('Your {name} is in the normal range.', name=tr(test.name))
     return {'code': test.code, 'name': tr(test.name), 'value': v, 'unit': test.unit, 'low': low, 'high': high, 'range_from': tr('your lab') if lab else tr('standard adult range'),
-            'status': status, 'severity': severity, 'rule': rule, 'explanation': explanation, 'source': test.source}
+            'status': status, 'severity': severity, 'rule': rule, 'explanation': explanation, 'source': test.source,
+            'about': tr(test.about) if test.about else '', 'foods': foods_for(test, diet) if status != 'normal' else []}
 
 
 def assess(results, sex='unspecified', age_group='unspecified', diet='balanced'):
-    findings = [judge(r, sex) for r in results if r.get('code') in BY_CODE]
+    findings = [judge(r, sex, diet) for r in results if r.get('code') in BY_CODE]
     worst = 'today' if any(f['severity'] == 'today' for f in findings) else 'soon' if any(f['severity'] == 'soon' for f in findings) else 'ok'
     out = {'findings': findings, 'safety': worst, 'plan': None,
            'safety_message': {'today': tr('One or more results need a doctor today. Please contact your doctor or visit a clinic now. We have not made a diet or exercise plan until a doctor has seen these results.'),
                               'soon': tr('Some results should be reviewed by a doctor this week. The plan below is general lifestyle guidance and does not replace that visit.'),
                               'ok': ''}[worst],
+           'questions': None,
            'disclaimer': tr('This explains your report and suggests lifestyle changes. It is not a diagnosis and never changes medicines. Discuss your report with your doctor.')}
+    out['questions'] = questions(findings)
     if worst == 'today':
         return out
     rules = list(dict.fromkeys(f['rule'] for f in findings if f['rule']))
