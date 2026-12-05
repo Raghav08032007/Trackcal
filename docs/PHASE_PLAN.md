@@ -184,6 +184,28 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 17 progress (5 December 2026): families
+
+| Done | Measured |
+|---|---|
+| **A family of up to 5**: start one with a name, invite adults by a link (7 days; a preview says who invited you and how many places are used), leave, and the owner's role passes to the longest-standing adult | API tests (20 in test_family); end to end: Priya starts "The Sharmas", Rahul joins from the link on his laptop |
+| **Child profiles**: a parent adds a child (ages 3–17, consent box required), opens the child's profile on their own phone with a "Back to you" banner, or gives a 6-digit code (10 minutes, once) for the child's phone. Children never see calorie numbers; feed, communities, events, challenges, experts and coaching are closed to them in the app and refused by the server (403). The parent sees the child's week as habits only | End to end: the consent button stays off until ticked; wrong code refused, right code signs Anya in (`is_minor`); feed, experts and checkout all 403; no kcal on her home page; back to Priya, and a second "back" refused (409) |
+| **What adults share**: each adult ticks what each other adult may see (diary, workouts, weight, sleep; nothing by default), changed at once on screen | End to end: Rahul shares workouts and sleep; Priya sees "0 workouts, 0 min / Sleep: no nights recorded this week" and nothing else |
+| **The week's meals**: breakfast, lunch, dinner and snacks per day, who cooks (they get a push notification), the dish and what it needs; one tap puts the ingredients on the shopping list | End to end: "Rajma chawal, Rahul cooks" → "4 things added to the shopping list." |
+| **One shopping list**: anyone adds and ticks (shown at once), amounts, "Got (n)" with clear-ticked for adults, store links, share as a message, refreshed every 20 seconds while open; "Send to family list" from the AI grocery list | End to end: Rahul adds milk and ticks the rajma; Priya's phone shows "4 things to buy" and the tab count 4; Anya adds apples and can remove only her own items |
+| **The Family plan** (placeholder prices ₹299 a month, ₹2,499 a year, and in USD, EUR, GBP): Premium for everyone in the family while it runs; others see who covers them and can't check out on top | End to end: Priya pays → Rahul's status `family_member`, Premium true; his checkout 409 |
+| Export (membership, invites, shares, list items, meals), erasure (the family is handed on; children closed only when no adult is left), the privacy page "Families and children", and all new texts in 16 languages (drafts) with plural forms | Translation tests; export and erasure tests |
+
+The end to end ran on the production build under the production security policy against the test API: three people on a
+phone and a laptop, no page errors, no policy refusals, no sideways scrolling; Arabic right to left in dark mode.
+Screenshots: docs/p17-*.png. Setup and rules: docs/FAMILY.md.
+
+**Still to do (owner):** run `alembic upgrade head` on the dev DB (migration 0043); confirm the Family prices and create the
+Razorpay plans (`RAZORPAY_PLAN_FAMILY_MONTHLY`, `RAZORPAY_PLAN_FAMILY_ANNUAL`, per currency); set `FEATURE_FAMILY=true`; try it
+with two real families. **Known limits:** "Back to you" has no PIN; the list refreshes every 20 seconds rather than live.
+Child profiles have no sign-in of their own: their Account page hides the email and sign-in methods, and linking Google is
+refused by the server.
+
 ## Phase 16 progress (4 December 2026): human coaches and dietitians
 
 | Done | Measured |

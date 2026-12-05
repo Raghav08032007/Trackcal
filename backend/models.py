@@ -1837,3 +1837,94 @@ class WatchWorkout(Base):
     kcal_source = Column(String(12), nullable=False)   # watch | heart_rate | estimate
     hr = Column(JSON, nullable=False)                  # [[seconds from start, bpm], ...] at most 360
     created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+# ──────────────────────────────────────────────
+# Families (Phase 17)
+# ──────────────────────────────────────────────
+
+class Family(Base):
+    """Up to FAMILY_SIZE people who share a shopping list and a week of meals (routers/family.py). The owner runs it and,
+    with the Family plan, gives everyone Premium."""
+    __tablename__ = 'families'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    name = Column(String(60), nullable=False)
+    owner_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class FamilyMember(Base):
+    """One person in one family. role: owner | adult | child. A child profile is an account a parent made (no email or
+    password of its own): managed_by is that parent, and consent_at records the parent's consent when it was made."""
+    __tablename__ = 'family_members'
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    family_id = Column(CHAR(36), ForeignKey('families.id', ondelete='CASCADE'), nullable=False, index=True)
+    role = Column(String(8), nullable=False)
+    managed_by = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    birth_year = Column(Integer, nullable=True)
+    consent_at = Column(DateTime, nullable=True)
+    joined_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class FamilyInvite(Base):
+    """A link an adult sends to bring another adult in; code_hash is SHA-256 of the code, cleared once used."""
+    __tablename__ = 'family_invites'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    family_id = Column(CHAR(36), ForeignKey('families.id', ondelete='CASCADE'), nullable=False, index=True)
+    created_by = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    code_hash = Column(String(64), nullable=True, unique=True)
+    expires_at = Column(DateTime, nullable=False)
+    used_by = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class FamilyShare(Base):
+    """What one adult shows another in the same family: {diary, workouts, weight, sleep} booleans, chosen by the sharer."""
+    __tablename__ = 'family_shares'
+    __table_args__ = (UniqueConstraint('from_id', 'to_id', name='uq_family_shares_pair'),)
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    family_id = Column(CHAR(36), ForeignKey('families.id', ondelete='CASCADE'), nullable=False, index=True)
+    from_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    to_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    share = Column(JSON, nullable=False, default=dict)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class FamilyListItem(Base):
+    """The family's shopping list."""
+    __tablename__ = 'family_list_items'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    family_id = Column(CHAR(36), ForeignKey('families.id', ondelete='CASCADE'), nullable=False, index=True)
+    name = Column(String(80), nullable=False)
+    amount = Column(String(30), nullable=False, default='')
+    checked = Column(Boolean, nullable=False, default=False)
+    added_by = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    checked_by = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class FamilyMeal(Base):
+    """One dish on the family's week: a day, a slot (breakfast | lunch | dinner | snack), who cooks, and what it needs."""
+    __tablename__ = 'family_meals'
+    __table_args__ = (Index('ix_family_meals_day', 'family_id', 'day'),)
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    family_id = Column(CHAR(36), ForeignKey('families.id', ondelete='CASCADE'), nullable=False)
+    day = Column(String(10), nullable=False)
+    slot = Column(String(9), nullable=False)
+    title = Column(String(80), nullable=False)
+    ingredients = Column(JSON, nullable=False, default=list)     # [{name, amount}]
+    cook_id = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    created_by = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class FamilyCode(Base):
+    """A one-time sign-in code a parent makes so a child's own device can open the child's profile (10 minutes)."""
+    __tablename__ = 'family_codes'
+    code_hash = Column(String(64), primary_key=True)
+    child_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    created_by = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)

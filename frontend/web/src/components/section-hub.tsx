@@ -9,7 +9,7 @@ import { useTarget } from "@/lib/targets";
 import { useLocalDate } from "@/lib/use-local-state";
 import { useActiveDays } from "@/lib/workouts";
 import { earnedBack } from "@/lib/workout-coach";
-import { SECTIONS, type Section } from "@/lib/sections";
+import { SECTIONS, adultOnly, type Section } from "@/lib/sections";
 
 type Stat = { label: string; value: string; detail?: string };
 type Summary = { stats: Stat[]; actions: [string, string][] };
@@ -46,6 +46,7 @@ const SUMMARIES: Partial<Record<Section["id"], () => Summary>> = { food: useFood
 export function SectionHub({ id, intro }: { id: Section["id"]; intro: string }) {
   const section = SECTIONS.find(s => s.id === id)!, Icon = section.icon;
   const summary = SUMMARIES[id]!();                 // each hub page always renders the same section, so the hook order is fixed
+  const child = !!useAccount().user?.is_minor;
   return <main className="hub-page">
     <header className="hub-head"><span className="hub-icon" aria-hidden><Icon size={26} /></span><div><h1>{t(section.label)}</h1><p>{t(intro)}</p></div></header>
     <section className="ds-card hub-today" aria-label={t("Today")}>
@@ -54,7 +55,7 @@ export function SectionHub({ id, intro }: { id: Section["id"]; intro: string }) 
     </section>
     {section.groups!.map(group => <section key={group.title} className="hub-group" aria-labelledby={`hub-${group.title}`}>
       <h2 id={`hub-${group.title}`}>{t(group.title)}</h2>
-      <ul>{group.items.map(({ href, title, text, icon: ItemIcon }) => <li key={href}><Link href={href} className="hub-card">
+      <ul>{group.items.filter(item => !child || !adultOnly(item.href)).map(({ href, title, text, icon: ItemIcon }) => <li key={href}><Link href={href} className="hub-card">
         <span className="hub-card-icon" aria-hidden><ItemIcon size={22} /></span>
         <span className="hub-card-text"><strong>{t(title)}</strong><small>{t(text)}</small></span>
         <ArrowRight className="hub-card-arrow" size={18} aria-hidden /></Link></li>)}</ul>

@@ -28,7 +28,7 @@ PLANS = {
     "free": {"name": "Free", "price_usd": 0, "features": ["manual_logging", "basic_history", "saved_meals"]},
 }
 ALWAYS_FREE = ["Your blood reports, and monthly summaries of all your history", "Your data export, with everything", "Food logging, barcode lookup and the food catalog", "Camera rep counting", "Reminders and notifications", "XP, characters and achievements"]
-NAMES = {"premium": "Premium", "plus": "Premium+", "coach": "Coach"}
+NAMES = {"premium": "Premium", "plus": "Premium+", "coach": "Coach", "family": "Family"}
 
 
 def iso(value):
@@ -51,7 +51,7 @@ def list_plans(db: Session = Depends(get_db)):
         return {"plans": {"free": {**PLANS["free"], "ai_scans_per_day": daily_ai_limit()}}, "currency": "USD", "billing_enabled": False, "note": "TrackCal currently offers a free plan. Paid checkout is not connected; no unlimited AI usage is offered."}
     return {"plans": {"free": {**PLANS["free"], "ai_scans_per_day": billing.free_ai_limit()}, **{key: plan_json(key, spec) for key, spec in billing.PLANS.items()}},
             "currency": "INR", "currencies": list(billing.CURRENCIES), "billing_enabled": True,
-            "premium_features": billing.FEATURES, "plus_features": billing.PLUS_FEATURES, "always_free": ALWAYS_FREE, "trial_days": billing.TRIAL_DAYS,
+            "premium_features": billing.FEATURES, "plus_features": billing.PLUS_FEATURES, "family_features": billing.FAMILY_FEATURES, "always_free": ALWAYS_FREE, "trial_days": billing.TRIAL_DAYS,
             "refund_days": billing.REFUND_DAYS, "no_ads": billing.NO_ADS,
             "note": "Cancel any time; Premium stays until the end of the period you paid for."}
 
@@ -79,7 +79,7 @@ def subscription_status(user: models.User = Depends(get_current_active_user), db
         }
     perks = billing.entitlements(db, user)
     refund = refundable(db, user, sub)
-    return {"plan": sub.plan_id if sub and perks["premium"] else "free", "status": sub.status.value if sub else "free", "billing_enabled": True, **perks,
+    return {"plan": "family_member" if perks["family_covered"] else sub.plan_id if sub and perks["premium"] else "free", "status": sub.status.value if sub else "free", "billing_enabled": True, **perks,
             "ai_scans_per_day": perks["ai_daily_limit"], "trial_ends_at": iso(sub.trial_ends_at) if sub else None,
             "current_period_end": iso(sub.current_period_end) if sub else None, "cancelled_at": iso(sub.cancelled_at) if sub else None,
             "scheduled_plan": sub.scheduled_plan_id if sub and perks["premium"] else None,
@@ -140,6 +140,8 @@ def checkout(data: CheckoutRequest, user: models.User = Depends(get_current_acti
     if not is_enabled(db, "billing"): raise HTTPException(404, "Premium isn't available yet.")
     if not user.email_verified and os.getenv("APP_ENV") == "production": raise HTTPException(403, "Verify your email before subscribing.")
     spec = billing.PLANS[data.plan]
+    if user.is_minor: raise HTTPException(403, "Ask a parent: plans are bought by adults.")
+    if billing.family_payer(db, user.id): raise HTTPException(409, "Your family's plan already gives you Premium.")
     coach_plan = spec["tier"] == "coach"
     if coach_plan and user.role not in (models.UserRole.professional, models.UserRole.admin): raise HTTPException(403, "The Coach plan is for verified coach accounts.")
     from services.abuse_limits import consume
@@ -172,7 +174,7 @@ def checkout(data: CheckoutRequest, user: models.User = Depends(get_current_acti
     sub.status, sub.cancelled_at, sub.current_period_start, sub.current_period_end, sub.scheduled_plan_id = models.SubscriptionStatus.free, None, None, None, None
     sub.trial_ends_at = sub.trial_ends_at if not trial else None  # set when the mandate is verified
     db.commit()
-    name = {"coach": "TrackCal Coach", "plus": "TrackCal Premium+"}.get(spec["tier"], "TrackCal Premium")
+    name = {"coach": "TrackCal Coach", "plus": "TrackCal Premium+", "family": "TrackCal Family"}.get(spec["tier"], "TrackCal Premium")
     return {"subscription_id": created["id"], "key_id": gateway.key_id, "trial_days": billing.TRIAL_DAYS if trial else 0, "amount": amount, "currency": currency,
             "name": name, "description": plan_json(data.plan, spec)["label"] + (f" after a {billing.TRIAL_DAYS}-day free trial" if trial else ""),
             "prefill": {"email": user.email}}

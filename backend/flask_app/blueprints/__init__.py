@@ -2,7 +2,12 @@
 
 
 def register(app):
-    from flask_app.blueprints import body_preview, auth, users, foods, meal_logs, ai_scan, recipes, nutrition, subscriptions, support, community, integrations, adventure, coaching, personalization, cloud_nutrition, training, push, internal, billing_webhook, social, communities, events, challenges, activities, health, accuracy, coach_clients, medicine, classes, health_sync, outdoors, watch, experts
+    from flask_app.blueprints import body_preview, auth, users, foods, meal_logs, ai_scan, recipes, nutrition, subscriptions, support, community, integrations, adventure, coaching, personalization, cloud_nutrition, training, push, internal, billing_webhook, social, communities, events, challenges, activities, health, accuracy, coach_clients, medicine, classes, health_sync, outdoors, watch, experts, family
+    from flask_app import before_each
+    from services.family import adults_only
+    if not getattr(social.bp, 'trackcal_adults_only', False):   # once per process: blueprints are module-level
+        for adult_area in (social, communities, events, challenges, experts, coaching, coach_clients):   # child profiles are refused here (Phase 17)
+            before_each(adult_area.bp, adults_only); adult_area.bp.trackcal_adults_only = True
     app.register_blueprint(auth.bp)
     app.register_blueprint(activities.bp)
     app.register_blueprint(health.bp)
@@ -29,6 +34,7 @@ def register(app):
     app.register_blueprint(accuracy.bp)
     app.register_blueprint(coach_clients.bp)
     app.register_blueprint(experts.bp)
+    app.register_blueprint(family.bp)
     app.register_blueprint(medicine.bp)
     app.register_blueprint(classes.bp)
     app.register_blueprint(health_sync.bp)

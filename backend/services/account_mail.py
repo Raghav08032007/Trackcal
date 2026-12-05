@@ -39,7 +39,8 @@ def outbox():
 
 
 def send(message: EmailMessage):
-    """Send one message by SMTP, or write it to the development outbox."""
+    """Send one message by SMTP, or write it to the development outbox. Reserved .invalid addresses (child profiles) get nothing."""
+    if str(message["To"] or "").strip().lower().endswith(".invalid"): return
     if not message["From"]:
         message["From"] = os.getenv("SMTP_FROM") or DEFAULT_FROM
     folder = outbox()

@@ -3,7 +3,7 @@
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
 import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
-  BadgeCheck, BedDouble, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, Route, Flame, Target, Smartphone, type LucideIcon } from "lucide-react";
+  BadgeCheck, BedDouble, Users, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, Route, Flame, Target, Smartphone, type LucideIcon } from "lucide-react";
 
 export type Destination = { href: string; title: string; text: string; icon: LucideIcon };
 export type Group = { title: string; items: Destination[] };
@@ -66,12 +66,13 @@ export const SECTIONS: Section[] = [
     also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy"] },
   { id: "me", label: "Me", href: "/me", icon: UserRound,
     pages: [["/me", "Overview"], ["/progress", "Progress"], ["/account", "Account"], ["/health", "My report"], ["/routine", "Reminders"]],
-    also: ["/medicine", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/body-preview", "/design", "/coach/clients", "/me/character"],
+    also: ["/medicine", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
     groups: [
       { title: "You", items: [
         { href: "/account", title: "Account and profile", text: "Your name, password and what's saved to your account.", icon: UserRound },
         { href: "/health", title: "My report", text: "Your blood report, turned into food and exercise advice.", icon: FileHeart },
         { href: "/medicine", title: "Weight-loss medicine", text: "Doses, side effects and keeping muscle on Ozempic, Wegovy, Mounjaro and similar.", icon: Pill },
+        { href: "/family", title: "Family", text: "Up to 5 people: Premium on one plan, a shared shopping list, the week's meals and safe child profiles.", icon: Users },
         { href: "/experts", title: "Coaches and dietitians", text: "Book a real expert whose qualifications we've checked. Chat, and share your progress if you choose.", icon: BadgeCheck },
         { href: "/progress", title: "Progress", text: "Habits, training load and how each exercise is going.", icon: Trophy },
         { href: "/tracker", title: "Journal", text: "Every workout and meal by day, month and year, with your best days.", icon: CalendarDays },
@@ -89,6 +90,10 @@ export const SECTIONS: Section[] = [
         { href: "/privacy", title: "Privacy", text: "What is stored, where, and how to delete it.", icon: ShieldCheck } ] } ] },
 ];
 
+/** Pages a child profile never sees: the server refuses them too (services/family.adults_only). */
+export const ADULT_ONLY = ["/feed", "/communities", "/events", "/challenges", "/experts", "/expert", "/coach/clients"];
+export const adultOnly = (href: string) => ADULT_ONLY.some(p => href === p || href.startsWith(p + "/") || href.startsWith(p + "?"));
+
 /** The section a page belongs to. */
 export function sectionFor(path: string): Section | null {
   const match = (pattern: string) => pattern.endsWith("/*") ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
@@ -100,7 +105,8 @@ export function pageTitle(path: string): string | null {
   for (const s of SECTIONS) for (const g of s.groups ?? []) for (const d of g.items) if (d.href === path) return d.title;
   const named: Record<string, string> = { "/coach": "Coach", "/journal": "On this device", "/workouts/holds": "Holds", "/premium": "Premium", "/invoice": "Invoice", "/help": "Help",
     "/guide": "Test drive", "/terms": "Terms", "/credits": "Photo credits", "/body-preview": "Body preview", "/design": "Design", "/moderation": "Moderation", "/accuracy": "Accuracy", "/coach/clients": "Your clients",
-    "/expert": "Expert", "/experts/sessions": "My sessions", "/experts/chat": "Messages", "/experts/studio": "For experts", "/experts/admin": "Experts desk" };
+    "/expert": "Expert", "/experts/sessions": "My sessions", "/experts/chat": "Messages", "/experts/studio": "For experts", "/experts/admin": "Experts desk",
+    "/family/join": "Join a family", "/family/code": "Sign in with a code" };
   return named[path] ?? null;
 }
 

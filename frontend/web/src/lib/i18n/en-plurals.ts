@@ -2,6 +2,9 @@
 // t("{count} meals logged today", { count: 1 }) would read "1 meals logged today". Used when the chosen language has no
 // entry for the text (English, or a language still being translated). Keys match the English text in t() exactly.
 export const EN_PLURALS: Record<string, { one: string; other: string }> = {
+  "{count} things added to the family list.": { one: "{count} thing added to the family list.", other: "{count} things added to the family list." },
+  "{count} things added to the shopping list.": { one: "{count} thing added to the shopping list.", other: "{count} things added to the shopping list." },
+  "{count} things to buy": { one: "{count} thing to buy", other: "{count} things to buy" },
   "{count} sessions": { one: "{count} session", other: "{count} sessions" },
   "{count} years": { one: "{count} year", other: "{count} years" },
   "{count} workouts, {m} min": { one: "{count} workout, {m} min", other: "{count} workouts, {m} min" },

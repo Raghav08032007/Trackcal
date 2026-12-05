@@ -39,6 +39,11 @@ PLANS = {
                      'prices': {'INR': 19900, 'USD': 599, 'EUR': 549, 'GBP': 499}},
     'plus_annual': {'tier': 'plus', 'kind': 'subscription', 'period': 'yearly', 'days': 365, 'total_count': 10, 'env': 'RAZORPAY_PLAN_PLUS_ANNUAL',
                     'prices': {'INR': 159900, 'USD': 4799, 'EUR': 4499, 'GBP': 3999}},
+    # Family (Phase 17): Premium for everyone in the payer's family, up to FAMILY_SIZE people. Prices are placeholders.
+    'family_monthly': {'tier': 'family', 'kind': 'subscription', 'period': 'monthly', 'days': 30, 'total_count': 120, 'env': 'RAZORPAY_PLAN_FAMILY_MONTHLY',
+                       'prices': {'INR': 29900, 'USD': 699, 'EUR': 649, 'GBP': 599}},
+    'family_annual': {'tier': 'family', 'kind': 'subscription', 'period': 'yearly', 'days': 365, 'total_count': 10, 'env': 'RAZORPAY_PLAN_FAMILY_ANNUAL',
+                      'prices': {'INR': 249900, 'USD': 5999, 'EUR': 5499, 'GBP': 4999}},
     'premium_lifetime': {'tier': 'premium', 'kind': 'lifetime', 'period': 'lifetime', 'prices': {'INR': 299900, 'USD': 8999, 'EUR': 8499, 'GBP': 7499}},
     # Coach: everything in Premium, plus room for COACH_CLIENTS clients on the trainer dashboard (routers/coach_clients.py).
     'coach_monthly': {'tier': 'coach', 'kind': 'subscription', 'period': 'monthly', 'days': 30, 'total_count': 120, 'env': 'RAZORPAY_PLAN_COACH_MONTHLY', 'prices': {'INR': 49900}},
@@ -50,6 +55,7 @@ FREE_COACH_CLIENTS, COACH_CLIENTS = 3, 50
 PREMIUM_ACCESSORIES = ('star', 'heart', 'sparkle')
 FEATURES = ['Your full history in detail, however old (free keeps the last 7 days in detail plus monthly summaries)', 'More AI estimates (100 a day instead of 15)', 'Book new coach slots 24 hours before everyone else', 'Premium companion accessories']
 PLUS_FEATURES = ['Everything in Premium', 'The AI coach, chat and estimates with no daily limit (fair use: 1,000 a day)', 'Unlimited AI grocery lists and meal plans', 'New programs two weeks before everyone else']
+FAMILY_FEATURES = ['Premium for everyone in your family, up to 5 people', 'Child profiles with calorie numbers hidden and adult areas closed', 'A shared shopping list and a week of family meals', 'Each adult chooses what to share with the others']
 NO_ADS = 'No ads, ever, on any plan, free or paid. We never sell your data.'
 
 
@@ -112,16 +118,28 @@ def entitled(row, now=None):
     return False
 
 
+def family_payer(db, user_id, now=None):
+    """Someone else in this person's family whose Family plan is running (they then have Premium too), or None."""
+    from services import family
+    for member_id in family.member_ids(db, user_id):
+        if member_id == str(user_id): continue
+        row = subscription(db, member_id)
+        if row and tier(row.plan_id) == 'family' and entitled(row, now): return member_id
+    return None
+
+
 def entitlements(db, user, now=None):
     on = is_enabled(db, 'billing')
     row = subscription(db, user.id)
     premium = on and entitled(row, now)
-    plus = premium and tier(row.plan_id) == 'plus'
-    coach = premium and tier(row.plan_id) == 'coach'
+    covered_by = family_payer(db, user.id, now) if on and not premium else None
+    premium = premium or bool(covered_by)
+    plus = premium and not covered_by and tier(row.plan_id) == 'plus'
+    coach = premium and not covered_by and tier(row.plan_id) == 'coach'
     # Without billing there is no way to pay, so coaches are not limited; with billing, the Coach plan unlocks the full list.
     clients = COACH_CLIENTS if (not on or coach) else FREE_COACH_CLIENTS
     limit = int(os.getenv('PLUS_DAILY_AI_LIMIT', '1000')) if plus else int(os.getenv('PREMIUM_DAILY_AI_LIMIT', '100')) if premium else free_ai_limit()
-    return {'premium': premium, 'plus': plus, 'lifetime': bool(premium and row.lifetime), 'coach': coach, 'coach_clients': clients, 'ai_daily_limit': limit,
+    return {'premium': premium, 'plus': plus, 'lifetime': bool(premium and not covered_by and row.lifetime), 'family_covered': bool(covered_by), 'coach': coach, 'coach_clients': clients, 'ai_daily_limit': limit,
             'priority_booking': premium, 'early_programs': plus, 'premium_accessories': list(PREMIUM_ACCESSORIES) if premium else []}
 
 

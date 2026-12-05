@@ -25,6 +25,7 @@ from services.openrouter_client import model_fields
 
 bp = Blueprint('web', __name__, url_prefix='/api')
 ACCESS, REFRESH = 'trackcal_access', 'trackcal_refresh'
+PARENT = 'trackcal_parent'   # a parent's refresh token, kept while they have a child's profile open on their device (Phase 17)
 UUID = re.compile(r'^[0-9a-f-]{36}$', re.I)
 
 
@@ -151,7 +152,7 @@ def account_read(action):
 @bp.post('/account/<action>')
 def account_write(action):
     if not same_origin(): return error('Request origin is not allowed.', 403)
-    if action == 'logout': clear_tokens(); return reply({'status': 'Signed out'})
+    if action == 'logout': clear_tokens(); g.cookie_writes.append((PARENT, None, 0)); return reply({'status': 'Signed out'})
     if action not in ACCOUNT_WRITES: return error('Not found', 404)
     try:
         body, failed = json_object(1_000_000, (msg('Backup is too large.'), 413), msg('Invalid request.'))
@@ -368,6 +369,68 @@ def expert_routes(path):
         return forward(authenticated(method, '/experts' + (f'/{path}' if path else '') + (f'?{urlencode(words)}' if words else ''), body))
     except Exception:
         return error('Experts are unavailable right now. Please try again.', 503)
+
+
+FAMILY = [('GET', r''), ('POST', r''), ('PUT', r''), ('POST', r'leave'), ('POST', r'invites'), ('GET', r'invites/[A-Za-z0-9]{4,20}'), ('POST', r'join'),
+          ('DELETE', r'members/' + ID36), ('POST', r'children'), ('PUT', r'children/' + ID36), ('POST', r'children/' + ID36 + r'/code'),
+          ('PUT', r'shares/' + ID36), ('GET', r'list'), ('POST', r'list'), ('POST', r'list/(bulk|clear)'), ('PUT', r'list/' + ID36),
+          ('DELETE', r'list/' + ID36), ('GET', r'meals'), ('POST', r'meals'), ('PUT', r'meals/' + ID36), ('DELETE', r'meals/' + ID36),
+          ('POST', r'meals/' + ID36 + r'/to-list')]
+FAMILY_DOWN = 'Family is unavailable right now. Please try again.'
+
+
+@bp.route('/family', defaults={'path': ''}, methods=['GET', 'POST', 'PUT'])
+@bp.route('/family/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE'])
+def family_routes(path):
+    """Families (Phase 17): only the listed paths pass. Opening a child's profile, coming back, and a child's code
+    sign-in are handled below, because they change which session this browser holds."""
+    method = request.method
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        if method == 'POST' and re.fullmatch(r'children/' + ID36 + r'/open', path): return open_child(path.split('/')[1])
+        if method == 'POST' and path == 'back': return back_to_parent()
+        if method == 'POST' and path == 'code': return child_code_sign_in()
+        if method == 'GET' and path == 'session': return reply({'parent': bool(request.cookies.get(PARENT))})
+        if not any(m == method and re.fullmatch(p, path) for m, p in FAMILY): return error('Not found', 404)
+        body = None
+        if method in ('POST', 'PUT'):
+            if not request.get_data(cache=True): body = {}
+            else:
+                body, failed = json_object(16000, (msg('Request too large'), 413), msg('Invalid JSON'))
+                if failed: return failed
+        words = {'start': request.args['start'][:10]} if path == 'meals' and request.args.get('start') else {}
+        return forward(authenticated(method, '/family' + (f'/{path}' if path else '') + (f'?{urlencode(words)}' if words else ''), body))
+    except Exception:
+        return error(FAMILY_DOWN, 503)
+
+
+def open_child(child_id):
+    """The parent's session is set aside (its refresh token in PARENT) and the child's profile opens in this browser."""
+    upstream = authenticated('POST', f'/family/children/{child_id}/session', {})
+    if not upstream.ok: return forward(upstream)
+    parent = request.cookies.get(PARENT) or request.cookies.get(REFRESH)
+    if not parent and g.get('cookie_writes'): parent = dict((n, v) for n, v, _ in g.cookie_writes).get(REFRESH)
+    save_tokens(upstream.data); g.cookie_writes.append((PARENT, parent, 30 * 86400))
+    return reply({'name': upstream.data.get('name')})
+
+
+def back_to_parent():
+    parent = request.cookies.get(PARENT)
+    if not parent: return error('There is no parent profile to go back to on this device.', 409)
+    renewed = api('POST', '/auth/refresh', body={'refresh_token': parent})
+    if not renewed.ok:
+        clear_tokens(); g.cookie_writes.append((PARENT, None, 0)); return error('Please sign in to continue.', 401)
+    save_tokens(renewed.data); g.cookie_writes.append((PARENT, None, 0))
+    return reply({'status': 'back'})
+
+
+def child_code_sign_in():
+    body, failed = json_object(400, (msg('Request too large'), 413), msg('Invalid JSON'))
+    if failed: return failed
+    upstream = api('POST', '/family/code', body=pick(body, 'name', 'code'))
+    if not upstream.ok: return forward(upstream)
+    save_tokens(upstream.data); g.cookie_writes.append((PARENT, None, 0))
+    return reply({'name': upstream.data.get('name')})
 
 
 @bp.route('/accuracy', methods=['GET'])

@@ -4,7 +4,7 @@ import Link, { usePathname } from "@/lib/navigation";
 import { forgetAdventureSummary } from "@/lib/adventure";
 import { startSync } from "@/lib/sync";
 import { SyncDot } from "@/components/sync-status";
-type User = { id: string; email: string; email_verified?: boolean; profile: { display_name?: string } };
+type User = { id: string; email: string; email_verified?: boolean; is_minor?: boolean; profile: { display_name?: string } };
 type SessionState = { user: User | null; ready: boolean; unavailable?: boolean };
 const Session = createContext<SessionState & { reload: () => Promise<void> }>({ user: null, ready: true, reload: async () => {} });
 // Only a 401 means signed out. Any other failure means we can't tell, and must not ask a signed-in person to sign in.

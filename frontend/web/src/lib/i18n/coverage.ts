@@ -170,6 +170,8 @@ export const TRANSLATED_FILES = [
   "src/app/invoice/page.tsx",
   "src/app/experts/page.tsx", "src/app/expert/page.tsx", "src/app/experts/sessions/page.tsx", "src/app/experts/chat/page.tsx",   // Phase 16: experts
   "src/app/experts/studio/page.tsx", "src/app/experts/admin/page.tsx", "src/lib/experts.ts", "src/components/expert-bits.tsx",
+  "src/app/family/page.tsx", "src/app/family/join/page.tsx", "src/app/family/code/page.tsx", "src/lib/family.ts",   // Phase 17: families
+  "src/components/family-people.tsx", "src/components/family-meals.tsx", "src/components/family-list.tsx", "src/components/family-banner.tsx",
   "src/lib/food-history.ts",
   "src/app/profile/page.tsx",
   "src/lib/billing.ts",
@@ -310,6 +312,9 @@ export const RUNTIME_KEYS = [
   "Food logging, barcode lookup and the food catalog", "Camera rep counting", "Reminders and notifications", "XP, characters and achievements",
   "Cancel any time; Premium stays until the end of the period you paid for.", "TrackCal Premium, monthly", "TrackCal Premium, yearly", "TrackCal Premium+, monthly",
   "TrackCal Premium+, yearly", "TrackCal Premium, lifetime", "TrackCal Coach, monthly", "TrackCal Coach, yearly",
+  // Family (Phase 17): the plan features and invoice descriptions (services/billing.py FAMILY_FEATURES, services/invoices.py)
+  "Premium for everyone in your family, up to 5 people", "Child profiles with calorie numbers hidden and adult areas closed",
+  "A shared shopping list and a week of family meals", "Each adult chooses what to share with the others", "TrackCal Family, monthly", "TrackCal Family, yearly",
   "light", "moderate",                                                     // exercise intensity from a health report (services/health_plan.py)
   "owner", "moderator", "member", "going", "waitlist",                    // community roles and event sign-up states (server values)
   "calories", "protein", "carbs", "fat",                                  // nutrient names in the daily progress card
@@ -390,6 +395,8 @@ export const CORE_PHASES = [
     "src/app/invoice/page.tsx",
     "src/app/experts/page.tsx", "src/app/expert/page.tsx", "src/app/experts/sessions/page.tsx", "src/app/experts/chat/page.tsx",   // Phase 16: experts
     "src/app/experts/studio/page.tsx", "src/app/experts/admin/page.tsx", "src/lib/experts.ts", "src/components/expert-bits.tsx",
+    "src/app/family/page.tsx", "src/app/family/join/page.tsx", "src/app/family/code/page.tsx", "src/lib/family.ts",   // Phase 17: families
+    "src/components/family-people.tsx", "src/components/family-meals.tsx", "src/components/family-list.tsx", "src/components/family-banner.tsx",
     "src/components/progress-insights.tsx",
     "src/app/account/page.tsx",
     "src/app/progress/page.tsx",

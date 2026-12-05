@@ -450,6 +450,7 @@ def sign_in_methods(user: models.User = Depends(get_current_active_user), db: Se
 def google_link(data: GoogleCredential, user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db)):
     """Signed in already: add Google as a way to sign in to this account."""
     from services.abuse_limits import consume
+    if user.is_minor: raise HTTPException(403, msg("This part of TrackCal is for adults."))   # child profiles sign in through a parent
     consume(db, "google-link", user.id, 20, 3600)
     google = _google(data.credential)
     if db.query(models.AuthIdentity).filter_by(user_id=user.id, provider="google").first():

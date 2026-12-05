@@ -161,6 +161,9 @@ def update_settings(data: SettingsUpdate, user: models.User = Depends(get_curren
 def delete_account(user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db)):
     """Close the account now; services.account_erasure permanently erases it after the erasure window."""
     from datetime import datetime
+    from services import family
+    if family.is_child_profile(user): raise HTTPException(403, "Ask your parent: they can remove your profile in Family.")
+    family.leave(db, user.id)   # an owner hands the family on; with no adult left, the children's profiles close too
     own_slots=db.query(models.CoachSlot.id).filter(models.CoachSlot.coach_id==user.id)
     appointments=db.query(models.CoachBooking).filter((models.CoachBooking.user_id==user.id)|(models.CoachBooking.slot_id.in_(own_slots))).with_for_update().all()
     for appointment in appointments:
@@ -269,6 +272,12 @@ ACCOUNT_RECORDS = [
     ('reviews_you_wrote', models.ExpertReview, (), 'client_id'),
     ('reviews_of_you', models.ExpertReview, (), 'coach_id'),
     ('payouts_to_you', models.ExpertPayout, (), 'coach_id'),
+    ('family_membership', models.FamilyMember, ()),                         # Phase 17
+    ('families_you_run', models.Family, (), 'owner_id'),
+    ('family_invites_you_sent', models.FamilyInvite, ('code_hash',), 'created_by'),
+    ('what_you_share_in_your_family', models.FamilyShare, (), 'from_id'),
+    ('family_list_items_you_added', models.FamilyListItem, (), 'added_by'),
+    ('family_meals_you_added', models.FamilyMeal, (), 'created_by'),
 ]
 EXPORTED_TABLES = {
     'users', 'meal_logs', 'recipes', 'user_profiles', 'user_settings', 'water_entries', 'custom_foods', 'user_workspaces',
@@ -284,6 +293,7 @@ EXPORT_EXCLUDED = {
     'audit_logs': 'security record kept by the operator; available on request',
     'coach_slots': "the coach's own published schedule, not the client's record",
     'sync_link_codes': 'one-time phone link code digests (secrets, 10 minutes)',
+    'family_codes': "a child's one-time sign-in code digests (secrets, 10 minutes)",
 }
 
 

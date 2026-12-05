@@ -1,15 +1,15 @@
 import { locale, number, t } from "@/lib/i18n";
 // Premium in the browser. The server decides entitlements; this only shows them and runs Razorpay Checkout.
-export type PlanKey = "premium_monthly" | "premium_annual" | "plus_monthly" | "plus_annual" | "premium_lifetime" | "coach_monthly" | "coach_annual";
+export type PlanKey = "premium_monthly" | "premium_annual" | "plus_monthly" | "plus_annual" | "premium_lifetime" | "coach_monthly" | "coach_annual" | "family_monthly" | "family_annual";
 export type Currency = "INR" | "USD" | "EUR" | "GBP";
 export const CURRENCIES: Currency[] = ["INR", "USD", "EUR", "GBP"];
-export type Plan = { name: string; tier?: "premium" | "plus" | "coach"; kind?: "subscription" | "lifetime"; label?: string; amount_paise?: number; period?: string; prices?: Partial<Record<Currency, number>> };
+export type Plan = { name: string; tier?: "premium" | "plus" | "coach" | "family"; kind?: "subscription" | "lifetime"; label?: string; amount_paise?: number; period?: string; prices?: Partial<Record<Currency, number>> };
 export type Plans = {
-  billing_enabled: boolean; currency: string; currencies?: Currency[]; trial_days?: number; refund_days?: number; premium_features?: string[]; plus_features?: string[];
+  billing_enabled: boolean; currency: string; currencies?: Currency[]; trial_days?: number; refund_days?: number; premium_features?: string[]; plus_features?: string[]; family_features?: string[];
   always_free?: string[]; no_ads?: string; note?: string; plans: Record<string, Plan>;
 };
 export type BillingStatus = {
-  billing_enabled: boolean; premium: boolean; plus?: boolean; lifetime?: boolean; coach?: boolean; coach_clients?: number; plan: string; status: string; ai_daily_limit: number;
+  billing_enabled: boolean; premium: boolean; plus?: boolean; lifetime?: boolean; coach?: boolean; family_covered?: boolean; coach_clients?: number; plan: string; status: string; ai_daily_limit: number;
   priority_booking: boolean; premium_accessories: string[]; trial_ends_at: string | null; current_period_end: string | null; cancelled_at: string | null;
   trial_available: boolean; checkout_configured: boolean; scheduled_plan?: PlanKey | null; currency?: Currency | null; operator?: boolean;
   refund?: { amount: number; currency: Currency; until: string } | null;
@@ -99,7 +99,8 @@ export function priceLabel(plan: Plan, currency: Currency) {
 }
 export function planName(key: string) {
   return ({ premium_monthly: t("Premium, monthly"), premium_annual: t("Premium, yearly"), plus_monthly: t("Premium+, monthly"), plus_annual: t("Premium+, yearly"),
-    premium_lifetime: t("Premium for life"), coach_monthly: t("Coach, monthly"), coach_annual: t("Coach, yearly"), payment_check: t("Payment check"), expert_session: t("Session with an expert") } as Record<string, string>)[key] ?? key;
+    premium_lifetime: t("Premium for life"), coach_monthly: t("Coach, monthly"), coach_annual: t("Coach, yearly"), payment_check: t("Payment check"), expert_session: t("Session with an expert"),
+    family_monthly: t("Family, monthly"), family_annual: t("Family, yearly"), family_member: t("Premium through your family") } as Record<string, string>)[key] ?? key;
 }
 export const dateText = (iso: string | null) => iso ? new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }) : "";
 

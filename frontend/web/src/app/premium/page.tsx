@@ -55,9 +55,10 @@ export default function Page() {
   const price = (key: PlanKey) => plans.plans[key]?.prices?.[currency] ?? 0;
   const saving = price("premium_monthly") && price("premium_annual") ? Math.round((1 - price("premium_annual") / (price("premium_monthly") * 12)) * 100) : 0;
   const trial = !status || status.trial_available, endsAt = status?.current_period_end || status?.trial_ends_at || null;
-  const cancelled = status?.status === "cancelled", lifetime = Boolean(status?.lifetime);
+  const cancelled = status?.status === "cancelled", lifetime = Boolean(status?.lifetime), familyPlan = Boolean(status?.plan?.startsWith("family_") && !status?.family_covered);
   const label = (key: PlanKey) => plans.plans[key] ? priceLabel(plans.plans[key], currency) : "";
   const blocked = !user ? <section className="account-card"><p>{t("Sign in to start Premium.")}</p><Link className="account-primary" href="/login">{t("Sign in")}</Link></section>
+    : user.is_minor ? <section className="account-card"><p>{t("Ask a parent: plans are bought by adults.")}</p></section>
     : status && !status.checkout_configured ? <section className="account-card"><p>{t("Payments aren't set up yet. Nothing can be charged.")}</p></section> : null;
   const buy = (key: PlanKey, text: string) => <button className="account-primary" disabled={busy} onClick={() => void start(key)}>{busy ? t("Opening Razorpay…") : text}</button>;
   const lifetimeCard = plans.plans.premium_lifetime && <section className="account-card premium-plan premium-lifetime" key="premium_lifetime">
@@ -74,15 +75,21 @@ export default function Page() {
   return <main className="account-page premium-page">
     <div className="account-title"><span className="eyebrow">{t("TRACKCAL PREMIUM")}</span><h1>{t("A little extra, if you want it.")}</h1><p>{t("Premium adds a few extras. Everything you need for the daily habit stays free.")}</p></div>
     <div className="wellness-feedback"><p role="status">{notice}</p>{error && <p role="alert">{error}</p>}</div>
-    {status?.premium ? <section className="account-card premium-current">
-      <h2>{lifetime ? t("You have Premium for life") : status.status === "trialing" ? t("You're on the free trial") : cancelled ? t("Premium (cancelled)") : status.plus ? t("You have Premium+") : t("You have Premium")}</h2>
+    {status?.family_covered ? <section className="account-card premium-current premium-family-current">
+      <h2>{t("You have Premium through your family")}</h2>
+      <p>{t("Your family's Family plan covers you. There's nothing for you to pay or cancel.")}</p>
+      <ul>{plans.premium_features?.map(f => <li key={f}>{t(f)}</li>)}</ul>
+      <Link className="account-secondary" href="/family">{t("Go to Family")}</Link>
+    </section> : status?.premium ? <section className="account-card premium-current">
+      <h2>{familyPlan ? t("You have the Family plan") : lifetime ? t("You have Premium for life") : status.status === "trialing" ? t("You're on the free trial") : cancelled ? t("Premium (cancelled)") : status.plus ? t("You have Premium+") : t("You have Premium")}</h2>
       {status.status === "trialing" && !cancelled && <p className="premium-trial">{t("Your trial ends on")}{" "}<strong>{dateText(status.trial_ends_at)}</strong>{t(". After that you'll be charged {n} unless you cancel before then.", { n: label(status.plan as PlanKey) })}</p>}
       {status.status === "active" && !lifetime && <p>{t("Renews on")}{" "}<strong>{dateText(endsAt)}</strong>.</p>}
       {lifetime && <p>{t("Paid once. It never renews and there's nothing to cancel.")}</p>}
       {cancelled && <p>{t("You keep Premium until")}{" "}<strong>{dateText(endsAt)}</strong>{t(". You won't be charged again.")}</p>}
       {status.scheduled_plan && <p className="premium-trial">{t("From {date} your plan is {plan} ({price}).", { date: dateText(endsAt), plan: planName(status.scheduled_plan), price: label(status.scheduled_plan) })}</p>}
-      <ul>{(status.plus ? plans.plus_features : plans.premium_features)?.map(f => <li key={f}>{t(f)}</li>)}</ul>
-      {status.status === "active" && !lifetime && !status.coach && !cancelled && <div className="premium-switch">
+      <ul>{(familyPlan ? plans.family_features : status.plus ? plans.plus_features : plans.premium_features)?.map(f => <li key={f}>{t(f)}</li>)}</ul>
+      {familyPlan && <Link className="account-secondary" href="/family">{t("Invite your family")}</Link>}
+      {status.status === "active" && !lifetime && !status.coach && !familyPlan && !cancelled && <div className="premium-switch">
         <h3>{t("Change plan")}</h3><p className="push-note">{t("The change starts at your next renewal; this period stays as it is. Plans paid by UPI can't be changed.")}</p>
         <div className="premium-switch-options">{SUBSCRIPTIONS.filter(key => key !== (status.scheduled_plan || status.plan)).map(key =>
           <button key={key} disabled={busy} aria-pressed={confirm === key} onClick={() => setConfirm(key)}>{planName(key)} · {label(key)}</button>)}</div>
@@ -112,11 +119,12 @@ export default function Page() {
         </div>
       </div>
       <div className="premium-plans">
-        {([["premium", plans.premium_features], ["plus", plans.plus_features]] as const).map(([tier, features]) => {
+        {([["premium", plans.premium_features], ["plus", plans.plus_features], ["family", plans.family_features]] as const).map(([tier, features]) => {
           const key = `${tier}_${yearly ? "annual" : "monthly"}` as PlanKey, plan = plans.plans[key];
           if (!plan) return null;
-          return <section className={`account-card premium-plan premium-${tier}`} key={key}>
+          return <section className={`account-card premium-plan premium-${tier}`} key={key} id={tier === "family" ? "family" : undefined}>
             {tier === "plus" && <span className="premium-badge">{t("Most AI")}</span>}
+            {tier === "family" && <span className="premium-badge premium-badge-family">{t("Up to 5 people")}</span>}
             <h2>{money(price(key), currency)}<small> / {yearly ? t("year") : t("month")}</small></h2>
             <p className="premium-tier">{planName(key)}</p>
             <ul>{features?.map(f => <li key={f}>{t(f)}</li>)}</ul>
@@ -130,7 +138,7 @@ export default function Page() {
       {trial && <p className="push-note">{t("Razorpay may place a small, refundable authorisation to set up the payment mandate. Your first charge happens when the trial ends.")}</p>}
       {plans.refund_days ? <p className="push-note">{t("Changed your mind? Ask for a full refund within {n} days of paying, right here on this page.", { n: plans.refund_days })}</p> : null}
     </>)}
-    {status?.premium && !lifetime && !status.coach && !blocked && <div className="premium-plans">{lifetimeCard}</div>}
+    {status?.premium && !lifetime && !status.coach && !familyPlan && !status.family_covered && !blocked && <div className="premium-plans">{lifetimeCard}</div>}
 
     {plans.no_ads && <section className="account-card premium-no-ads"><svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><div><h2>{t("Our no-ads promise")}</h2><p>{t(plans.no_ads)}</p></div></section>}
     <section className="account-card"><h2>{t("Always free")}</h2><ul>{plans.always_free?.map(f => <li key={f}>{t(f)}</li>)}</ul><p className="push-note">{plans.note && t(plans.note)}</p></section>

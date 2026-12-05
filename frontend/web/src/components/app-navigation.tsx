@@ -4,14 +4,15 @@
 import { t } from "@/lib/i18n";
 import { Fragment, useEffect, useRef } from "react";
 import { Link, usePathname } from "@/lib/navigation";
-import { pageTitle, sectionFor, SECTIONS } from "@/lib/sections";
+import { adultOnly, pageTitle, sectionFor, SECTIONS } from "@/lib/sections";
+import { useAccount } from "./account-session";
 import { PageCompanion } from "./feature-companion";
 import { QuickAdd } from "./quick-add";
 import { CommandSearch } from "./command-search";
 import { SyncDot } from "./sync-status";
 
 export { SECTIONS, sectionFor };
-const BARE = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/offline"];
+const BARE = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/offline", "/family/code"];
 
 /** A section's main pages. On any other page of the section, that page is added at the end so you can see where you are. */
 function SectionPages({ label, pages, path }: { label: string; pages: [string, string][]; path: string }) {
@@ -30,6 +31,7 @@ function SectionPages({ label, pages, path }: { label: string; pages: [string, s
 export function AppNavigation() {
   const path = usePathname();
   const section = sectionFor(path);
+  const child = !!useAccount().user?.is_minor;   // a child profile: the adult areas are left out of the page links
   // Each section has its own colour: the page root says which one this is, for the stylesheet.
   useEffect(() => { document.documentElement.dataset.section = section?.id ?? "none"; }, [section?.id]);
   if (BARE.includes(path)) return null;
@@ -39,7 +41,7 @@ export function AppNavigation() {
         <Link href="/" className="app-brand" aria-label={t("TrackCal home")}>trackcal<span>.</span></Link>
         <div className="app-topbar-tools"><CommandSearch compact /><PageCompanion /></div>
       </div>
-      {section && section.pages.length > 1 && <SectionPages key={section.id} label={section.label} pages={section.pages} path={path} />}
+      {section && section.pages.length > 1 && <SectionPages key={section.id} label={section.label} pages={child ? section.pages.filter(([href]) => !adultOnly(href)) : section.pages} path={path} />}
     </header>}
     <nav className="app-tabbar" aria-label={t("Main")}>
       {SECTIONS.map(({ id, label, href, icon: Icon }, i) => <Fragment key={id}>
