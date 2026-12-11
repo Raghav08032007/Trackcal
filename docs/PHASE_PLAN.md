@@ -184,6 +184,36 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 19 progress (11 December 2026): glucose next to meals
+
+| Done | Measured |
+|---|---|
+| **Glucose and meals page** (Me → Glucose and meals): a day chart with the target range and meal markers (crosshair, a table view), and one card per meal with its own curve, the rise, the highest value and when, and how long it took to come back | Web tests (7); end to end on 9 meals over 3 days: Poha +65 Spike, Roti and dal +25 Steady, Idli +33 Moderate |
+| **Readings from three places**: Health Connect (Phase 11, automatic on Android), a LibreView or Dexcom Clarity export (mg/dL or mmol/L, day-first or month-first dates, any delimiter, decimal commas), or typed in from a meter. Re-importing a file adds nothing; each source can be removed | 1,344 of 1,344 readings read back exactly from LibreView (both units) and Dexcom files; end to end: "288 new readings", then "0 new, 288 already here" |
+| **Which foods spike you**: a food is named only when meals with it rose clearly more than meals without it, at least twice; also the foods that keep you steady, each opening the food library | Benchmark (14 days × 5 people × 2 sensors): 27 of 29 spiking foods found on Libre, 25 of 29 on Dexcom, 1 wrong and 0 called steady by mistake. See docs/GLUCOSE-ACCURACY.md |
+| **Late-logged meals**: when the rise began well before the logged time, the card asks "Your glucose began rising as if you ate at 12:55. Logged later?" and sets the time in one tap; any meal's time can be changed | Benchmark: 91–97% of suggestions within 15 minutes. End to end: a lunch read +12 at the logged 13:45, then **+58** (true 60) after accepting 12:55 |
+| **Rises with no meal logged** are listed, with a link to log the meal | Benchmark: 11–12 of 15 unlogged snacks found, 0–2 false alarms |
+| **Time in range, average, lows and variability** (sensor data only for time in range; ranges 70–140 without diabetes or 70–180 with, after the international consensus); a warning first for a reading under 54 mg/dL in the last day or repeated readings at 250+ | Backend tests (17), including the safety levels |
+| mg/dL or mmol/L, the target range and the period are remembered; the page never diagnoses or advises on insulin or medicine; all texts in 16 languages on the web and the 9 server languages (drafts) | Translation tests |
+
+The end to end ran on the production build against the test API: no page errors, no policy refusals, and no sideways scrolling on a phone or the desktop. It also covered Arabic right to left in dark mode and the empty page in Hindi. Screenshots are in docs/p19-*.png.
+
+Also fixed along the way:
+- A reading typed on a phone whose time zone differed from the profile's (for example, while travelling) was refused as "in the future". The form now sends the phone's UTC offset.
+- The date and time inputs were wider than a phone screen and widened the page. They now shrink to fit.
+
+**Still to do (owner):**
+- Have one person wear a FreeStyle Libre or Dexcom for two weeks while logging meals.
+- Have a doctor review the wording for lows, highs and the tips.
+
+**Known limits:**
+- The benchmark is simulated.
+- Foods always eaten together can't be told apart.
+- Time in range needs a sensor.
+- About 1 in 5 meals near a cut-off can get the neighbouring label (the rise number itself is within 15 mg/dL 98–99% of the time).
+
+Also fixed: a Phase 15 billing test (`test_webhooks_need_a_valid_signature_and_apply_each_event_once`) began failing once its fixed billing period ended on 5 December 2026. It now uses a period relative to today. The app itself was not at fault.
+
 ## Phase 18 progress (5 December 2026): reading lab reports
 
 | Done | Measured |

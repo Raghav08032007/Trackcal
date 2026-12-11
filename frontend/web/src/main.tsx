@@ -31,6 +31,7 @@ import "@/app/billing.css";      // Premium, Premium+ and lifetime (Phase 15): p
 import "@/app/experts.css";      // coaches, dietitians and yoga teachers (Phase 16): browse, book, chat, studio, desk
 import "@/app/family.css";       // families (Phase 17): people, meals, the shared shopping list, child profiles
 import "@/app/health.css";       // blood reports (Phase 18): grouped results, foods that help, questions and the sheet for the doctor
+import "@/app/glucose.css";      // glucose and meals (Phase 19): day chart, meal curves, foods that spike you
 import "@/app/delight.css";      // after everything: section-coloured heroes on inner pages, rings that fill, bars that grow
 import { createRouter } from "@/routes";
 import { initI18n, locale, sendLanguageToServer, subscribe } from "@/lib/i18n";

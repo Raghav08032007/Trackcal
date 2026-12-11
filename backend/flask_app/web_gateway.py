@@ -582,6 +582,27 @@ def health_sync_routes(path):
         return error(msg('Health Connect sync is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
+GLUCOSE = [('GET', r'summary'), ('POST', r'readings'), ('DELETE', r'readings/[0-9a-f-]{36}'), ('POST', r'import'),
+           ('DELETE', r'sources/(manual|libreview|dexcom|csv)'), ('POST', r'meals/[0-9a-f-]{36}/time')]
+
+
+@bp.route('/glucose/<path:path>', methods=['GET', 'POST', 'DELETE'])
+def glucose_routes(path):
+    """Glucose and meals (routers/glucose.py, Phase 19), signed in only."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in GLUCOSE): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(6_000_000, (msg('Upload a file under 5 MB.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        query = '?' + urlencode({k: request.args[k] for k in ('days', 'range') if k in request.args}) if method == 'GET' else ''
+        return forward(authenticated(method, '/glucose/' + path + query, body))
+    except Exception:
+        return error(msg('Glucose is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
 WATCH = [('POST', r'approve'), ('GET', r'status'), ('DELETE', r'devices/[0-9a-f-]{36}')]
 
 

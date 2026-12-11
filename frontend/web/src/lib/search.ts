@@ -31,6 +31,7 @@ const WORDS: Record<string, string> = {
   "/plan": "7 day plan weekly schedule injury safe week",
   "/recovery": "recovery rest sore soreness muscle ready",
   "/account": "account profile password email name sign out logout",
+  "/glucose": "glucose sugar spike cgm sensor libre dexcom meter blood sugar meals diabetes time in range",
   "/health": "blood test report lab medical doctor cholesterol sugar diabetes thyroid haemoglobin hemoglobin",
   "/progress": "progress weight habits chart trend streak stats graph",
   "/onboarding": "about you age height weight goal injury surgery setup profile diet",

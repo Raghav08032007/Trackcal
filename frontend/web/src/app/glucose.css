@@ -1,0 +1,144 @@
+/* Glucose and meals, Phase 19: the day chart, meal cards with their own curve, foods, tips and data sources. */
+.glu-hero { background: linear-gradient(135deg, #0f766e, #2563eb 55%, #7c3aed); }
+.glu-skeleton { height: 320px; border-radius: 24px; }
+.glu-note { padding: 10px 14px; border-radius: 12px; background: var(--ds-green-soft, #dcfce7); color: #166534; font-weight: 600; text-wrap: pretty; }
+
+.glu-safety { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 16px; border-radius: 16px; border: 1px solid; font-weight: 600; text-wrap: pretty; }
+.glu-safety p { margin: 0; line-height: 1.5; }
+.glu-safety.is-urgent { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.glu-safety.is-high, .glu-safety.is-low { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+
+.glu-controls { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.glu-choice { display: grid; gap: 6px; }
+.glu-choice > span { font-size: .8rem; font-weight: 700; color: var(--ds-muted); text-transform: uppercase; letter-spacing: .04em; }
+.glu-choice > div, .glu-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.glu-page .ds-chip { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-ink);
+  font-weight: 650; cursor: pointer; transition-property: background-color, color, border-color, transform; transition-duration: .15s; }
+.glu-page .ds-chip[aria-pressed="true"] { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.glu-page .ds-chip:active { transform: scale(.96); }
+
+.glu-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.glu-tile { display: grid; gap: 2px; align-content: start; border-top: 4px solid; animation: glu-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+.glu-tile.is-range { border-top-color: #16a34a; } .glu-tile.is-avg { border-top-color: #2563eb; } .glu-tile.is-meals { border-top-color: #e11d48; } .glu-tile.is-low { border-top-color: #f59e0b; }
+.glu-tile-value { font-size: 2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.glu-tile-label { font-weight: 700; }
+.glu-tile-sub { font-size: .82rem; color: var(--ds-muted); text-wrap: pretty; }
+
+.glu-day-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.glu-day-head h2 { margin: 0; font-size: 1.2rem; text-wrap: balance; }
+.glu-day-nav { display: flex; gap: 6px; }
+.glu-day-nav .ds-btn { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; padding: 0; }
+[dir="rtl"] .glu-day-nav svg { transform: scaleX(-1); }
+.glu-chart { position: relative; margin-top: 12px; touch-action: pan-y; }
+.glu-chart svg, .glu-curve svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; } /* out of the flow: a chart never widens its column */
+.glu-band { fill: color-mix(in srgb, #16a34a 13%, transparent); }
+.glu-grid { stroke: var(--ds-line, #e5e7eb); stroke-width: 1; stroke-dasharray: 3 4; }
+.glu-axis { fill: var(--ds-muted, #6b7280); font-size: 11px; font-variant-numeric: tabular-nums; }
+.glu-line { fill: none; stroke: #4338ca; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.glu-meal line { stroke: currentColor; stroke-width: 1; stroke-dasharray: 2 4; opacity: .55; }
+.glu-meal circle { fill: currentColor; stroke: var(--ds-surface, #fff); stroke-width: 2; }
+.glu-meal.is-steady, .glu-key.is-steady { color: #16a34a; } .glu-meal.is-moderate, .glu-key.is-moderate { color: #d97706; }
+.glu-meal.is-spike, .glu-key.is-spike { color: #e11d48; } .glu-meal.is-unknown { color: #94a3b8; }
+.glu-cross line { stroke: var(--ds-ink, #111); stroke-width: 1; opacity: .35; }
+.glu-cross circle { fill: #4338ca; stroke: var(--ds-surface, #fff); stroke-width: 2; }
+.glu-tip { position: absolute; top: 0; display: grid; gap: 2px; min-width: 160px; max-width: 240px; padding: 8px 10px; border-radius: 10px; pointer-events: none;
+  background: var(--ds-surface, #fff); color: var(--ds-ink); border: 1px solid var(--ds-line); box-shadow: 0 10px 24px -12px rgb(0 0 0 / .4); font-size: .85rem; }
+.glu-tip span { color: var(--ds-muted); }
+.glu-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: .85rem; color: var(--ds-muted); }
+.glu-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.glu-key { display: inline-block; width: 16px; height: 10px; border-radius: 3px; }
+.glu-key.is-line { height: 2px; background: #4338ca; } .glu-key.is-band { background: color-mix(in srgb, #16a34a 22%, transparent); }
+.glu-key.is-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.glu-table { margin-top: 12px; }
+.glu-table summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
+.glu-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.glu-table th, .glu-table td { padding: 4px 6px; border-bottom: 1px solid var(--ds-line); text-align: start; }
+.glu-table tbody { display: block; max-height: 280px; overflow-y: auto; }
+.glu-table thead, .glu-table tbody tr { display: table; width: 100%; table-layout: fixed; }
+
+.glu-unlogged { display: grid; gap: 8px; padding: 0; list-style: none; }
+.glu-unlogged li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.glu-unlogged li > span { flex: 1; min-width: 180px; font-weight: 600; }
+.glu-unlogged svg { color: #d97706; }
+
+.glu-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.glu-head h2 { margin: 0; }
+.glu-meals { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 14px; }
+.glu-empty { text-wrap: pretty; }
+.glu-meal-card { display: grid; gap: 10px; align-content: start; border-inline-start: 4px solid #94a3b8; animation: glu-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+.glu-meal-card.is-steady { border-inline-start-color: #16a34a; } .glu-meal-card.is-moderate { border-inline-start-color: #d97706; } .glu-meal-card.is-spike { border-inline-start-color: #e11d48; }
+.glu-meal-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.glu-meal-card h3 { margin: 0; font-size: 1.05rem; text-wrap: balance; }
+.glu-when span { white-space: nowrap; }
+.glu-meal-card .ds-sub { margin: 2px 0 0; }
+.glu-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 750; white-space: nowrap; background: #f1f5f9; color: #334155; }
+.glu-badge.is-steady { background: #dcfce7; color: #166534; } .glu-badge.is-moderate { background: #fef3c7; color: #92400e; } .glu-badge.is-spike { background: #ffe4e6; color: #9f1239; }
+.glu-curve { position: relative; min-width: 0; }
+.glu-curve path { fill: none; stroke: #4338ca; stroke-width: 2; stroke-linejoin: round; }
+.glu-curve .glu-base { stroke: var(--ds-muted, #94a3b8); stroke-dasharray: 4 4; }
+.glu-curve .glu-eat { stroke: var(--ds-line, #e5e7eb); stroke-width: 1; }
+.glu-curve circle { fill: #94a3b8; stroke: var(--ds-surface, #fff); stroke-width: 2; }
+.glu-curve.is-steady circle { fill: #16a34a; } .glu-curve.is-moderate circle { fill: #d97706; } .glu-curve.is-spike circle { fill: #e11d48; }
+.glu-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.glu-facts div { display: grid; gap: 2px; }
+.glu-facts dt { font-size: .75rem; font-weight: 700; color: var(--ds-muted); text-transform: uppercase; letter-spacing: .03em; }
+.glu-facts small { white-space: nowrap; }
+.glu-facts dd { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.glu-facts small { font-size: .72rem; font-weight: 600; color: var(--ds-muted); }
+.glu-why { margin: 0; font-size: .85rem; color: var(--ds-muted); text-wrap: pretty; }
+.glu-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #6366f1 9%, var(--ds-surface, #fff)); font-size: .9rem; font-weight: 600; }
+.glu-suggest span { flex: 1; min-width: 180px; text-wrap: pretty; }
+.glu-suggest .ds-btn, .glu-time .ds-btn { min-height: 44px; }
+.glu-link { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: #1d4ed8; font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
+.glu-time { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.glu-time label { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; }
+.glu-time input { min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-ink); }
+
+.glu-food-card h3 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.glu-food-card.is-spike h3 svg { color: #e11d48; } .glu-food-card.is-steady h3 svg { color: #16a34a; }
+.glu-foods { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: food; }
+.glu-foods li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 0; border-bottom: 1px solid var(--ds-line); }
+.glu-food-name { font-weight: 700; color: inherit; min-height: 28px; }
+.glu-food-rise { font-weight: 800; font-size: 1.05rem; }
+.glu-food-card.is-spike .glu-food-rise { color: #be123c; } .glu-food-card.is-steady .glu-food-rise { color: #15803d; }
+.glu-food-sub { grid-column: 1 / -1; font-size: .82rem; color: var(--ds-muted); }
+
+.glu-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; padding: 0; list-style: none; }
+.glu-tips li { display: flex; gap: 12px; align-items: flex-start; font-weight: 600; text-wrap: pretty; animation: glu-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+.glu-tip-icon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #16a34a, #0d9488); }
+.glu-tips li:nth-child(2) .glu-tip-icon { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.glu-tips li:nth-child(3) .glu-tip-icon { background: linear-gradient(135deg, #a16207, #ca8a04); }
+.glu-tips li:nth-child(4) .glu-tip-icon { background: linear-gradient(135deg, #7c3aed, #db2777); }
+
+.glu-option { display: grid; gap: 8px; align-content: start; color: inherit; text-decoration: none; }
+.glu-option h3 { margin: 0; }
+.glu-option .ds-sub { margin: 0; }
+.glu-icon { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; color: #fff; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .35); }
+.glu-icon.is-phone { background: linear-gradient(135deg, #16a34a, #0d9488); } .glu-icon.is-file { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+.glu-icon.is-type { background: linear-gradient(135deg, #f97316, #e11d48); }
+.glu-option { min-width: 0; }
+.glu-option input, .glu-option select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; } /* their natural width would push the column past a phone screen */
+.glu-type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.glu-error { margin: 0; color: #b91c1c; font-weight: 600; } .glu-ok { margin: 0; color: #15803d; font-weight: 700; }
+.glu-sources { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.glu-sources li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--ds-line); }
+.glu-sources .ds-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+
+@keyframes glu-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+html[data-theme="dark"] .glu-line, html[data-theme="dark"] .glu-curve path { stroke: #a5b4fc; }
+html[data-theme="dark"] .glu-key.is-line { background: #a5b4fc; }
+html[data-theme="dark"] .glu-cross circle { fill: #a5b4fc; }
+html[data-theme="dark"] .glu-badge { background: #1e293b; color: #cbd5e1; }
+html[data-theme="dark"] .glu-badge.is-steady { background: #14361f; color: #bbf7d0; } html[data-theme="dark"] .glu-badge.is-moderate { background: #3d2a0a; color: #fde68a; }
+html[data-theme="dark"] .glu-badge.is-spike { background: #4c0519; color: #fecdd3; }
+html[data-theme="dark"] .glu-food-card.is-spike .glu-food-rise { color: #fda4af; } html[data-theme="dark"] .glu-food-card.is-steady .glu-food-rise { color: #86efac; }
+html[data-theme="dark"] .glu-link { color: #93c5fd; }
+html[data-theme="dark"] .glu-note { background: #14361f; color: #bbf7d0; }
+html[data-theme="dark"] .glu-safety.is-urgent { background: #450a0a; border-color: #991b1b; color: #fecaca; }
+html[data-theme="dark"] .glu-safety.is-high, html[data-theme="dark"] .glu-safety.is-low { background: #431407; border-color: #9a3412; color: #fed7aa; }
+html[data-theme="dark"] .glu-error { color: #fca5a5; } html[data-theme="dark"] .glu-ok { color: #86efac; }
+html[data-theme="dark"] .glu-page .ds-chip[aria-pressed="true"] { background: #3b82f6; border-color: #3b82f6; }
+
+@media (max-width: 420px) { .glu-facts dd { font-size: 1rem; } .glu-tile-value { font-size: 1.7rem; } }
+@media (prefers-reduced-motion: reduce) { .glu-tile, .glu-meal-card, .glu-tips li { animation: none; } .glu-page .ds-chip { transition: none; } }

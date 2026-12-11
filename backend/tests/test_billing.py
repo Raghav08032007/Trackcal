@@ -123,7 +123,8 @@ def test_razorpay_being_down_charges_nothing_and_changes_nothing(gateway):
 def test_webhooks_need_a_valid_signature_and_apply_each_event_once(gateway):
     _, h = member(); sub_id, _ = subscribe(h)
     assert webhook('subscription.halted', sub_id, secret='forged').status_code == 400
-    start, end = int(datetime(2026, 11, 5).timestamp()), int(datetime(2026, 12, 5).timestamp())
+    first = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=5)   # a period that is still running
+    start, end = int(first.timestamp()), int((first + timedelta(days=30)).timestamp())
     payment = {'id': 'pay_first01', 'amount': 9900, 'currency': 'INR'}
     assert webhook('subscription.charged', sub_id, 'evt_1', payment, (start, end)).json()['status'] == 'subscription.charged'
     assert webhook('subscription.charged', sub_id, 'evt_1', payment, (start, end)).json()['status'] == 'duplicate'
@@ -132,7 +133,7 @@ def test_webhooks_need_a_valid_signature_and_apply_each_event_once(gateway):
     assert len(history) == 1 and history[0]['amount'] == 99 and history[0]['currency'] == 'INR'
     status = client.get('/api/v1/subscriptions/status', headers=h).json()
     assert status['status'] == 'active' and status['premium'] is True
-    assert status['current_period_end'].startswith('2026-12-0')  # from Razorpay's current_end (local-midnight test timestamp)
+    assert status['current_period_end'][:10] in {(first + timedelta(days=d)).date().isoformat() for d in (29, 30, 31)}  # Razorpay's current_end
     assert webhook('subscription.halted', sub_id).status_code == 200
     assert client.get('/api/v1/subscriptions/status', headers=h).json()['premium'] is False
     assert webhook('subscription.activated', 'sub_unknown').json()['status'] == 'ignored'

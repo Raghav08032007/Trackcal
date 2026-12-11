@@ -2,7 +2,7 @@
 
 
 def register(app):
-    from flask_app.blueprints import body_preview, auth, users, foods, meal_logs, ai_scan, recipes, nutrition, subscriptions, support, community, integrations, adventure, coaching, personalization, cloud_nutrition, training, push, internal, billing_webhook, social, communities, events, challenges, activities, health, accuracy, coach_clients, medicine, classes, health_sync, outdoors, watch, experts, family
+    from flask_app.blueprints import body_preview, auth, users, foods, meal_logs, ai_scan, recipes, nutrition, subscriptions, support, community, integrations, adventure, coaching, personalization, cloud_nutrition, training, push, internal, billing_webhook, social, communities, events, challenges, activities, health, accuracy, coach_clients, medicine, classes, health_sync, outdoors, watch, experts, family, glucose
     from flask_app import before_each
     from services.family import adults_only
     if not getattr(social.bp, 'trackcal_adults_only', False):   # once per process: blueprints are module-level
@@ -38,6 +38,7 @@ def register(app):
     app.register_blueprint(medicine.bp)
     app.register_blueprint(classes.bp)
     app.register_blueprint(health_sync.bp)
+    app.register_blueprint(glucose.bp)
     app.register_blueprint(outdoors.bp)
     app.register_blueprint(watch.bp)
     app.register_blueprint(events.bp)
