@@ -260,6 +260,7 @@ ACCOUNT_RECORDS = [
     ('side_effects', models.SideEffectLog, ()),
     ('class_results', models.ClassResult, ()),
     ('glucose_readings', models.GlucoseReading, ()),    # from Health Connect (Phase 11)
+    ('app_ratings', models.AppRating, ()),              # answers to "How is TrackCal for you?" (Phase 20)
     ('sync_devices', models.SyncDevice, ('key_hash',)),  # linked phones; the sync key's hash stays out
     ('saved_routes', models.SavedRoute, ()),            # GPS outdoors (Phase 12)
     ('run_plans', models.RunPlan, ()),

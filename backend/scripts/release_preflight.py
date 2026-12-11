@@ -30,6 +30,20 @@ def inspect_configuration():
     add("database_configuration",all(os.getenv(name) for name in ("DB_HOST","DB_USER","DB_PASSWORD","DB_NAME")),"Configure database connection fields on the server.")
     add("ai_provider_configuration",bool(os.getenv("OPENROUTER_API_KEY")),"Configure the server-only AI provider key, or keep AI unavailable explicitly.")
     add("container_cli_present",bool(shutil.which("docker")),"Validate containers on a Docker-capable deployment host.")
+    # Phase 20: backups, the restore drill and crash monitoring (files only; the database is not opened here)
+    import time
+    folder=Path(os.getenv("BACKUP_DIR","./runtime/backups"))
+    newest=max((p.stat().st_mtime for p in folder.glob("*.sql.gz")),default=None) if folder.is_dir() else None
+    add("recent_backup",newest is not None and time.time()-newest<=26*3600,"Run scripts/backup_db.py daily (cron or a scheduled task) and keep a copy off this machine.")
+    drill=folder/"last-restore-check.json"
+    drill_ok=False
+    if drill.is_file() and time.time()-drill.stat().st_mtime<31*86400:
+        try: drill_ok=json.loads(drill.read_text(encoding="utf-8")).get("ok") is True
+        except (OSError,ValueError): drill_ok=False
+    add("restore_drill",drill_ok,"Run scripts/backup_db.py --restore-check monthly against a separate MySQL (RESTORE_DB_HOST/USER/PASSWORD).")
+    migration=Path(__file__).resolve().parents[1]/"alembic"/"versions"/"0044_launch.py"
+    add("error_monitoring",migration.is_file(),"Apply migration 0044 so crash reports, ratings and beta applications are stored.")
+    add("closed_beta_flag",os.getenv("FEATURE_CLOSED_BETA","").lower() in ("1","true","on","yes"),"Set FEATURE_CLOSED_BETA=1 (or turn closed_beta on in the launch room) until public launch.")
     return {"scope":"configuration_only","configuration_passed":all(row["status"]=="pass" for row in checks),
             "launch_ready":False,"checks":checks,"required_runtime_evidence":[
                 "HTTPS/session and real email-delivery smoke tests",

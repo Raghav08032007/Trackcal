@@ -34,7 +34,7 @@ export default function Page() {
   }
   const decide = (entry: Entry, action: "clear" | "remove") => run("moderation/entries", { challenge_id: entry.challenge_id, user_id: entry.user_id, action });
   return <main className="account-page"><div className="account-title"><span className="eyebrow">{t("MODERATION")}</span><h1>{t("Reports to review")}</h1>
-    <p><Link href="/accuracy">{t("How close are our estimates?")}</Link></p>
+    <p><Link href="/accuracy">{t("How close are our estimates?")}</Link> · <Link href="/launch">{t("Launch room")}</Link></p>
     <p>{t("Content reported by 3 or more people is hidden until you decide. Act on the content, not the person; pause posting only for repeated or serious harm.")}</p></div>
     {error && <p role="alert">{error}</p>}
     {queue && !queue.length && <section className="account-card"><p>{t("Nothing to review.")}</p></section>}

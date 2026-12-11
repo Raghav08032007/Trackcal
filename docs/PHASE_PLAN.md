@@ -184,6 +184,28 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 20 progress (11 December 2026): reviews, a public accuracy record and launch checks
+
+| Done | Measured |
+|---|---|
+| **How accurate is TrackCal?** (/how-accurate, public, linked in the footer): every published score with what was measured, the target, a met / not-yet badge, the sample, the kind of test (real, sample documents or simulated), the date and the weak spots. Then what is not yet measured with real people, and live figures from real use (only once an area has 30 corrections) | 9 areas, 5 meet their target; numbers taken from the benchmark docs (named in `lib/launch.ts`). End to end on a phone, the desktop, and Arabic in dark mode |
+| **Become a beta tester** (/beta, public): name, email, country, phone, what they would test, a note and consent. Never says someone was declined; a registered email is told to sign in | End to end: consent asked first; the same email in capitals counted once |
+| **Launch room** (/launch, site admins): seven launch checks (backup, restore drill, crashes, closed beta, HTTPS, mail, 50 testers); invite or decline applicants (single-use 30-day code, emailed or shown to copy); testers joined out of 50; ratings with their spread and notes; crashes grouped, with a fixed button | End to end: invite → code shown (mail off) → sign-up with the code → "Joined", 3 of 50 |
+| **Rating card on Today**: only for adults a week in, with three days of meals, not asked in the last 120 days (30 after "Not now"). On Android every answer gets the same Google Play link, so there is no review gating (Play policy) | End to end: 2 stars plus a note on Android, the Play link still offered, not asked again |
+| **Crash reports**: browser errors nothing else caught (production builds) and page crashes, plus server errors (type and code location only, never the message). Emails, IDs, query strings, tokens and long numbers are removed; reports are grouped and deleted after 90 days | End to end: "for asha@example.com order 1234567" stored as "for [email] order [n]"; a repeat reopened a fixed crash |
+| **Backups and a restore drill** (`scripts/backup_db.py`): gzipped dump with SHA-256 and a table-count manifest, uploads archived, newest 14 kept; the monthly drill loads one into a separate database and compares every table | Test database: 15.5 MB, 129 tables, 312,100 rows; drill passed in 16 s on a separate MySQL server |
+| **Security review** (docs/SECURITY_REVIEW.md, Phase 20 section); the release preflight now also needs a backup from the last day, a passing drill from the last month, migration 0044 and the closed-beta flag | pip-audit: no known vulnerabilities. npm audit: react-router 8.4.0 (two advisories in server rendering and data loaders, which TrackCal does not use; upgrade to 8.5.4 before launch) |
+| All texts in 16 languages on the web (drafts); the privacy page covers ratings, beta applications and crash reports | Translation tests |
+
+Tests: backend 1,514 passed (13 new for launch, ratings, beta, crashes, retention, backups and the preflight); web 1,197 passed (10 new). The end to end ran on the production build against the test API: no page errors, no policy refusals, no sideways scrolling. Screenshots are in docs/p20-*.png.
+
+**Still to do (owner):**
+- Apply migrations 0043 and 0044 to the dev database.
+- Schedule the daily backup and the monthly restore drill on the server, and copy backups off the machine onto encrypted storage.
+- Set PUBLIC_APP_URL (HTTPS), SMTP_HOST and SMTP_FROM so invites are emailed. Until then the launch room shows "Blocks launch" for both.
+- Upgrade react-router to 8.5.4 (this changes package-lock.json).
+- Recruit the 50 testers; get the legal review and ICMR-NIN permission.
+
 ## Phase 19 progress (11 December 2026): glucose next to meals
 
 | Done | Measured |

@@ -26,7 +26,7 @@ export function RootLayout() {
     <AccountSession><NavProgress /><DevicePersistence /><UpdatePrompt /><MotionLayer /><TouchFeedback /><LivingCharacters /><Suspense fallback={null}><JourneyCompanion /></Suspense><HeldNotice /><Suspense fallback={null}><PersonalReminderInbox /></Suspense><FamilyBanner /><AppNavigation /><AccountUnavailable><AdultsOnly><Outlet /></AdultsOnly></AccountUnavailable><footer className="site-links site-footer" aria-label={t("Product links")}>
       <div className="site-footer-brand"><Link href="/" className="site-footer-logo">trackcal<span>.</span></Link><p>{t("Eat well, move well, at your own pace.")}</p><Suspense fallback={null}><BetaFeedback /></Suspense></div>
       <nav className="site-footer-links" aria-label={t("Help and legal")}>
-        <div><h2>{t("Get started")}</h2><Link href="/guide">{t("Guided test drive")}</Link><Link href="/help">{t("Help")}</Link></div>
+        <div><h2>{t("Get started")}</h2><Link href="/guide">{t("Guided test drive")}</Link><Link href="/help">{t("Help")}</Link><Link href="/how-accurate">{t("How accurate is TrackCal?")}</Link><Link href="/beta">{t("Become a beta tester")}</Link></div>
         <div><h2>{t("Legal")}</h2><Link href="/privacy">{t("Privacy")}</Link><Link href="/terms">{t("Terms")}</Link><Link href="/credits">{t("Photo credits")}</Link></div>
       </nav>
       <div className="site-footer-prefs"><h2>{t("Preferences")}</h2><LanguagePicker /><ThemeControl /></div>

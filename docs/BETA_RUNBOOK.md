@@ -10,7 +10,7 @@ How to run TrackCal for a small group of invited testers, and what must be true 
 | 2 | HTTPS deployment with the edge Caddyfile (security headers, CSP, `/internal/*`) | Config ready, not deployed | You |
 | 3 | Production secrets in a secret store (DB, `APP_SECRET_KEY`, OpenRouter, VAPID, `TICK_SECRET`, Razorpay) | `.env` on this machine only | You |
 | 4 | Rotate the OpenRouter key that was pasted in chat | Not done | You |
-| 5 | Database backups + a restore drill on the deployed database | Drill done locally in Phase 1 only | You |
+| 5 | Database backups + a restore drill on the deployed database | Script ready (`scripts/backup_db.py`); drill passed on the test database on 11 Dec 2026 (129 tables, 312,100 rows) | You: schedule it on the server |
 | 6 | Daily jobs scheduled: `scripts/maintain_security.py` (retention), `account-purge`; tick every minute if push is on | Scripts ready | You |
 | 7 | Operator identity, support contact and hosting region on the privacy page and terms | Placeholders | You |
 | 8 | AI provider choice for real users: free OpenRouter models may log or train on prompts (KI-07) | Decision pending | You |
@@ -27,6 +27,32 @@ How to run TrackCal for a small group of invited testers, and what must be true 
 | everything else | off | Not built yet |
 
 Each flag is a kill switch: `FEATURE_<NAME>=false` (or the `feature_flags` row) turns a module off without a deploy.
+
+## Backups and the restore drill (Phase 20)
+
+```
+cd backend
+python scripts/backup_db.py                    # daily: dump + .sha256 + manifest (+ uploads), keeps the newest 14
+python scripts/backup_db.py --restore-check    # monthly: load the newest into a scratch database, compare every table, drop it
+```
+- `BACKUP_DIR` (default `runtime/backups`) holds the files. Copy them **off the machine** (encrypted storage) every day.
+- The drill needs a MySQL user that can create a database. The app user cannot, so set `RESTORE_DB_HOST`, `RESTORE_DB_PORT`,
+  `RESTORE_DB_USER`, `RESTORE_DB_PASSWORD` (empty is allowed) for a separate server; `RESTORE_DB_NAME` defaults to
+  `<db>_restore_check`. It refuses to load into the live database.
+- Schedule both (cron or Task Scheduler). The launch room and `scripts/release_preflight.py` turn red without a backup
+  from the last 26 hours or a passing drill from the last 31 days.
+
+## Finding the 50 testers (Phase 20)
+
+1. Share **/beta** (also linked in the footer and from **/how-accurate**). People give name, email, country, phone,
+   what they would test and consent to be emailed.
+2. On **/launch** (site admins), choose **Invite** or **Decline**. Invite makes a single-use code valid for 30 days and
+   emails it; if email is not set up the code is shown once to copy. Declined people are never told.
+3. The launch room counts testers who **joined** (used their code) against the target of 50, and shows the phone mix.
+4. Ratings: after a week, three days of meals and no recent answer, Today asks "How is TrackCal for you so far?". Notes
+   appear in the launch room. On Android every answer gets the same Google Play link (no review gating).
+5. Crashes from browsers and the server appear in the launch room, grouped, with personal data removed. Mark them fixed
+   when a fix ships; a repeat reopens them.
 
 ## Inviting testers
 

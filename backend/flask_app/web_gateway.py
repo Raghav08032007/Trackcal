@@ -586,6 +586,29 @@ GLUCOSE = [('GET', r'summary'), ('POST', r'readings'), ('DELETE', r'readings/[0-
            ('DELETE', r'sources/(manual|libreview|dexcom|csv)'), ('POST', r'meals/[0-9a-f-]{36}/time')]
 
 
+LAUNCH_PUBLIC = [('POST', r'beta'), ('POST', r'errors'), ('GET', r'accuracy')]
+LAUNCH = [('GET', r'rating-prompt'), ('POST', r'ratings'), ('GET', r'ratings'), ('GET', r'beta'), ('POST', r'beta/[0-9a-f-]{36}'),
+          ('GET', r'errors'), ('POST', r'errors/[0-9a-f]{64}/resolve'), ('GET', r'room')]
+
+
+@bp.route('/launch/<path:path>', methods=['GET', 'POST'])
+def launch_routes(path):
+    """Launch (routers/launch.py, Phase 20). Applying to the beta, reporting a crash and the accuracy figures need no sign-in."""
+    method = request.method
+    public = any(m == method and re.fullmatch(p, path) for m, p in LAUNCH_PUBLIC)
+    if not public and not any(m == method and re.fullmatch(p, path) for m, p in LAUNCH): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(20_000, (msg('That is too long.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        query = '?' + urlencode({k: request.args[k] for k in ('days',) if k in request.args}) if method == 'GET' and 'days' in request.args else ''
+        return forward(api(method, '/launch/' + path + query, body=body) if public else authenticated(method, '/launch/' + path + query, body))
+    except Exception:
+        return error(msg('This is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
 @bp.route('/glucose/<path:path>', methods=['GET', 'POST', 'DELETE'])
 def glucose_routes(path):
     """Glucose and meals (routers/glucose.py, Phase 19), signed in only."""

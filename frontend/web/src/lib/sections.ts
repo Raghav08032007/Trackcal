@@ -63,10 +63,10 @@ export const SECTIONS: Section[] = [
         { href: "/sleep", title: "Sleep and readiness", text: "Your sleep score, today's readiness and a smart alarm.", icon: BedDouble } ] } ] },
   { id: "play", label: "Play", href: "/play", icon: Sparkles,
     pages: [["/play", "Quests"], ["/communities", "Community"], ["/feed", "Feed"], ["/events", "Events"], ["/challenges", "Challenges"]],
-    also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy"] },
+    also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy", "/launch"] },
   { id: "me", label: "Me", href: "/me", icon: UserRound,
     pages: [["/me", "Overview"], ["/progress", "Progress"], ["/account", "Account"], ["/health", "My report"], ["/routine", "Reminders"]],
-    also: ["/medicine", "/glucose", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
+    also: ["/medicine", "/glucose", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/how-accurate", "/beta", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
     groups: [
       { title: "You", items: [
         { href: "/account", title: "Account and profile", text: "Your name, password and what's saved to your account.", icon: UserRound },
@@ -105,7 +105,7 @@ export function sectionFor(path: string): Section | null {
 export function pageTitle(path: string): string | null {
   for (const s of SECTIONS) for (const g of s.groups ?? []) for (const d of g.items) if (d.href === path) return d.title;
   const named: Record<string, string> = { "/coach": "Coach", "/journal": "On this device", "/workouts/holds": "Holds", "/premium": "Premium", "/invoice": "Invoice", "/help": "Help",
-    "/guide": "Test drive", "/terms": "Terms", "/credits": "Photo credits", "/body-preview": "Body preview", "/design": "Design", "/moderation": "Moderation", "/accuracy": "Accuracy", "/coach/clients": "Your clients",
+    "/guide": "Test drive", "/terms": "Terms", "/credits": "Photo credits", "/body-preview": "Body preview", "/design": "Design", "/moderation": "Moderation", "/accuracy": "Accuracy", "/launch": "Launch room", "/how-accurate": "How accurate is TrackCal?", "/beta": "Become a beta tester", "/coach/clients": "Your clients",
     "/expert": "Expert", "/experts/sessions": "My sessions", "/experts/chat": "Messages", "/experts/studio": "For experts", "/experts/admin": "Experts desk",
     "/family/join": "Join a family", "/family/code": "Sign in with a code" };
   return named[path] ?? null;

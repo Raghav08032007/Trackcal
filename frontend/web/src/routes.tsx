@@ -4,6 +4,7 @@ import { createBrowserRouter, isRouteErrorResponse, useRouteError, type RouteObj
 import { RootLayout } from "@/app/root-layout";
 import { Link } from "@/lib/navigation";
 import { msg, t, subscribe } from "@/lib/i18n";
+import { reportError } from "@/lib/launch";
 
 const DEFAULT_TITLE = msg("TrackCal — Food & Nutrition Journal");
 type PageModule = { default: ComponentType; metadata?: { title?: string } };
@@ -47,6 +48,9 @@ const pages: Record<string, () => Promise<PageModule>> = {
   "/u/:handle": () => import("@/app/profile/page"),
   "/moderation": () => import("@/app/moderation/page"),
   "/accuracy": () => import("@/app/accuracy/page"),
+  "/launch": () => import("@/app/launch/page"),
+  "/how-accurate": () => import("@/app/how-accurate/page"),
+  "/beta": () => import("@/app/beta/page"),
   "/communities": () => import("@/app/communities/page"),
   "/credits": () => import("@/app/credits/page"),
   "/events": () => import("@/app/events/page"),
@@ -126,7 +130,7 @@ function RouteError() {
   // shows the page being opened, so reload once to get the new version there; if that already happened, offer a retry.
   const reload = !missing && !offline && chunkFailed(error) && (() => { try { return !sessionStorage.getItem(RELOADED); } catch { return false; } })();
   useEffect(() => { if (!reload) return; try { sessionStorage.setItem(RELOADED, "1"); } catch { /* storage off */ } window.location.reload(); }, [reload]);
-  useEffect(() => { if (!missing && !reload) console.error("Page failed:", error); }, [error, missing, reload]);
+  useEffect(() => { if (!missing && !reload && !offline) { console.error("Page failed:", error); reportError(error); } }, [error, missing, reload, offline]);
   if (missing) return <NotFound />;
   if (reload) return <main className="account-loading" aria-busy="true">{t("Loading…")}</main>;
   return <main className="account-page"><section className="account-card route-error" role="alert"><h1>{offline ? t("You're offline") : t("This page didn't open")}</h1>

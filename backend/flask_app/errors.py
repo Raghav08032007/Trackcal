@@ -40,6 +40,25 @@ def _respond(status, detail, headers=None):
     return response
 
 
+def _remember(error):
+    """Group the crash in error_reports for the launch room (Phase 20). Only the error's type, the route pattern and the code
+    location are kept: never the message, which can carry the values that were being saved."""
+    try:
+        import traceback
+        from flask import request
+        import database
+        from services import launch
+        frames = traceback.extract_tb(error.__traceback__)
+        ours = [f for f in frames if 'site-packages' not in f.filename and '.venv' not in f.filename] or frames
+        at = f'{ours[-1].filename.replace(chr(92), "/").rsplit("/backend/", 1)[-1]}:{ours[-1].lineno} {ours[-1].name}' if ours else ''
+        stack = '\n'.join(f'{f.filename.replace(chr(92), "/").rsplit("/backend/", 1)[-1]}:{f.lineno} {f.name}' for f in ours[-8:])
+        rule = request.url_rule.rule if request.url_rule else request.path
+        with database.SessionLocal() as db:
+            launch.record_error(db, 'server', type(error).__name__, at, f'{request.method} {rule}', stack)
+    except Exception:  # monitoring must never turn one error into two
+        logger.warning(json.dumps({'event': 'error_report_failed'}))
+
+
 def register(app):
     @app.errorhandler(ApiError)
     def api_error(error):
@@ -64,6 +83,7 @@ def register(app):
     def unexpected(error):
         request_id = str(uuid.uuid4())
         logger.error(json.dumps({'event': 'request_failed', 'request_id': request_id, 'exception_type': type(error).__name__}))
+        _remember(error)
         from services.i18n import tr
         response = jsonify({'detail': tr('An unexpected error occurred. Please contact support with the request ID.'), 'request_id': request_id})
         response.status_code = 500

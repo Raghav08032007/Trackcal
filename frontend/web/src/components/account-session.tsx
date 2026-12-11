@@ -28,7 +28,7 @@ export function AccountSession({ children }: { children: React.ReactNode }) {
   return <Session.Provider value={{ ...session, reload }}>{children}</Session.Provider>;
 }
 // Pages that work without an account stay open during an outage.
-const OPEN_DURING_OUTAGE = ["/journal", "/offline", "/help", "/guide", "/privacy", "/terms", "/credits"];
+const OPEN_DURING_OUTAGE = ["/journal", "/offline", "/help", "/guide", "/privacy", "/terms", "/credits", "/how-accurate"];
 export function AccountUnavailable({ children }: { children: React.ReactNode }) {
   const { unavailable, reload } = useAccount(), path = usePathname();
   const [trying, setTrying] = useState(false);

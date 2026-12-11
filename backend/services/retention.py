@@ -26,5 +26,7 @@ def apply(db, now=None):
     delete('scheduled_notifications', db.query(models.ScheduledNotification).filter(models.ScheduledNotification.status.in_(('sent', 'skipped', 'failed')), models.ScheduledNotification.scheduled_for_utc < now - timedelta(days=90)))
     delete('notification_events', db.query(models.NotificationEvent).filter(models.NotificationEvent.created_at < now - timedelta(days=400)))
     delete('food_search_history', db.query(models.FoodSearchHistory).filter(models.FoodSearchHistory.updated_at < now - timedelta(days=180)))
+    delete('error_reports', db.query(models.ErrorReport).filter(models.ErrorReport.last_seen < now - timedelta(days=90)))          # Phase 20
+    delete('beta_applications', db.query(models.BetaApplication).filter(models.BetaApplication.decided_at < now - timedelta(days=180)))  # after a decision
     db.commit()
     return counts

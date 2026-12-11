@@ -1928,3 +1928,50 @@ class FamilyCode(Base):
     created_by = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     expires_at = Column(DateTime, nullable=False)
     used_at = Column(DateTime, nullable=True)
+
+
+# ── Launch (Phase 20): ratings, beta applications, error reports ─────────────────────────────────────────────────────
+
+class AppRating(Base):
+    """One answer to "How is TrackCal for you?": 1-5 stars and an optional note, or a "later" (stars empty) that pauses asking."""
+    __tablename__ = 'app_ratings'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    stars = Column(Integer, nullable=True)
+    comment = Column(String(1000), nullable=True)
+    platform = Column(String(12), nullable=False, default='web')   # web | android
+    created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+
+
+class BetaApplication(Base):
+    """Someone asking to test TrackCal before launch. Approving one makes an invite code and sends it (or shows it to copy)."""
+    __tablename__ = 'beta_applications'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    email = Column(String(254), nullable=False, unique=True)
+    name = Column(String(80), nullable=False)
+    country = Column(String(2), nullable=False)
+    phone = Column(String(12), nullable=False)          # android | iphone | both | none
+    interests = Column(JSON, nullable=False, default=list)
+    language = Column(String(8), nullable=False, default='en')
+    note = Column(String(500), nullable=True)
+    status = Column(String(10), nullable=False, default='waiting')   # waiting | invited | declined
+    invite_hash = Column(CHAR(64), nullable=True)       # the invite code made for them, to see when it is used
+    created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+    decided_at = Column(DateTime, nullable=True)
+
+
+class ErrorReport(Base):
+    """A crash or unexpected error, grouped by fingerprint so a repeat adds to the count. No personal data: no user id,
+    no request body, no email; messages are scrubbed of emails, long numbers and tokens before they are stored."""
+    __tablename__ = 'error_reports'
+    fingerprint = Column(CHAR(64), primary_key=True)
+    source = Column(String(8), nullable=False)          # web | server
+    kind = Column(String(80), nullable=False)
+    message = Column(String(300), nullable=False)
+    where = Column(String(200), nullable=False)
+    stack = Column(Text, nullable=True)
+    release = Column(String(40), nullable=True)
+    count = Column(Integer, nullable=False, default=1)
+    first_seen = Column(DateTime, nullable=False, default=utcnow)
+    last_seen = Column(DateTime, nullable=False, default=utcnow, index=True)
+    resolved = Column(Boolean, nullable=False, default=False)

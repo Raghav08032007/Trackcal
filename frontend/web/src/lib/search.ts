@@ -41,6 +41,8 @@ const WORDS: Record<string, string> = {
   "/help": "help how faq support question",
   "/guide": "tour test drive tutorial start",
   "/privacy": "privacy data delete export personal information",
+  "/how-accurate": "accuracy accurate scores measured benchmark trust how good",
+  "/beta": "beta tester test early access invite join",
   "/play": "quests game points xp companion rewards play",
   "/challenges": "challenge challenges competition goal",
   "/feed": "feed friends kudos posts social following",
