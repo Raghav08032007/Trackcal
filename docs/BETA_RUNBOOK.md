@@ -8,7 +8,7 @@ How to run TrackCal for a small group of invited testers, and what must be true 
 |---|---|---|---|
 | 1 | Off-machine copy of the code (private remote, e.g. GitHub private repo) | **Missing**: all work is local commits (KI-00) | You |
 | 2 | HTTPS deployment with the edge Caddyfile (security headers, CSP, `/internal/*`) | Config ready, not deployed | You |
-| 3 | Production secrets in a secret store (DB, `APP_SECRET_KEY`, OpenRouter, VAPID, `TICK_SECRET`, Razorpay) | `.env` on this machine only | You |
+| 3 | Production secrets in a secret store (DB, `APP_SECRET_KEY`, `CYCLE_DATA_KEY` (backed up with the database: without it, cycle records can't be read), OpenRouter, VAPID, `TICK_SECRET`, Razorpay) | `.env` on this machine only | You |
 | 4 | Rotate the OpenRouter key that was pasted in chat | Not done | You |
 | 5 | Database backups + a restore drill on the deployed database | Script ready (`scripts/backup_db.py`); drill passed on the test database on 11 Dec 2026 (129 tables, 312,100 rows) | You: schedule it on the server |
 | 6 | Daily jobs scheduled: `scripts/maintain_security.py` (retention), `account-purge`; tick every minute if push is on | Scripts ready | You |

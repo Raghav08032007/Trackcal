@@ -73,6 +73,9 @@ export const RECORD: Measure[] = [
     sample: msg("20 reports in six layouts, 126 values"), kind: "sample", date: "2026-12-05", source: "docs/LAB-ACCURACY.md" },
   { id: "glucose", area: msg("Glucose after meals"), what: msg("A meal's rise within 15 mg/dL of the true rise"), result: "98–99%", target: "95%", meets: true,
     sample: msg("14 days × 5 people × 2 sensors, 507 meals"), kind: "simulated", date: "2026-12-11", source: "docs/GLUCOSE-ACCURACY.md" },
+  { id: "cycle", area: msg("Period predictions"), what: msg("Next period within ±2 days for regular cycles, from 3 months of logs"), result: "75%", target: "85%", meets: false,
+    sample: msg("1,000 simulated people, logged the way people really log"), kind: "simulated", date: "2026-12-12", weak: msg("Irregular cycles: 30% within ±2 days."),
+    source: "docs/CYCLE-ACCURACY.md" },
   { id: "gps", area: msg("GPS distance"), what: msg("Distance of a run or walk"), result: "1% · 3.5%", target: "3%", meets: false,
     sample: msg("A steady 5 km and a winding city route, with GPS noise"), kind: "simulated", date: "2026-12-03", weak: msg("Winding city streets with tall buildings."),
     source: "docs/PHASE_PLAN.md (Phase 12)" },
@@ -80,7 +83,8 @@ export const RECORD: Measure[] = [
 
 /** What has not been measured with real people yet: said plainly on the page. */
 export const NOT_YET: string[] = [msg("Rep counting with real people on camera (volunteer recordings)"), msg("200 barcode scans on real phones"),
-  msg("Two weeks with a real glucose sensor"), msg("20 real blood reports, names blacked out"), msg("Distance against a reference watch on real runs")];
+  msg("Two weeks with a real glucose sensor"), msg("20 real blood reports, names blacked out"), msg("Distance against a reference watch on real runs"),
+  msg("Three months of real cycles from volunteers")];
 
 export type LiveArea = { area: "food_photo" | "camera_reps" | "barcode_coverage"; enough: boolean; samples: number; kept_unchanged?: number; within_target?: number;
   median_abs_error_pct?: number; within_one_rep?: number; found?: number };

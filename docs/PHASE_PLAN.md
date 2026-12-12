@@ -184,6 +184,29 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 21 progress (12 December 2026): cycle tracking
+
+| Done | Measured |
+|---|---|
+| **Cycle** (/cycle, in Me): log a day's flow (spotting to heavy), 16 symptoms, 8 moods, ovulation (LH) and pregnancy tests, waking temperature and a note, from a 6-week calendar or "Log today". A ring shows the cycle day and phase; the calendar marks logged, expected and fertile days and ovulation | End to end on a phone: set-up → two earlier periods → today logged → forecast and tips |
+| **Predictions**: next period with a ±2 to ±7 day range, ovulation and the fertile window. It learns the person's own luteal length from LH tests, counts a missed log as two cycles, rolls a late period forward and says when cycles look irregular. No fertile window with hormonal contraception | Regular cycles, 3 months of history: **75% within ±2 days (target 85%: not met)**, 89% within ±3 days. 6 months: 79%. Simple counting gets 54–62%. A perfect estimate from 3 cycles would reach about 80% in this simulated group (docs/CYCLE-ACCURACY.md) |
+| **Training and food ideas for each phase** (period, follicular, fertile, luteal), always "go by how you feel" | Draft wording; needs medical review |
+| **Pregnancy mode** (due date from the last period or typed in; week, trimester, days left), **after birth** (weeks since birth, recovery stage, breastfeeding) and **perimenopause** (days since the last period, big changes in cycle length, hot flushes, night sweats and poor sleep in the last 30 days), each with its own movement and food tips | Unit tests for each mode, plus switching between them |
+| **Health notices**: short or long cycles, no period for 90 days, heavy or long bleeding, bleeding after menopause, warning signs in pregnancy and after birth, bleeding in pregnancy (shown as urgent), a positive pregnancy test | 9 notices, each tested |
+| **Partner sharing**: the owner ticks what to share (next period, fertile window, phase, today's mood) and makes a single-use code valid for 7 days. The partner enters it on /cycle/partner, with no cycle of their own needed, and sees only those parts, never symptoms, notes or tests. Paused in pregnancy and after birth. Either side can stop | End to end: Ravi saw "Next period" and "Fertile window" only; the same code used again was refused |
+| **Privacy**: every entry and setting is encrypted (AES-GCM, a key for each person). An optional 4–8 digit PIN locks the pages, with 5 tries then the account password. "Hide" removes cycle tracking from Today, search and the Me page on that phone; erase is one button. Children get period tracking only. In the data export, erased with the account, never used for ads | End to end: the stored rows contain no plain words; the locked page showed only the PIN screen and a wrong PIN was refused (the API's 423 is checked in unit tests); the hidden card stayed away |
+| **Today card** (cycle day, phase, days to the next period). It asks the server only on phones where cycle tracking was set up, and never when hidden or locked | Web tests |
+| All texts in 16 languages on the web and 9 on the server (drafts); a privacy page section; `CYCLE_DATA_KEY` in the release preflight; security review (docs/SECURITY_REVIEW.md, Phase 21 section) | Translation tests |
+
+Tests: backend 1,548 passed (21 new for sealing, the PIN, forecasts, modes, notices, minors, sharing, export and erase, the gateway and the benchmark); web 1,208 passed (11 new). The end to end ran on the production build against the test API at 390 px, on the desktop, and in Arabic dark mode: no page errors, no policy refusals, no sideways scrolling. It also led to three fixes: a code box on the partner page (someone who doesn't track a cycle could not enter a code before), the hide switch now ticks at once, and the calendar keeps a sensible size on wide screens. Screenshots are in docs/p21-*.png.
+
+**Still to do (owner):**
+- Apply migrations 0043, 0044 and 0045 to the dev database.
+- Set `CYCLE_DATA_KEY` (random, at least 32 characters, not the same as APP_SECRET_KEY) in `.env` / `.env.production`, and back it up with the database backups. Without it, sealed cycle records can't be read again.
+- Medical review of the notices, the phase tips and the pregnancy and after-birth tips.
+- The real test: 3 months of cycles from volunteers with regular cycles. Also confirm the FedCycleData licence before testing against it.
+- Carried over from Phase 20: react-router 8.5.4, SMTP and HTTPS, backup scheduling, 50 testers, legal review and ICMR-NIN.
+
 ## Phase 20 progress (11 December 2026): reviews, a public accuracy record and launch checks
 
 | Done | Measured |

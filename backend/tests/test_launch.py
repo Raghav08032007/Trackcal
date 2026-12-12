@@ -220,6 +220,8 @@ def test_release_preflight_checks_backups_and_the_restore_drill(monkeypatch, tmp
     monkeypatch.setenv('FEATURE_CLOSED_BETA', '1')
     got = status()
     assert got['recent_backup'] == got['closed_beta_flag'] == 'pass' and got['restore_drill'] == 'blocked'   # a failed drill is not a drill
+    monkeypatch.setenv('CYCLE_DATA_KEY', 'x' * 40)
+    assert {r['check']: r['status'] for r in inspect_configuration()['checks']}['cycle_data_key'] == 'pass'   # Phase 21
     (tmp_path / 'last-restore-check.json').write_text(_json.dumps({'ok': True}))
     assert status()['restore_drill'] == 'pass'
     old = _time.time() - 2 * 86400

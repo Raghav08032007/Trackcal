@@ -19,6 +19,50 @@ This is an implementation review and dependency scan, not independent penetratio
 
 Audit JSON is in ignored `backend/runtime/security-audit-final.json`; no keys or submitted meals are included. The installed-environment audit does not certify future Linux image transitive dependencies. Scan the built container and its OS packages on the actual deployment host before release. Re-run advisories after dependency changes.
 
+## Phase 21 cycle tracking review — 12 December 2026
+
+Scope: `/api/cycle/*` (records, settings, PIN, partner sharing, erase). Cycle and fertility data is special-category health data, so it gets more protection than the rest of the app. This is a code review plus automated tests (`tests/test_cycle.py`, 21 tests), not a penetration test.
+
+**Encryption at rest:**
+- Every day's entry (flow, symptoms, mood, tests, temperature, note) and the cycle settings (mode, due date, birth date, contraception, goal) are sealed with AES-256-GCM before storing.
+- The key is derived per person with HKDF-SHA256 from `CYCLE_DATA_KEY`, and the person's id is bound in as associated data. A sealed row copied to another account will not open.
+- The database shows only that a date has an entry, never what it is. The end-to-end test checks the stored rows for plain words.
+- **This protects against a stolen database or backup. It does not protect against someone who has both the database and the server's key.** Staff with server access could read the data, so access to the key must be limited.
+- `CYCLE_DATA_KEY` falls back to a value derived from `APP_SECRET_KEY` so existing deployments keep working. The release preflight fails until a separate key of at least 32 characters is set.
+- **Back the key up with the database backups.** Without it, sealed records cannot be read again. Rotating it needs a re-seal script, which is not written yet.
+
+**PIN (for a shared phone):**
+- 4–8 digits, stored with PBKDF2-SHA256 at 200,000 rounds.
+- While a PIN is set, every cycle request except the unlock needs an `X-Cycle-Unlock` token. Without one the API returns 423 and nothing else.
+- The token is an HMAC bound to the person and the current PIN hash: changing or removing the PIN ends every token. It lasts 15 minutes and is kept in the tab's session storage only.
+- After 5 wrong PINs the PIN locks. It can then be removed only with the account password, or the data can be erased. Unlock attempts are also limited to 20 an hour.
+- A 4-digit PIN is a privacy screen, not strong authentication. The account sign-in remains the real protection.
+
+**Partner sharing:**
+- Codes are random, single use, valid for 7 days and stored only as a hash. Accepting a code is limited to 10 tries an hour; at most 5 shares per owner.
+- Adults only, on both sides.
+- The partner view returns only the parts the owner ticked (next period, fertile window, phase, mood). It never returns symptoms, notes, tests or pregnancy details.
+- It shows nothing while the owner is in pregnancy or postpartum mode.
+- Either side can end a share at any time.
+
+**Children:**
+- Period tracking only.
+- The server forces cycle mode and the "just track" goal. No fertility goal, no pregnancy mode, no sharing.
+
+**Other protections:**
+- Request bodies are capped at 4,000 bytes; every value is checked and length-limited.
+- Every response carries `Cache-Control: no-store`.
+- Rate limits on logging, PIN changes, sharing and erasing.
+- Cycle data is never used for ads or the AI features.
+- It is in the data export (unsealed for the person themselves) and is erased with the account.
+- "Erase my cycle data" asks for confirmation (the API needs `{"confirm": "DELETE"}`) and also removes the PIN and all shares.
+
+**Before launch:**
+- Set and back up `CYCLE_DATA_KEY` (the preflight checks it).
+- Medical review of the health notices' wording.
+- Decide the retention policy if someone stops using cycle tracking. Today, records stay until the person erases them or their account.
+- Check cycle-data rules for each launch country (for example, US state health-data laws).
+
 ## Phase 20 launch review — 11 December 2026
 
 Scope: the new public and team endpoints (`/api/launch/*`), crash reporting, backups and the restore drill, and a fresh dependency scan. This is still a code review plus automated tests, not an independent penetration test.

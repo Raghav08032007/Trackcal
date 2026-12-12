@@ -74,6 +74,8 @@ const pages: Record<string, () => Promise<PageModule>> = {
   "/design": () => import("@/app/design/page"),
   "/health": () => import("@/app/health/page"),
   "/glucose": () => import("@/app/glucose/page"),
+  "/cycle": () => import("@/app/cycle/page"),
+  "/cycle/partner": () => import("@/app/cycle/partner/page"),
   "/medicine": () => import("@/app/medicine/page"),
   "/habits": () => import("@/app/habits/page"),
   "/sleep": () => import("@/app/sleep/page"),

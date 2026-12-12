@@ -205,6 +205,7 @@ def export_data(user: models.User = Depends(get_current_active_user), db: Sessio
             "reviewed_meals": [row(meal) for meal in db.query(models.AdventureMeal).filter_by(user_id=user.id).all()],
             "game_sessions": [{"id":game.id,"expires_at":game.expires_at,"completed":game.completed,"attempts":game.attempts} for game in db.query(models.GameSession).filter_by(user_id=user.id).all()],
         },
+        "cycle": __import__('services.cycle', fromlist=['export']).export(db, user),   # unsealed: the person's own copy (Phase 21)
         "account_records": {name: [row(item, omit) for item in db.query(model).filter(getattr(model, column) == user.id).all()] for name, model, omit, column in ((*entry, "user_id")[:4] for entry in ACCOUNT_RECORDS)},
         "note": "Nutrition and optional adventure data export. Uploaded image files are referenced by ID and are not embedded.",
     }
@@ -285,7 +286,7 @@ EXPORTED_TABLES = {
     'food_favorites', 'food_search_history', 'workout_blueprints', 'workout_sessions', 'personalization_profiles',
     'wellness_measurements', 'daily_wellness', 'workout_entries', 'training_libraries', 'workspace_entries', 'safety_acknowledgements', 'pain_checkins', 'daily_task_marks', 'activity_plans', 'recommendation_history', 'reminder_deliveries', 'activity_reward_events',
     'user_achievements', 'character_unlocks', 'character_customizations', 'streak_records', 'adventure_profiles',
-    'reward_events', 'adventure_meals', 'game_sessions', *(entry[1].__tablename__ for entry in ACCOUNT_RECORDS),
+    'reward_events', 'adventure_meals', 'game_sessions', 'cycle_profiles', 'cycle_days', 'cycle_shares', *(entry[1].__tablename__ for entry in ACCOUNT_RECORDS),
 }
 EXPORT_EXCLUDED = {
     'account_action_tokens': 'one-time recovery and verification token digests (secrets, short-lived)',

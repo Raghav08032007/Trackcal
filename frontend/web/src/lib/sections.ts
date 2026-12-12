@@ -1,7 +1,7 @@
 // The app's structure in one place: five sections, each with a few main pages (shown as the section's page links)
 // and, for Food, Move and Me, an overview page with every destination in clear groups. Every page belongs to a
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
-import { Activity, BookOpen, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
+import { Activity, BookOpen, CalendarHeart, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
   BadgeCheck, BedDouble, Users, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, Route, Flame, Target, Smartphone, type LucideIcon } from "lucide-react";
 
@@ -66,12 +66,13 @@ export const SECTIONS: Section[] = [
     also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy", "/launch"] },
   { id: "me", label: "Me", href: "/me", icon: UserRound,
     pages: [["/me", "Overview"], ["/progress", "Progress"], ["/account", "Account"], ["/health", "My report"], ["/routine", "Reminders"]],
-    also: ["/medicine", "/glucose", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/how-accurate", "/beta", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
+    also: ["/medicine", "/glucose", "/cycle", "/cycle/partner", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/how-accurate", "/beta", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
     groups: [
       { title: "You", items: [
         { href: "/account", title: "Account and profile", text: "Your name, password and what's saved to your account.", icon: UserRound },
         { href: "/health", title: "My report", text: "Your blood report, turned into food and exercise advice.", icon: FileHeart },
         { href: "/glucose", title: "Glucose and meals", text: "Readings from your sensor or meter next to your meals: see which foods spike you.", icon: Activity },
+        { href: "/cycle", title: "Cycle", text: "Periods, symptoms and mood; your next period, fertile window and ideas for each phase. Private, with an optional PIN.", icon: CalendarHeart },
         { href: "/medicine", title: "Weight-loss medicine", text: "Doses, side effects and keeping muscle on Ozempic, Wegovy, Mounjaro and similar.", icon: Pill },
         { href: "/family", title: "Family", text: "Up to 5 people: Premium on one plan, a shared shopping list, the week's meals and safe child profiles.", icon: Users },
         { href: "/experts", title: "Coaches and dietitians", text: "Book a real expert whose qualifications we've checked. Chat, and share your progress if you choose.", icon: BadgeCheck },

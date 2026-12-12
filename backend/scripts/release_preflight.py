@@ -44,6 +44,8 @@ def inspect_configuration():
     migration=Path(__file__).resolve().parents[1]/"alembic"/"versions"/"0044_launch.py"
     add("error_monitoring",migration.is_file(),"Apply migration 0044 so crash reports, ratings and beta applications are stored.")
     add("closed_beta_flag",os.getenv("FEATURE_CLOSED_BETA","").lower() in ("1","true","on","yes"),"Set FEATURE_CLOSED_BETA=1 (or turn closed_beta on in the launch room) until public launch.")
+    cycle_key=os.getenv("CYCLE_DATA_KEY","")
+    add("cycle_data_key",len(cycle_key)>=32 and cycle_key!=os.getenv("APP_SECRET_KEY"),"Set CYCLE_DATA_KEY (32+ random characters, not the APP_SECRET_KEY) and store a copy offline: losing it makes cycle records unreadable.")
     return {"scope":"configuration_only","configuration_passed":all(row["status"]=="pass" for row in checks),
             "launch_ready":False,"checks":checks,"required_runtime_evidence":[
                 "HTTPS/session and real email-delivery smoke tests",

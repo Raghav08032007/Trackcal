@@ -2,6 +2,7 @@ import { msg, localized } from "./i18n";
 // What "search everything" can find without a connection: every page (by name and by everyday words) and quick actions.
 // Foods and your workouts are added from the server by the search panel.
 import { SECTIONS } from "@/lib/sections";
+import { hiddenHere } from "@/lib/cycle";
 
 export type Hit = { kind: "page" | "action" | "food" | "workout"; id: string; title: string; detail: string; href?: string; action?: "water" | "quick-add" };
 
@@ -31,6 +32,7 @@ const WORDS: Record<string, string> = {
   "/plan": "7 day plan weekly schedule injury safe week",
   "/recovery": "recovery rest sore soreness muscle ready",
   "/account": "account profile password email name sign out logout",
+  "/cycle": "cycle period menstrual menstruation pms ovulation fertile fertility pregnancy postpartum perimenopause menopause flo",
   "/glucose": "glucose sugar spike cgm sensor libre dexcom meter blood sugar meals diabetes time in range",
   "/health": "blood test report lab medical doctor cholesterol sugar diabetes thyroid haemoglobin hemoglobin",
   "/progress": "progress weight habits chart trend streak stats graph",
@@ -57,6 +59,7 @@ export function pageEntries(): Entry[] {
   const seen = new Map<string, Entry>();
   for (const s of SECTIONS) for (const g of s.groups ?? []) for (const d of g.items) if (!seen.has(d.href)) seen.set(d.href, { title: d.title, detail: `${s.label} · ${d.text}`, href: d.href });
   for (const s of SECTIONS) for (const [href, label] of s.pages) if (!seen.has(href)) seen.set(href, { title: href === s.href && label === "Overview" ? s.label : label, detail: s.label, href });
+  if (hiddenHere()) seen.delete("/cycle");   // cycle tracking hidden on this device (Phase 21)
   return [...seen.values()];
 }
 

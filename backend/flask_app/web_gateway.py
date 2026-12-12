@@ -58,6 +58,7 @@ def api(method, path, token=None, body=None, form=None):
     headers = {'Authorization': f'Bearer {token}'} if token else {}
     if request.headers.get('User-Agent'): headers['User-Agent'] = request.headers['User-Agent'][:200]  # labels push devices
     if request.headers.get('Accept-Language'): headers['Accept-Language'] = request.headers['Accept-Language'][:200]  # answers in the person's language
+    if request.headers.get('X-Cycle-Unlock'): headers['X-Cycle-Unlock'] = request.headers['X-Cycle-Unlock'][:80]  # the cycle PIN's 15-minute token
     kwargs = {'json': body} if body is not None else {'data': form} if form is not None else {}
     response = current_app.test_client().open('/api/v1' + path, method=method, headers=headers,
                                               environ_base={'REMOTE_ADDR': request.remote_addr or '127.0.0.1'}, **kwargs)
@@ -624,6 +625,31 @@ def glucose_routes(path):
         return forward(authenticated(method, '/glucose/' + path + query, body))
     except Exception:
         return error(msg('Glucose is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
+CYCLE_ID = r'[0-9a-f-]{36}'
+CYCLE = [('GET', r''), ('POST', r'settings'), ('POST', r'days/\d{4}-\d{2}-\d{2}'), ('POST', r'pin'), ('POST', r'pin/remove'),
+         ('POST', r'unlock'), ('POST', r'hidden'), ('GET', r'shares'), ('POST', r'shares'), ('POST', r'shares/accept'),
+         ('DELETE', r'shares/' + CYCLE_ID), ('GET', r'partner/' + CYCLE_ID), ('POST', r'erase')]
+
+
+@bp.route('/cycle', defaults={'path': ''}, methods=['GET'])
+@bp.route('/cycle/<path:path>', methods=['GET', 'POST', 'DELETE'])
+def cycle_routes(path):
+    """Cycle tracking (routers/cycle.py, Phase 21), signed in only. Answers are never cached."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in CYCLE): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(4_000, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        response = forward(authenticated(method, '/cycle' + ('/' + path if path else ''), body))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except Exception:
+        return error(msg('Cycle tracking is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
 WATCH = [('POST', r'approve'), ('GET', r'status'), ('DELETE', r'devices/[0-9a-f-]{36}')]

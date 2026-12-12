@@ -1,0 +1,190 @@
+/* Cycle tracking, Phase 21: the hero ring, notices, the month calendar, the log sheet, ideas per phase, patterns,
+   settings, privacy and partner sharing, and the Today card. */
+.cyc-skeleton { height: 360px; border-radius: 24px; }
+.cyc-hero { background: linear-gradient(135deg, #be185d, #e11d48 45%, #f97316); }
+.cyc-hero.is-follicular { background: linear-gradient(135deg, #0f766e, #0891b2 50%, #6366f1); }
+.cyc-hero.is-fertile { background: linear-gradient(135deg, #0d9488, #7c3aed 60%, #db2777); }
+.cyc-hero.is-luteal { background: linear-gradient(135deg, #7c3aed, #a21caf 55%, #e11d48); }
+.cyc-hero.is-pregnancy, .cyc-hero.is-postpartum { background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777); }
+.cyc-hero.is-perimenopause { background: linear-gradient(135deg, #b45309, #db2777 55%, #7c3aed); }
+.cyc-hero.is-partner { background: linear-gradient(135deg, #db2777, #7c3aed); }
+.cyc-hero h1 { text-wrap: balance; }
+.cyc-hero .eyebrow { display: inline-flex; align-items: center; gap: 6px; }
+.cyc-hero-grid { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; }
+.cyc-hero-sub { margin: 4px 0 0; font-weight: 600; opacity: .95; text-wrap: pretty; }
+.cyc-log-btn { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; background: #fff; color: #9f1239; border: 0; font-weight: 750;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .18); transition-property: transform, box-shadow; transition-duration: .15s; }
+.cyc-log-btn:hover { box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
+.cyc-log-btn:active { transform: scale(.96); }
+
+.cyc-ring { width: 148px; height: 148px; transform: rotate(0deg); filter: drop-shadow(0 6px 16px rgb(0 0 0 / .2)); }
+.cyc-ring-track { fill: rgb(255 255 255 / .14); stroke: rgb(255 255 255 / .35); stroke-width: 12; }
+.cyc-ring-arc { fill: none; stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 64px 64px; animation: cyc-draw .9s cubic-bezier(.2, .8, .2, 1) both; }
+.cyc-ring-arc.is-period { stroke: #fecdd3; }
+.cyc-ring-arc.is-fertile { stroke: #5eead4; animation-delay: .15s; }
+.cyc-ring-dot { fill: #fff; stroke: #9f1239; stroke-width: 3; animation: cyc-pop .5s .5s cubic-bezier(.2, .9, .3, 1.4) both; transform-box: fill-box; transform-origin: center; }
+.cyc-ring-label { fill: rgb(255 255 255 / .9); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.cyc-ring-day { fill: #fff; font-size: 32px; font-weight: 850; font-variant-numeric: tabular-nums; }
+
+.cyc-note { padding: 10px 14px; border-radius: 12px; background: #fce7f3; color: #9d174d; font-weight: 650; }
+.cyc-warn { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-weight: 600; text-wrap: pretty; }
+.cyc-warn svg { flex: none; margin-top: 2px; }
+.cyc-notices { display: grid; gap: 8px; margin: 0 0 20px; }
+.cyc-notice { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 14px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+  font-weight: 600; line-height: 1.5; text-wrap: pretty; animation: cyc-in .35s ease-out both; }
+.cyc-notice svg { flex: none; margin-top: 3px; }
+.cyc-notice.is-urgent { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+/* Calendar */
+.cyc-cal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.cyc-cal-head h2 { margin: 0; font-size: 1.2rem; }
+.cyc-cal-nav { display: flex; gap: 6px; }
+.cyc-cal-nav .ds-btn { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; padding: 0; }
+[dir="rtl"] .cyc-cal-nav svg { transform: scaleX(-1); }
+.cyc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin-inline: auto; }
+.cyc-wd { text-align: center; font-size: .78rem; font-weight: 700; color: var(--ds-muted); padding-bottom: 2px; }
+.cyc-day { position: relative; aspect-ratio: 1; min-height: 40px; display: grid; place-items: center; border-radius: 50%; border: 2px solid transparent; background: transparent;
+  color: var(--ds-ink); font-weight: 650; font-size: .95rem; cursor: pointer; transition-property: background-color, transform, border-color; transition-duration: .15s; }
+.cyc-day:hover:not(:disabled) { background: var(--ds-line); }
+.cyc-day:active:not(:disabled) { transform: scale(.94); }
+.cyc-day:disabled { cursor: default; }
+.cyc-day.is-out { opacity: .38; }
+.cyc-day.is-fertile { background: #ccfbf1; color: #115e59; }
+.cyc-day.is-ovulation { background: #ccfbf1; border-color: #0d9488; }
+.cyc-day.is-predicted { border: 2px dashed #f43f5e; color: #be123c; }
+.cyc-day.is-flow { background: #e11d48; color: #fff; }
+.cyc-day.is-flow.is-spotting { background: #fecdd3; color: #9f1239; }
+.cyc-day.is-flow.is-light { background: #fb7185; }
+.cyc-day.is-flow.is-heavy { background: #9f1239; }
+.cyc-day.is-logged::after { content: ""; position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: #7c3aed; }
+.cyc-day.is-flow.is-logged::after { background: #fff; }
+.cyc-day.is-today { box-shadow: 0 0 0 2px var(--ds-surface), 0 0 0 4px #7c3aed; }
+.cyc-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 14px 0 6px; padding: 0; list-style: none; font-size: .85rem; color: var(--ds-muted); }
+.cyc-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.cyc-key { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.cyc-key.is-flow { background: #e11d48; } .cyc-key.is-predicted { border: 2px dashed #f43f5e; } .cyc-key.is-fertile { background: #ccfbf1; border: 1px solid #5eead4; }
+.cyc-key.is-ovulation { background: #ccfbf1; border: 2px solid #0d9488; } .cyc-key.is-logged { width: 6px; height: 6px; background: #7c3aed; margin: 0 4px; }
+
+/* Chips and fields */
+.cyc-field { border: 0; margin: 0 0 14px; padding: 0; }
+.cyc-field legend { font-size: .8rem; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--ds-muted); margin-bottom: 6px; }
+.cyc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cyc-page .ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--ds-line); background: var(--ds-surface);
+  color: var(--ds-ink); font-weight: 650; cursor: pointer; transition-property: background-color, color, border-color, transform; transition-duration: .15s; }
+.cyc-page .ds-chip[aria-pressed="true"] { background: #be185d; border-color: #be185d; color: #fff; }
+.cyc-page .ds-chip:active { transform: scale(.96); }
+.cyc-flow .ds-chip.is-spotting svg { color: #fb7185; } .cyc-flow .ds-chip.is-light svg { color: #f43f5e; } .cyc-flow .ds-chip.is-medium svg { color: #e11d48; } .cyc-flow .ds-chip.is-heavy svg { color: #9f1239; }
+.cyc-flow .ds-chip[aria-pressed="true"] svg { color: #fff; }
+.cyc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.cyc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cyc-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.cyc-check input { width: 20px; height: 20px; accent-color: #be185d; }
+.cyc-danger { display: inline-flex; align-items: center; gap: 6px; color: #b91c1c; border-color: #fca5a5; margin-top: 8px; }
+
+/* Setup and lock */
+.cyc-setup { display: grid; gap: 12px; max-width: 640px; }
+.cyc-setup h2 { margin: 0; }
+.cyc-setup small { display: block; color: var(--ds-muted); font-weight: 500; margin-top: 2px; }
+.cyc-lock { max-width: 460px; margin: 40px auto; display: grid; gap: 12px; justify-items: center; text-align: center; animation: cyc-in .4s ease-out both; }
+.cyc-lock h1 { margin: 0; font-size: 1.5rem; text-wrap: balance; }
+.cyc-lock-icon { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #be185d, #7c3aed); box-shadow: 0 10px 24px rgb(190 24 93 / .3); }
+.cyc-lock-form { display: grid; gap: 10px; width: 100%; max-width: 260px; }
+.cyc-lock-form input { text-align: center; font-size: 1.6rem; letter-spacing: .4em; font-variant-numeric: tabular-nums; }
+.cyc-forgot { width: 100%; text-align: start; }
+.cyc-forgot summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.cyc-forgot form { display: grid; gap: 8px; margin-bottom: 8px; }
+
+/* The log sheet */
+.cyc-sheet-back { position: fixed; inset: 0; z-index: 60; background: rgb(15 23 42 / .45); display: flex; align-items: flex-end; justify-content: center; animation: cyc-fade .2s ease-out both; }
+.cyc-sheet { width: min(640px, 100%); max-height: 92dvh; overflow: auto; background: var(--ds-surface); color: var(--ds-ink); border-radius: 24px 24px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgb(0 0 0 / .25); animation: cyc-up .28s cubic-bezier(.2, .8, .2, 1) both; }
+.cyc-sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.cyc-sheet header h2 { margin: 0; font-size: 1.25rem; }
+.cyc-sheet header .ds-btn { min-width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; }
+.cyc-sheet textarea { width: 100%; }
+.cyc-sheet-actions { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; gap: 8px; padding: 12px 0 0; background: var(--ds-surface); }
+.cyc-sheet-actions .ds-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+@media (min-width: 720px) { .cyc-sheet-back { align-items: center; } .cyc-sheet { border-radius: 24px; } }
+
+/* Ideas, patterns */
+.cyc-tip { border-top: 4px solid; display: grid; gap: 6px; align-content: start; animation: cyc-in .4s ease-out both; }
+.cyc-tip.is-train { border-top-color: #7c3aed; } .cyc-tip.is-eat { border-top-color: #16a34a; animation-delay: .06s; }
+.cyc-tip h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.cyc-tip p { margin: 0; line-height: 1.55; text-wrap: pretty; }
+.cyc-link { font-weight: 700; color: #be185d; }
+.cyc-mode-tips { display: grid; gap: 10px; padding: 0; list-style: none; }
+.cyc-mode-tips li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; text-wrap: pretty; }
+.cyc-mode-tips svg { flex: none; color: #7c3aed; margin-top: 3px; }
+.cyc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.cyc-tile { display: grid; gap: 2px; border-top: 4px solid; font-weight: 650; }
+.cyc-tile.is-cycle { border-top-color: #be185d; } .cyc-tile.is-period { border-top-color: #e11d48; } .cyc-tile.is-var { border-top-color: #7c3aed; } .cyc-tile.is-flush { border-top-color: #f59e0b; }
+.cyc-tile-value { font-size: 2rem; font-weight: 850; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cyc-history h3 { margin: 0 0 10px; }
+.cyc-history ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cyc-history li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+.cyc-history-day { color: var(--ds-muted); font-weight: 650; }
+.cyc-history-bar { height: 12px; width: var(--w); border-radius: 999px; background: linear-gradient(90deg, #e11d48 var(--p), #f9a8d4 var(--p)); transform-origin: left; animation: cyc-grow .6s cubic-bezier(.2, .8, .2, 1) both; }
+[dir="rtl"] .cyc-history-bar { transform-origin: right; background: linear-gradient(270deg, #e11d48 var(--p), #f9a8d4 var(--p)); }
+
+/* Settings, privacy, sharing */
+.cyc-panel > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.cyc-panel > summary::-webkit-details-marker { display: none; }
+.cyc-panel > summary h2 { margin: 0; font-size: 1.2rem; }
+.cyc-panel > summary::after { content: "+"; font-size: 1.5rem; font-weight: 600; color: var(--ds-muted); transition: transform .2s; }
+.cyc-panel[open] > summary::after { transform: rotate(45deg); }
+.cyc-panel form { display: grid; gap: 12px; margin-top: 12px; }
+.cyc-panel small { display: block; color: var(--ds-muted); font-weight: 500; margin-top: 2px; }
+.cyc-pin { padding: 14px; border-radius: 16px; background: var(--ds-bg, #f8fafc); margin: 12px 0; }
+.cyc-pin h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.cyc-code { padding: 12px 14px; border-radius: 14px; background: #fdf2f8; color: #831843; font-weight: 600; }
+.cyc-code strong { display: block; margin-top: 4px; font-size: 1.5rem; letter-spacing: .08em; user-select: all; }
+.cyc-shares { display: grid; gap: 6px; padding: 0; list-style: none; margin: 12px 0; }
+.cyc-shares li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--ds-line); }
+.cyc-accept { display: flex !important; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.cyc-accept .onb-field { flex: 1 1 200px; }
+.cyc-partner h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #be185d; }
+.cyc-partner dl { display: grid; gap: 8px; margin: 0 0 12px; }
+.cyc-partner dt { font-size: .8rem; font-weight: 750; text-transform: uppercase; color: var(--ds-muted); }
+.cyc-partner dd { margin: 0; font-weight: 700; font-size: 1.05rem; }
+
+/* Today card */
+.cyc-today-card { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin: 12px 0; padding: 14px 16px; border-radius: 20px; color: #fff; text-decoration: none;
+  background: linear-gradient(135deg, #be185d, #7c3aed); box-shadow: 0 8px 22px rgb(190 24 93 / .25); transition-property: transform, box-shadow; transition-duration: .15s; }
+.cyc-today-card:hover { box-shadow: 0 12px 28px rgb(190 24 93 / .32); }
+.cyc-today-card:active { transform: scale(.98); }
+.cyc-today-card > span:nth-child(2) { display: grid; gap: 2px; }
+.cyc-today-card > span:nth-child(2) > span { opacity: .92; font-size: .92rem; }
+.cyc-today-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgb(255 255 255 / .2); }
+[dir="rtl"] .cyc-today-card > svg { transform: scaleX(-1); }
+
+@media (max-width: 560px) {
+  .cyc-hero-grid { grid-template-columns: 1fr; }
+  .cyc-ring { width: 128px; height: 128px; justify-self: center; grid-row: 1; }
+  .cyc-grid { gap: 3px; }
+  .cyc-day { font-size: .85rem; min-height: 38px; }
+}
+
+@keyframes cyc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cyc-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cyc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cyc-draw { from { stroke-dasharray: 0 400; } }
+@keyframes cyc-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes cyc-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .cyc-ring-arc, .cyc-ring-dot, .cyc-notice, .cyc-lock, .cyc-sheet, .cyc-sheet-back, .cyc-tip, .cyc-history-bar { animation: none; }
+}
+
+html[data-theme="dark"] .cyc-day.is-fertile, html[data-theme="dark"] .cyc-day.is-ovulation { background: #134e4a; color: #ccfbf1; }
+html[data-theme="dark"] .cyc-day.is-predicted { color: #fda4af; border-color: #fb7185; }
+html[data-theme="dark"] .cyc-day.is-flow.is-spotting { background: #4c0519; color: #fecdd3; }
+html[data-theme="dark"] .cyc-day.is-logged::after { background: #c4b5fd; }
+html[data-theme="dark"] .cyc-key.is-fertile, html[data-theme="dark"] .cyc-key.is-ovulation { background: #134e4a; }
+html[data-theme="dark"] .cyc-note { background: #4a0d2b; color: #fbcfe8; }
+html[data-theme="dark"] .cyc-warn { background: #3b1d0a; border-color: #9a3412; color: #fed7aa; }
+html[data-theme="dark"] .cyc-notice { background: #3a2a06; border-color: #a16207; color: #fde68a; }
+html[data-theme="dark"] .cyc-notice.is-urgent { background: #450a0a; border-color: #991b1b; color: #fecaca; }
+html[data-theme="dark"] .cyc-page .ds-chip[aria-pressed="true"] { background: #db2777; border-color: #db2777; }
+html[data-theme="dark"] .cyc-link, html[data-theme="dark"] .cyc-partner h2 { color: #f9a8d4; }
+html[data-theme="dark"] .cyc-code { background: #4a0d2b; color: #fbcfe8; }
+html[data-theme="dark"] .cyc-pin { background: rgb(255 255 255 / .04); }
+html[data-theme="dark"] .cyc-danger { color: #fca5a5; border-color: #7f1d1d; }

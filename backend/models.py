@@ -1975,3 +1975,45 @@ class ErrorReport(Base):
     first_seen = Column(DateTime, nullable=False, default=utcnow)
     last_seen = Column(DateTime, nullable=False, default=utcnow, index=True)
     resolved = Column(Boolean, nullable=False, default=False)
+
+
+# ── Cycle tracking (Phase 21) ────────────────────────────────────────────────────────────────────────────────────────
+# What a person logs about their cycle, pregnancy or menopause is sealed with a key held by the server (services/cycle.py,
+# AES-GCM, one key per person derived from CYCLE_DATA_KEY). Only the date of a logged day is readable in the database.
+
+class CycleProfile(Base):
+    """One per person: the sealed settings (mode, typical lengths, contraception, due date...), the PIN digest and whether the
+    cycle pages are hidden from Today, the menus and search."""
+    __tablename__ = 'cycle_profiles'
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    sealed = Column(Text, nullable=False)                  # AES-GCM, base64: the settings as JSON
+    pin_hash = Column(String(200), nullable=True)          # pbkdf2_sha256$iterations$salt$digest
+    pin_failures = Column(Integer, nullable=False, default=0)
+    hidden = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class CycleDay(Base):
+    """One logged day: flow, symptoms, mood, tests and a note, sealed. The date stays readable so days can be listed."""
+    __tablename__ = 'cycle_days'
+    __table_args__ = (UniqueConstraint('user_id', 'day', name='uq_cycle_day'),)
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    day = Column(Date, nullable=False)
+    sealed = Column(Text, nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class CycleShare(Base):
+    """A person sharing a little of their cycle with a partner: made as a one-time code, accepted by the partner's account.
+    `shows` lists what the partner sees (period, fertile, phase, mood); never symptoms or notes."""
+    __tablename__ = 'cycle_shares'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    owner_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    partner_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=True, index=True)
+    code_hash = Column(String(64), nullable=True, unique=True)   # until accepted
+    code_expires = Column(DateTime, nullable=True)
+    shows = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    accepted_at = Column(DateTime, nullable=True)

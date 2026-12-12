@@ -10,6 +10,7 @@ import { useLocalDate } from "@/lib/use-local-state";
 import { useActiveDays } from "@/lib/workouts";
 import { earnedBack } from "@/lib/workout-coach";
 import { SECTIONS, adultOnly, type Section } from "@/lib/sections";
+import { hiddenHere } from "@/lib/cycle";
 
 type Stat = { label: string; value: string; detail?: string };
 type Summary = { stats: Stat[]; actions: [string, string][] };
@@ -55,7 +56,7 @@ export function SectionHub({ id, intro }: { id: Section["id"]; intro: string }) 
     </section>
     {section.groups!.map(group => <section key={group.title} className="hub-group" aria-labelledby={`hub-${group.title}`}>
       <h2 id={`hub-${group.title}`}>{t(group.title)}</h2>
-      <ul>{group.items.filter(item => !child || !adultOnly(item.href)).map(({ href, title, text, icon: ItemIcon }) => <li key={href}><Link href={href} className="hub-card">
+      <ul>{group.items.filter(item => (!child || !adultOnly(item.href)) && !(item.href === "/cycle" && hiddenHere())).map(({ href, title, text, icon: ItemIcon }) => <li key={href}><Link href={href} className="hub-card">
         <span className="hub-card-icon" aria-hidden><ItemIcon size={22} /></span>
         <span className="hub-card-text"><strong>{t(title)}</strong><small>{t(text)}</small></span>
         <ArrowRight className="hub-card-arrow" size={18} aria-hidden /></Link></li>)}</ul>
