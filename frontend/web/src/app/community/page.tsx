@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import Link from "@/lib/navigation";
 import { SocialPost } from "@/components/social-post";
+import { ClubLeague } from "@/components/club-league";
 import type { FeedPost } from "@/lib/social";
 import { CATEGORY_LABELS, communities, CommunityError, type Community, type Member, type QueueItem } from "@/lib/communities";
 
@@ -37,6 +38,7 @@ export default function Page() {
       <details><summary>{t("Community rules")}</summary><p className="community-rules">{community.rules}</p></details>
     </section>
     {notice && <p role="status" className="push-note">{notice}</p>}
+    {panel === "posts" && !locked && !community.archived && <ClubLeague slug={slug} member={active} />}
     {community.can_moderate && <div className="social-tabs" role="tablist" aria-label={t("Community tools")}>{([["posts", t("Posts")], ["requests", community.pending ? t("Requests ({n})", { n: community.pending }) : t("Requests")], ["members", t("Members")], ["reports", t("Reports")], ["settings", t("Settings")]] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={panel === id} onClick={() => setPanel(id)}>{label}</button>)}</div>}
     {panel === "posts" && (locked ? <section className="account-card"><p>{t("This community is private. Request to join to see its posts.")}</p></section> : <>
       {active && !community.archived && <CommunityComposer slug={slug} onPosted={post => setPosts(rows => [post, ...rows])} />}

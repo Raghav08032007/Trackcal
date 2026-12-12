@@ -19,6 +19,25 @@ This is an implementation review and dependency scan, not independent penetratio
 
 Audit JSON is in ignored `backend/runtime/security-audit-final.json`; no keys or submitted meals are included. The installed-environment audit does not certify future Linux image transitive dependencies. Scan the built container and its OS packages on the actual deployment host before release. Re-run advisories after dependency changes.
 
+## Phase 23 rings, streaks and recap review — 12 December 2026
+
+- **What is stored.** Only ring goals (`ring_settings`) and league opt-ins (`league_members`). Rings, streaks and recaps are worked out on request from records the person already owns. Mood check-ins are never unsealed for rings: only the existence of the day's row is read. The recap unseals moods only for the person's own average, and only on their own request.
+- **League exposure.** A league shows a member's handle, display name, character, weekly ring points and rings closed. It never shows meals, minutes, moods or weight. Showing anything needs all of these:
+  - the person opted in, per club;
+  - they are an active member of that club;
+  - the viewer can read the club (private clubs: members only);
+  - neither person has blocked the other.
+- **League gating.** Joining needs active membership. Someone who leaves or is removed drops out of the table at once (the query joins active memberships), and banned members are excluded. Communities stay behind the `communities` and `social_feed` flags.
+- **Gaming the points.** Each ring gives at most 100 points a day, so logging huge minutes cannot win. All numbers come from records the server already checks.
+- **Inputs.**
+  - Goals are bounded integers.
+  - "Rest today" is limited to 2 a week and applies only to the person's own local today.
+  - The recap period is checked against a fixed pattern and no later than today.
+  - Every writing endpoint is rate-limited (`ring-goals`, `ring-rest`, `league-join`).
+  - The gateway allows only the listed paths and methods, checks the origin on writes, and limits bodies to 2 KB. Answers are `no-store`.
+- **The recap picture** is drawn in the browser. Nothing is uploaded or posted. Mood and favourite foods start unticked.
+- **Export and erasure.** Goals and league memberships are in the export. Both tables cascade on account erasure.
+
 ## Phase 22 calm mind review — 12 December 2026
 
 Scope: `/api/mind/*` (overview, check-ins, sessions, erase) and `/api/mind/companion`. Mood notes are mental-health data, so they get the same protection as cycle data. This is a code review plus automated tests (`tests/test_mind.py`, 28 tests) and an end-to-end run, not a penetration test.

@@ -1,0 +1,207 @@
+/* Rings, streaks, the recap and the club league (Phase 23).
+   Ring colours: Eat orange to yellow, Move green to teal, Mind violet to pink (lib/rings.ts). Each ring's text sits next to
+   its colour, never in it. Motion: rings fill once when shown, tiles rise in turn; none of it with reduced motion. */
+
+/* The rings */
+.ring-stack { display: block; flex: none; overflow: visible; }
+.ring-track { fill: none; opacity: .16; }
+.ring-value { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1.1s cubic-bezier(.22, 1, .36, 1); }
+.ring-arc[data-closed] .ring-value { filter: drop-shadow(0 0 3px rgb(255 255 255 / .35)); }
+html[data-theme="dark"] .ring-track { opacity: .24; }
+
+.ring-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ring-legend li { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 10px; min-height: 30px; }
+.ring-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ring); color: #fff; transition: background-color .3s ease-out; }
+.ring-legend li[data-closed] .ring-dot { background: var(--ring); }
+.ring-name { font-weight: 800; }
+.ring-num { justify-self: end; color: var(--ds-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ring-num strong { color: var(--ds-ink); font-size: 1.1rem; }
+
+.ring-freezes { display: inline-flex; gap: 2px; }
+.ring-freezes svg { color: var(--ds-line); transition: color .3s ease-out, transform .3s ease-out; }
+.ring-freezes svg[data-on] { color: #0ea5e9; }
+html[data-theme="dark"] .ring-freezes svg[data-on] { color: #7dd3fc; }
+
+.ring-rest { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ring-rest-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--ds-indigo-soft); color: var(--ds-indigo-ink); font-weight: 700; font-size: .88rem; }
+.ring-small-btn { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+
+/* The Today card */
+.rings-card { position: relative; overflow: hidden; }
+.rings-card::before { content: ""; position: absolute; inset: -40% -20% auto auto; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(249 115 22 / .14), rgb(124 58 237 / .08) 45%, transparent 70%); pointer-events: none; }
+.rings-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rings-card-head h2 { margin: 0; font-size: 1.2rem; }
+.rings-card-link { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; font-weight: 700; color: var(--ds-indigo-ink); }
+.rings-card-body { display: flex; align-items: center; gap: 22px; margin-top: 10px; }
+.rings-card-art { position: relative; }
+.rings-card-side { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.rings-card-line { margin: 0; font-weight: 650; text-wrap: pretty; }
+.rings-sparkle { position: absolute; top: -6px; inset-inline-end: -6px; color: #f59e0b; animation: rings-twinkle 1.6s ease-in-out infinite; }
+.rings-card[data-perfect] .ring-stack { animation: rings-pop .6s cubic-bezier(.34, 1.56, .64, 1) 1.1s both; }
+.rings-streak-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ds-line); }
+.rings-streak { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.rings-streak svg { color: #f97316; }
+.rings-streak strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.mini-rings { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mini-ring { display: grid; justify-items: center; gap: 2px; font-size: .75rem; color: var(--ds-muted); font-weight: 700; }
+.mini-ring:last-child span { color: var(--ds-ink); }
+@media (max-width: 420px) {
+  .rings-card-body { gap: 14px; }
+  .rings-card-art .ring-stack { width: 108px; height: 108px; }
+  .ring-legend li { grid-template-columns: 20px auto 1fr; gap: 8px; }
+}
+
+/* The rings page */
+.rings-page { min-width: 0; max-width: 100%; }
+.rings-page > * { min-width: 0; }
+.rings-skeleton { height: 420px; border-radius: 24px; }
+.rings-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  background: radial-gradient(110% 140% at 90% 10%, #f97316 0%, transparent 45%), radial-gradient(90% 120% at 70% 100%, #ec4899 0%, transparent 50%), linear-gradient(135deg, #14532d, #0f766e 45%, #4c1d95); }
+.rings-hero-copy { position: relative; flex: 1 1 260px; min-width: 0; }
+.rings-hero h1 { text-wrap: balance; }
+.rings-hero p { color: #ecfdf5; text-wrap: pretty; }
+.rings-hero-art { position: relative; margin-inline: auto; padding: 10px; border-radius: 50%; background: rgb(0 0 0 / .18); }
+.rings-hero-art .ring-track { opacity: .28; }
+.rings-hero-stats { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 18px 0 0; }
+.rings-hero-stats div { display: grid; }
+.rings-hero-stats dt { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #d1fae5; }
+.rings-hero-stats dd { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 2rem; font-weight: 850; color: #fff; font-variant-numeric: tabular-nums; min-height: 44px; }
+.rings-hero-stats .ring-freezes svg { color: rgb(255 255 255 / .3); width: 24px; height: 24px; }
+.rings-hero-stats .ring-freezes svg[data-on] { color: #bae6fd; }
+.rings-page h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 1.2rem; text-wrap: balance; }
+.rings-what { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.rings-what li { padding: 10px 12px; border-inline-start: 4px solid var(--ring); border-radius: 10px; background: var(--ds-sunken); color: var(--ds-muted); text-wrap: pretty; }
+.rings-what strong { color: var(--ds-ink); margin-inline-end: 4px; }
+
+.rings-goal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+.rings-goal { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--ds-sunken); border-top: 4px solid var(--ring); }
+.rings-goal-name { font-weight: 800; }
+.rings-stepper { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+.rings-stepper button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-ink); cursor: pointer;
+  transition-property: transform, background-color; transition-duration: var(--ds-fast); }
+.rings-stepper button:active:not(:disabled) { transform: scale(.94); }
+.rings-stepper button:disabled { opacity: .4; cursor: not-allowed; }
+.rings-stepper output { text-align: center; font-variant-numeric: tabular-nums; color: var(--ds-muted); }
+.rings-stepper output strong { color: var(--ds-ink); font-size: 1.4rem; }
+.rings-goal-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+
+.rings-streak-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 10px 0 14px; color: var(--ds-muted); }
+.rings-streak-facts > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.rings-streak-facts svg { color: #0ea5e9; }
+.rings-calendar-wrap { display: grid; gap: 12px; }
+.rings-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 420px; }
+.rings-cal-day, .rings-cal-pad { aspect-ratio: 1; border-radius: 10px; }
+.rings-cal-day { display: grid; place-items: center; font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--ds-sunken); color: var(--ds-muted); }
+.rings-cal-day[data-status="counted"], .rings-cal-day[data-status="earned"] { background: linear-gradient(135deg, #f97316, #16a34a); color: #fff; }
+.rings-cal-day[data-status="earned"] { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #0ea5e9; }
+.rings-cal-day[data-status="rest"] { background: var(--ds-indigo-soft); color: var(--ds-indigo-ink); }
+.rings-cal-day[data-status="frozen"] { background: #e0f2fe; color: #0369a1; }
+.rings-cal-day[data-status="missed"] { background: transparent; border: 2px dashed var(--ds-line); }
+.rings-cal-day[data-status="today"] { background: transparent; border: 2px solid var(--ds-ink); color: var(--ds-ink); }
+html[data-theme="dark"] .rings-cal-day[data-status="frozen"] { background: #0c4a6e; color: #bae6fd; }
+.rings-cal-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .85rem; color: var(--ds-muted); }
+.rings-cal-key li { display: inline-flex; align-items: center; gap: 6px; }
+.rings-cal-key .rings-cal-day { width: 18px; height: 18px; border-radius: 5px; }
+
+.rings-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rings-tile { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border-radius: 18px; color: var(--ds-ink); text-decoration: none; }
+.rings-tile > span { display: grid; gap: 4px; min-width: 0; }
+.rings-tile > span > span { color: var(--ds-muted); text-wrap: pretty; }
+.rings-tile-recap { background: linear-gradient(135deg, #fff7ed, #fce7f3); transition-property: transform, box-shadow; transition-duration: var(--ds-fast); }
+.rings-tile-recap:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow); }
+.rings-tile-recap svg { color: #db2777; flex: none; }
+.rings-tile-league { background: linear-gradient(135deg, #ecfdf5, #eef2ff); }
+.rings-tile-league > svg { color: #ca8a04; flex: none; }
+html[data-theme="dark"] .rings-tile-recap { background: linear-gradient(135deg, #431407, #500724); }
+html[data-theme="dark"] .rings-tile-league { background: linear-gradient(135deg, #052e16, #1e1b4b); }
+.rings-league-links { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.rings-league-links a, .rings-league-find { font-weight: 700; color: var(--ds-indigo-ink); }
+.rings-league-find { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+
+/* The recap */
+.recap-page { min-width: 0; max-width: 100%; }
+.recap-page > * { min-width: 0; }
+.recap-skeleton { height: 460px; border-radius: 24px; }
+.recap-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+.recap-switch { display: inline-flex; padding: 4px; border-radius: 16px; background: var(--ds-sunken); }
+.recap-switch button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; color: var(--ds-muted); font-weight: 750; cursor: pointer; transition-property: background-color, color; transition-duration: var(--ds-fast); }
+.recap-switch button[aria-pressed="true"] { background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow); }
+.recap-pick select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-ink); font: inherit; font-weight: 650; }
+.recap-hero { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 28px; border-radius: 28px; color: #fff;
+  background: radial-gradient(100% 120% at 100% 0%, #f97316 0%, transparent 50%), linear-gradient(135deg, #0f766e, #4338ca 55%, #be185d); animation: recap-rise .5s var(--ds-ease) both; }
+.recap-hero-copy { flex: 1 1 260px; min-width: 0; }
+.recap-hero .eyebrow { color: #fde68a; }
+.recap-hero h1 { margin: 4px 0 8px; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05; text-wrap: balance; }
+.recap-hero p { margin: 0 0 6px; color: #e0e7ff; text-wrap: pretty; font-size: 1.05rem; }
+.recap-hero-note { font-weight: 700; color: #fff !important; }
+.recap-hero-art { display: grid; justify-items: center; gap: 10px; margin-inline: auto; }
+.recap-hero-art .ring-track { opacity: .3; }
+.recap-ring-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; }
+.recap-ring-key li { display: inline-flex; align-items: center; gap: 6px; }
+.recap-ring-key span { width: 12px; height: 12px; border-radius: 50%; background: var(--ring); }
+.recap-ring-key.inline { margin-top: 12px; color: var(--ds-muted); font-size: .88rem; }
+.recap-tiles { list-style: none; margin: 18px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.recap-tile { --tone: #0d9488; position: relative; display: grid; gap: 4px; padding: 16px; border-radius: 20px; background: var(--ds-surface); border: 1px solid var(--ds-line);
+  border-top: 5px solid var(--tone); animation: recap-rise .45s var(--ds-ease) both; }
+.recap-tile svg { color: var(--tone); }
+.recap-tile strong { font-size: 2rem; font-weight: 850; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.recap-tile > span { color: var(--ds-muted); text-wrap: pretty; }
+.recap-tile[data-tone="violet"] { --tone: #7c3aed; } .recap-tile[data-tone="orange"] { --tone: #ea580c; } .recap-tile[data-tone="amber"] { --tone: #d97706; }
+.recap-tile[data-tone="green"] { --tone: #16a34a; } .recap-tile[data-tone="blue"] { --tone: #2563eb; } .recap-tile[data-tone="pink"] { --tone: #db2777; } .recap-tile[data-tone="indigo"] { --tone: #4f46e5; }
+.recap-private { display: inline-flex; align-items: center; gap: 4px; color: var(--ds-muted); font-size: .78rem; font-weight: 700; }
+.recap-chart h2, .recap-foods h2, .recap-share h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.2rem; }
+.recap-bars { list-style: none; margin: 0; padding: 22px 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; height: 200px; align-items: end; }
+.recap-bars li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.recap-bar { width: min(100%, 28px); border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #f97316, #7c3aed); transform-origin: bottom; animation: recap-grow .7s var(--ds-ease) both; }
+.recap-bar-value { position: absolute; top: 0; font-size: .72rem; font-weight: 700; color: var(--ds-muted); font-variant-numeric: tabular-nums; }
+.recap-bar-label { margin-top: 6px; font-size: .78rem; font-weight: 700; color: var(--ds-muted); }
+.recap-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 460px; }
+.recap-day { display: grid; justify-items: center; gap: 4px; padding: 6px 2px; border-radius: 12px; background: var(--ds-sunken); }
+.recap-day[data-closed="3"] { background: linear-gradient(135deg, #fff7ed, #f5f3ff); box-shadow: inset 0 0 0 2px #f59e0b; }
+html[data-theme="dark"] .recap-day[data-closed="3"] { background: linear-gradient(135deg, #431407, #2e1065); }
+.recap-day-num { font-size: .78rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.recap-day-dots { display: flex; gap: 3px; }
+.recap-day-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-line); }
+.recap-foods ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.recap-foods li { display: flex; justify-content: space-between; gap: 10px; }
+.recap-food-name { font-weight: 700; text-transform: capitalize; }
+.recap-parts { border: 0; padding: 0; margin: 10px 0 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.recap-part { cursor: pointer; }
+.recap-part input { width: 18px; height: 18px; accent-color: var(--ds-indigo); }
+.recap-share-body { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.recap-canvas { width: min(100%, 320px); height: auto; aspect-ratio: 1080 / 1350; border-radius: 18px; box-shadow: var(--ds-shadow-lift); }
+.recap-share-actions { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.recap-share-actions .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+
+/* The club league */
+.club-league-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.club-league h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.club-league h2 svg { color: #ca8a04; }
+.club-podium { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.club-podium li { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--ds-sunken); font-weight: 650; }
+.club-podium li[data-place="1"] { background: #fef3c7; color: #92400e; }
+.club-podium li[data-place="2"] { background: #f1f5f9; color: #334155; }
+.club-podium li[data-place="3"] { background: #ffedd5; color: #9a3412; }
+html[data-theme="dark"] .club-podium li[data-place] { background: var(--ds-sunken); color: var(--ds-ink); }
+.club-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.club-table th { text-align: start; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ds-muted); padding: 6px 8px; border-bottom: 1px solid var(--ds-line); }
+.club-table td { padding: 8px; border-bottom: 1px solid var(--ds-line); }
+.club-table tr[data-me] td { background: var(--ds-indigo-soft); }
+.club-table tr[data-me] td:first-child { border-start-start-radius: 10px; border-end-start-radius: 10px; }
+.club-table tr[data-me] td:last-child { border-start-end-radius: 10px; border-end-end-radius: 10px; }
+.club-num { text-align: end; font-weight: 750; }
+.club-table th:nth-child(n+3) { text-align: end; }
+.club-person { display: inline-flex; align-items: center; gap: 8px; color: var(--ds-ink); font-weight: 650; min-height: 36px; word-break: break-word; }
+.club-avatar { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: linear-gradient(135deg, #f97316, #7c3aed); color: #fff; font-weight: 800; font-size: .85rem; }
+.club-you { padding: 1px 8px; border-radius: 999px; background: var(--ds-indigo); color: #fff; font-size: .72rem; font-weight: 800; }
+
+@keyframes rings-pop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes rings-twinkle { 0%, 100% { opacity: .5; transform: scale(.9) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(15deg); } }
+@keyframes recap-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes recap-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-value { transition: none; }
+  .rings-sparkle, .rings-card[data-perfect] .ring-stack, .recap-hero, .recap-tile, .recap-bar { animation: none; }
+}

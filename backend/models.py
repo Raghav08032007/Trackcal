@@ -2044,3 +2044,21 @@ class MindSession(Base):
     minutes = Column(Integer, nullable=False)
     day = Column(Date, nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class RingSettings(Base):
+    """The person's daily ring goals (Phase 23): meals for Eat, active minutes for Move, mindful minutes for Mind."""
+    __tablename__ = 'ring_settings'
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    eat_goal = Column(SmallInteger, nullable=False, default=3)
+    move_goal = Column(SmallInteger, nullable=False, default=30)
+    mind_goal = Column(SmallInteger, nullable=False, default=5)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class LeagueMember(Base):
+    """Someone who chose to join a club's weekly league (Phase 23). Others in the club see only their ring points."""
+    __tablename__ = 'league_members'
+    community_id = Column(CHAR(36), ForeignKey('communities.id', ondelete='CASCADE'), primary_key=True)
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True, index=True)
+    joined_at = Column(DateTime, nullable=False, default=utcnow)

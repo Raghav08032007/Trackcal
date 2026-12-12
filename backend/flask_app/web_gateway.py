@@ -675,6 +675,28 @@ def mind_routes(path):
         return error(msg('Calm mind is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
+RINGS = [('GET', r''), ('PUT', r'settings'), ('POST', r'rest'), ('GET', r'recap')]
+
+
+@bp.route('/rings', defaults={'path': ''}, methods=['GET'])
+@bp.route('/rings/<path:path>', methods=['GET', 'POST', 'PUT'])
+def rings_routes(path):
+    """Rings, streaks and the recap (routers/rings.py, Phase 23), signed in only. Answers are never cached."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in RINGS): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method in ('POST', 'PUT'):
+            body, failed = json_object(2_000, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        query = '?' + urlencode({k: request.args[k][:7] for k in ('period', 'at') if k in request.args}) if method == 'GET' and path == 'recap' else ''
+        response = forward(authenticated(method, '/rings' + ('/' + path if path else '') + query, body))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except Exception:
+        return error(msg('Rings are unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
 def mind_companion():
     """The calm companion (services/mind_companion.py): a short, kind reply. Crisis words get helplines and no AI call, as do
     under-18 accounts (a fixed reply pointing to a trusted adult). Nothing is stored: the browser sends the last few turns."""
@@ -834,7 +856,8 @@ def health_photo():
 SLUG = r'[a-z0-9-]{3,40}'
 COMMUNITY = [('GET', r''), ('POST', r''), ('GET', SLUG), ('PUT', SLUG), ('POST', SLUG + r'/membership'), ('DELETE', SLUG + r'/membership'),
              ('GET', SLUG + r'/members'), ('POST', SLUG + r'/members/[a-z0-9_.]{1,30}'), ('GET', SLUG + r'/posts'), ('POST', SLUG + r'/posts'),
-             ('GET', SLUG + r'/moderation'), ('POST', SLUG + r'/moderation'), ('GET', r'bans'), ('POST', r'appeals'), ('POST', SLUG + r'/appeal')]
+             ('GET', SLUG + r'/moderation'), ('POST', SLUG + r'/moderation'), ('GET', r'bans'), ('POST', r'appeals'), ('POST', SLUG + r'/appeal'),
+             ('GET', SLUG + r'/league'), ('POST', SLUG + r'/league')]
 
 
 @bp.route('/communities', defaults={'path': ''}, methods=['GET', 'POST'])

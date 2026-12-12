@@ -246,6 +246,7 @@ export const TRANSLATED_FILES = [
   "src/lib/launch.ts",
   "src/app/cycle/page.tsx", "src/app/cycle/partner/page.tsx", "src/components/cycle-card.tsx", "src/lib/cycle.ts",   // Phase 21: cycle tracking
   "src/app/mind/page.tsx", "src/components/mind-card.tsx", "src/components/mood-checkin.tsx", "src/lib/mind.ts", "src/lib/mind-content.ts",   // Phase 22: calm mind
+  "src/app/rings/page.tsx", "src/app/recap/page.tsx", "src/components/rings.tsx", "src/components/club-league.tsx", "src/lib/rings.ts",   // Phase 23: rings, streaks and the recap
   "src/app/workouts/camera/lab/page.tsx",
   "src/app/coach/clients/page.tsx",
   "src/components/coach-sharing.tsx",

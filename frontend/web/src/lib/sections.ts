@@ -67,7 +67,7 @@ export const SECTIONS: Section[] = [
     also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy", "/launch"] },
   { id: "me", label: "Me", href: "/me", icon: UserRound,
     pages: [["/me", "Overview"], ["/progress", "Progress"], ["/account", "Account"], ["/health", "My report"], ["/routine", "Reminders"]],
-    also: ["/medicine", "/glucose", "/cycle", "/cycle/partner", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/how-accurate", "/beta", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
+    also: ["/medicine", "/glucose", "/cycle", "/rings", "/recap", "/cycle/partner", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/how-accurate", "/beta", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
     groups: [
       { title: "You", items: [
         { href: "/account", title: "Account and profile", text: "Your name, password and what's saved to your account.", icon: UserRound },
@@ -77,6 +77,8 @@ export const SECTIONS: Section[] = [
         { href: "/medicine", title: "Weight-loss medicine", text: "Doses, side effects and keeping muscle on Ozempic, Wegovy, Mounjaro and similar.", icon: Pill },
         { href: "/family", title: "Family", text: "Up to 5 people: Premium on one plan, a shared shopping list, the week's meals and safe child profiles.", icon: Users },
         { href: "/experts", title: "Coaches and dietitians", text: "Book a real expert whose qualifications we've checked. Chat, and share your progress if you choose.", icon: BadgeCheck },
+        { href: "/rings", title: "Rings and streak", text: "Eat, Move and Mind rings that fill from what you log, a streak with freezes and rest days, and club leagues.", icon: Target },
+        { href: "/recap", title: "Your recap", text: "Your month and your year in rings, meals and minutes, ready to share.", icon: CalendarHeart },
         { href: "/progress", title: "Progress", text: "Habits, training load and how each exercise is going.", icon: Trophy },
         { href: "/tracker", title: "Journal", text: "Every workout and meal by day, month and year, with your best days.", icon: CalendarDays },
         { href: "/me/character", title: "Your character", text: "Dress your 3D character, or start from a photo. New kit unlocks as you train.", icon: Sparkles },

@@ -184,6 +184,24 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 23 progress (12 December 2026): rings, streaks and your recap
+
+| Done | Measured |
+|---|---|
+| **Three daily rings** (a card on Today, and /rings under Me): **Eat** counts meals (breakfast, lunch and dinner once each; a snack counts when it is an hour or more after the last log; a drink counts from 100 kcal). **Move** takes the larger of the day's active minutes and workouts plus GPS activities. **Mind** counts calm minutes (sleep and focus sounds count up to 10 a day) and adds 1 for a mood check-in. Goals start at 3 meals, 30 minutes and 5 minutes and can be changed (1–6, 10–180, 1–60) | **Rings agree with a hand-kept diary on 30 sample days: closed or open 89 of 90 (98.9%, target 95%: met); exact values 88 of 90 (97.8%)**. The one disagreement is a day with yoga and a separate phone walk, where the app keeps the larger rather than adding them (docs/RINGS-ACCURACY.md) |
+| **Streak**: a day counts when 2 of the 3 rings close. Every 7 counted days in a row earn a freeze (2 at most), and a freeze covers one missed day by itself. Rest days keep the chain without adding to it: tap "Rest today" (2 a week), or the rest weekdays chosen in the plan. Today never breaks the streak. A 5-week calendar shows counted, freeze earned, rest, frozen, missed and today | Streak on the 30 days: current 7, best 14, freezes 0, the same as the hand count |
+| **Weekly league in clubs**: members who choose to join compare ring points Monday to Sunday. Each ring gives up to 100 points a day, so closing it is the most it can earn and overdoing it never wins. A podium and a table showing only name, character, points, rings closed and perfect days; blocked people are hidden; last week's result is kept | End to end: Asha 1,381 points (rank 1), Ravi 913 (rank 2); non-members refused (403) |
+| **Your recap** (/recap): a month or a year — rings closed, perfect days, longest streak, meals, active minutes and km by sport, calm minutes and check-ins, average mood (only you see it), top foods, your most active day and best month, with a chart. **A share picture** (1080 × 1350) is drawn on the phone and holds only what you tick; mood and foods are off by default. Share or download; nothing is posted for you | End to end: December 2026 recap, picture drawn and downloaded |
+| In the data export; a privacy page section; the public accuracy record has a new "Daily rings" row; all texts in 16 languages on the web and 9 on the server (drafts); security review (docs/SECURITY_REVIEW.md, Phase 23 section) | Translation and export tests |
+
+Tests: backend 1,601 passed (14 new for the ring rules, drinks and snacks, rest days, freezes, the league's privacy and membership checks, the recap, the gateway and the benchmark); web 1,236 passed (11 new). The end to end ran on the production build against the test API at 390 px, on the desktop, and in Arabic dark mode: no page errors, no policy refusals. The page was never wider than the screen; the only parts that run past its edge are the photo carousel on Today, which scrolls sideways by design, and the decorative rings behind the character. Fixes that came out of testing: rest weekdays now count only when the person chose them (the default plan would have protected 4 days a week); small drinks no longer close the Eat ring; and the league panel hides itself instead of breaking the club page when the server has no league. Screenshots are in docs/p23-*.png.
+
+**Still to do (owner):**
+- Apply migration 0047 to the dev database: `cd backend && .venv/Scripts/python -m alembic upgrade head`.
+- The real test: testers keep a paper diary of meals, minutes and calm time for a month, to compare with the rings.
+- Native review of the new texts in each language.
+- Carried over: migrations 0043–0046, `CYCLE_DATA_KEY`, react-router 8.5.4, SMTP and HTTPS, backup scheduling, 50 testers, legal review and ICMR-NIN.
+
 ## Phase 22 progress (12 December 2026): calm mind
 
 | Done | Measured |
