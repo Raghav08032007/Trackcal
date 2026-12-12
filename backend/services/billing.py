@@ -56,7 +56,7 @@ PREMIUM_ACCESSORIES = ('star', 'heart', 'sparkle')
 FEATURES = ['Your full history in detail, however old (free keeps the last 7 days in detail plus monthly summaries)', 'More AI estimates (100 a day instead of 15)', 'Book new coach slots 24 hours before everyone else', 'Premium companion accessories']
 PLUS_FEATURES = ['Everything in Premium', 'The AI coach, chat and estimates with no daily limit (fair use: 1,000 a day)', 'Unlimited AI grocery lists and meal plans', 'New programs two weeks before everyone else']
 FAMILY_FEATURES = ['Premium for everyone in your family, up to 5 people', 'Child profiles with calorie numbers hidden and adult areas closed', 'A shared shopping list and a week of family meals', 'Each adult chooses what to share with the others']
-NO_ADS = 'No ads, ever, on any plan, free or paid. We never sell your data.'
+NO_ADS = 'No ads in your diary, Today or feed, on any plan, free or paid. Partner offers stay on the Rewards page, only if you open it, and never use your health data. We never sell your data.'
 
 
 def tier(plan_id):

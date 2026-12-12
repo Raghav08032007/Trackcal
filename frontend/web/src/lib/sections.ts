@@ -1,7 +1,7 @@
 // The app's structure in one place: five sections, each with a few main pages (shown as the section's page links)
 // and, for Food, Move and Me, an overview page with every destination in clear groups. Every page belongs to a
 // section, so the right tab is always marked, including detail pages such as one activity or one challenge.
-import { Activity, Brain, BookOpen, CalendarHeart, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
+import { Activity, Brain, Building2, Gift, BookOpen, CalendarHeart, Flower2, Sun, Wind, CalendarDays, Camera, ChefHat, ClipboardList, Dumbbell, FileHeart, Flag, Footprints, Gem, HeartPulse, House,
   LifeBuoy, ListChecks, MapPin, MessageSquare, Moon, Bell, ScanBarcode, Search, ShieldCheck, ShoppingBasket, Sparkles, Timer,
   BadgeCheck, BedDouble, Users, Droplets, Play, Pill, Trophy, UserRound, Utensils, Wand2, Watch, Route, Flame, Target, Smartphone, type LucideIcon } from "lucide-react";
 
@@ -67,7 +67,7 @@ export const SECTIONS: Section[] = [
     also: ["/play/sports", "/challenges/*", "/events/*", "/c/*", "/u/*", "/moderation", "/accuracy", "/launch"] },
   { id: "me", label: "Me", href: "/me", icon: UserRound,
     pages: [["/me", "Overview"], ["/progress", "Progress"], ["/account", "Account"], ["/health", "My report"], ["/routine", "Reminders"]],
-    also: ["/medicine", "/glucose", "/cycle", "/rings", "/recap", "/cycle/partner", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/how-accurate", "/beta", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
+    also: ["/medicine", "/glucose", "/cycle", "/rings", "/recap", "/rewards", "/work", "/work/admin", "/partners", "/cycle/partner", "/health-connect", "/watch", "/premium", "/invoice", "/help", "/onboarding", "/guide", "/privacy", "/terms", "/credits", "/how-accurate", "/beta", "/body-preview", "/design", "/coach/clients", "/me/character", "/family", "/family/*"],
     groups: [
       { title: "You", items: [
         { href: "/account", title: "Account and profile", text: "Your name, password and what's saved to your account.", icon: UserRound },
@@ -79,6 +79,8 @@ export const SECTIONS: Section[] = [
         { href: "/experts", title: "Coaches and dietitians", text: "Book a real expert whose qualifications we've checked. Chat, and share your progress if you choose.", icon: BadgeCheck },
         { href: "/rings", title: "Rings and streak", text: "Eat, Move and Mind rings that fill from what you log, a streak with freezes and rest days, and club leagues.", icon: Target },
         { href: "/recap", title: "Your recap", text: "Your month and your year in rings, meals and minutes, ready to share.", icon: CalendarHeart },
+        { href: "/rewards", title: "Rewards", text: "Points from steps your phone counts, workouts and GPS walks, to spend on partner rewards.", icon: Gift },
+        { href: "/work", title: "TrackCal at work", text: "Team challenges with your company. It sees group averages, never your own numbers.", icon: Building2 },
         { href: "/progress", title: "Progress", text: "Habits, training load and how each exercise is going.", icon: Trophy },
         { href: "/tracker", title: "Journal", text: "Every workout and meal by day, month and year, with your best days.", icon: CalendarDays },
         { href: "/me/character", title: "Your character", text: "Dress your 3D character, or start from a photo. New kit unlocks as you train.", icon: Sparkles },
@@ -109,7 +111,7 @@ export function sectionFor(path: string): Section | null {
 export function pageTitle(path: string): string | null {
   for (const s of SECTIONS) for (const g of s.groups ?? []) for (const d of g.items) if (d.href === path) return d.title;
   const named: Record<string, string> = { "/coach": "Coach", "/journal": "On this device", "/workouts/holds": "Holds", "/premium": "Premium", "/invoice": "Invoice", "/help": "Help",
-    "/guide": "Test drive", "/terms": "Terms", "/credits": "Photo credits", "/body-preview": "Body preview", "/design": "Design", "/moderation": "Moderation", "/accuracy": "Accuracy", "/launch": "Launch room", "/how-accurate": "How accurate is TrackCal?", "/beta": "Become a beta tester", "/coach/clients": "Your clients",
+    "/guide": "Test drive", "/terms": "Terms", "/credits": "Photo credits", "/body-preview": "Body preview", "/design": "Design", "/moderation": "Moderation", "/accuracy": "Accuracy", "/launch": "Launch room", "/how-accurate": "How accurate is TrackCal?", "/beta": "Become a beta tester", "/coach/clients": "Your clients", "/work/admin": "Run the company", "/partners": "Partner desk",
     "/expert": "Expert", "/experts/sessions": "My sessions", "/experts/chat": "Messages", "/experts/studio": "For experts", "/experts/admin": "Experts desk",
     "/family/join": "Join a family", "/family/code": "Sign in with a code" };
   return named[path] ?? null;

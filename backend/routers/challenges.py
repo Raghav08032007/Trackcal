@@ -66,6 +66,9 @@ def settle(db, c, row):
         if profile:
             day = datetime.now(ZoneInfo(profile.timezone)).date()
             points = gamification.award(db, user, 'verified_challenge_completion', day, source_id=f'challenge:{c.id}', payload={'metric': c.metric})
+        if c.bonus_points and is_enabled(db, 'rewards'):   # a sponsored challenge's rewards points (Phase 24)
+            from routers.rewards import award_challenge
+            award_challenge(db, row.user_id, c)
     return count, points
 
 
@@ -97,7 +100,14 @@ def view(db, c, viewer_id, mine_progress=None):
             'starts_on': c.starts_on, 'ends_on': c.ends_on, 'timezone': c.timezone, 'phase': phase(c), 'hidden': c.status == 'hidden',
             'participants': active.count(), 'finished': active.filter(models.ChallengeParticipant.completed_at.isnot(None)).count(),
             'creator': {'handle': creator.handle, 'display_name': creator.display_name} if creator else None,
-            'community': {'slug': community.slug, 'name': community.name} if community else None, 'mine': mine, 'created_by_me': c.creator_id == str(viewer_id)}
+            'community': {'slug': community.slug, 'name': community.name} if community else None, 'mine': mine, 'created_by_me': c.creator_id == str(viewer_id),
+            'sponsor': sponsor_of(c)}
+
+
+def sponsor_of(c):
+    """Sponsored challenges (Phase 24) always carry the sponsor's name and the word "Sponsored"; set by administrators only."""
+    if not c.sponsor_name: return None
+    return {'name': c.sponsor_name, 'url': c.sponsor_url, 'prize': c.sponsor_prize, 'bonus_points': c.bonus_points or 0, 'label': 'Sponsored'}
 
 
 class ChallengeInput(BaseModel):

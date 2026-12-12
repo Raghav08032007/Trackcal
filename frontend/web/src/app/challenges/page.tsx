@@ -6,6 +6,7 @@ import Link, { useRouter } from "@/lib/navigation";
 import { useAccount } from "@/components/account-session";
 import { social } from "@/lib/social";
 import { ChallengeError, challenges, dates, METRIC_OPTIONS, goalMax, goalText, type ChallengeView } from "@/lib/challenges";
+import { SponsorNote } from "@/components/sponsor-note";
 
 export const metadata = { title:msg("TrackCal — Challenges") };
 
@@ -27,7 +28,7 @@ export default function Page() {
     {error && <p role="alert">{error}</p>}
     <div className="community-grid">{rows?.map(c => <Link key={c.id} href={`/challenges/${c.id}`} className="account-card community-card challenge-card">
       <span className="eyebrow">{c.phase === "running" ? t("Running") : c.phase === "upcoming" ? t("Starts soon") : c.phase}{c.community ? ` · ${c.community.name}` : ""}</span>
-      <h2>{c.title}</h2><p>{goalText(c)} · {dates(c)}</p>
+      <h2>{c.title}</h2><SponsorNote sponsor={c.sponsor} compact /><p>{goalText(c)} · {dates(c)}</p>
       {c.mine && <span className="challenge-bar" role="img" aria-label={t("Your progress: {progress} of {target}", { progress: c.mine.progress, target: c.target })}><span style={{ width: `${Math.round(c.mine.progress / c.target * 100)}%` }} /></span>}
       <small>{t("{participants} taking part · {finished} finished", { participants: c.participants, finished: c.finished })}{c.mine?.completed ? t(" · you did it ✓") : ""}</small>
     </Link>)}</div>

@@ -697,6 +697,49 @@ def rings_routes(path):
     except Exception:
         return error(msg('Rings are unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
+PID = r'[0-9a-f-]{36}'
+REWARDS = [('GET', r''), ('POST', r'join'), ('POST', rf'offers/{PID}/redeem'), ('GET', r'admin'), ('POST', r'admin/offers'),
+           ('PUT', rf'admin/offers/{PID}'), ('POST', rf'admin/offers/{PID}/codes'), ('PUT', rf'admin/challenges/{PID}')]
+WORK = [('GET', r''), ('POST', r''), ('POST', r'preview'), ('POST', r'join'), ('PUT', r'team'), ('DELETE', r'membership'),
+        ('GET', r'admin'), ('DELETE', r'admin'), ('POST', r'admin/code'), ('POST', r'admin/teams'), ('PUT', rf'admin/teams/{PID}'),
+        ('DELETE', rf'admin/teams/{PID}'), ('PUT', rf'admin/people/{PID}'), ('DELETE', rf'admin/people/{PID}'),
+        ('POST', r'admin/challenges'), ('DELETE', rf'admin/challenges/{PID}')]
+
+
+def _partner_forward(prefix, table, path, limit, unavailable):
+    """Signed in only, never cached; writes must come from this site, with a small JSON body (codes lists are bigger)."""
+    method = request.method
+    if not any(m == method and re.fullmatch(p, path) for m, p in table): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method in ('POST', 'PUT'):
+            if not request.get_data(cache=True): body = {}
+            else:
+                body, failed = json_object(limit, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+                if failed: return failed
+        response = forward(authenticated(method, prefix + ('/' + path if path else ''), body))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except Exception:
+        return error(unavailable, 503)
+
+
+@bp.route('/rewards', defaults={'path': ''}, methods=['GET'])
+@bp.route('/rewards/<path:path>', methods=['GET', 'POST', 'PUT'])
+def rewards_routes(path):
+    """Rewards points and partner offers (routers/rewards.py, Phase 24)."""
+    return _partner_forward('/rewards', REWARDS, path, 64_000 if path.endswith('/codes') else 4_000,
+                            msg('Rewards are unavailable right now. Nothing was changed; retry in a moment.'))
+
+
+@bp.route('/work', defaults={'path': ''}, methods=['GET', 'POST'])
+@bp.route('/work/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE'])
+def work_routes(path):
+    """TrackCal at work (routers/work.py, Phase 24)."""
+    return _partner_forward('/work', WORK, path, 4_000, msg('TrackCal at work is unavailable right now. Nothing was changed; retry in a moment.'))
+
+
 def mind_companion():
     """The calm companion (services/mind_companion.py): a short, kind reply. Crisis words get helplines and no AI call, as do
     under-18 accounts (a fixed reply pointing to a trusted adult). Nothing is stored: the browser sends the last few turns."""

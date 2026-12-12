@@ -33,6 +33,8 @@ const WORDS: Record<string, string> = {
   "/recovery": "recovery rest sore soreness muscle ready",
   "/account": "account profile password email name sign out logout",
   "/rings": "rings ring activity rings close streak freeze streak freeze rest day goals eat move mind league leaderboard apple fitness duolingo",
+  "/rewards": "rewards points earn steps sweatcoin coins redeem coupon code partner offer discount voucher prize",
+  "/work": "work company corporate wellness employer office team challenge colleagues hr pilot staff",
   "/recap": "recap year in review wrapped month review summary share yearly monthly statistics stats best month",
   "/mind": "mind calm meditation meditate mood check-in anxiety stress relax sleep story stories sounds rain white noise brown noise focus companion headspace",
   "/cycle": "cycle period menstrual menstruation pms ovulation fertile fertility pregnancy postpartum perimenopause menopause flo",

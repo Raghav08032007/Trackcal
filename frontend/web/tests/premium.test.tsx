@@ -7,7 +7,7 @@ import Invoice from '../src/app/invoice/page';
 import {guessCurrency,money} from '../src/lib/billing';
 const P=(INR:number,USD:number,EUR:number,GBP:number)=>({INR,USD,EUR,GBP});
 const plans={billing_enabled:true,currency:'INR',currencies:['INR','USD','EUR','GBP'],trial_days:7,refund_days:7,premium_features:['More AI estimates (100 a day instead of 15)'],
- plus_features:['Everything in Premium','Unlimited AI grocery lists and meal plans'],no_ads:'No ads, ever, on any plan, free or paid. We never sell your data.',always_free:['Camera rep counting'],note:'Cancel any time.',
+ plus_features:['Everything in Premium','Unlimited AI grocery lists and meal plans'],no_ads:'No ads in your diary, Today or feed, on any plan, free or paid. Partner offers stay on the Rewards page, only if you open it, and never use your health data. We never sell your data.',always_free:['Camera rep counting'],note:'Cancel any time.',
  plans:{free:{name:'Free'},premium_monthly:{name:'Premium',tier:'premium',kind:'subscription',label:'₹99 a month',amount_paise:9900,period:'monthly',prices:P(9900,299,299,249)},
   premium_annual:{name:'Premium',tier:'premium',kind:'subscription',label:'₹799 a year',amount_paise:79900,period:'yearly',prices:P(79900,2499,2499,2199)},
   plus_monthly:{name:'Premium+',tier:'plus',kind:'subscription',label:'₹199 a month',amount_paise:19900,period:'monthly',prices:P(19900,599,549,499)},

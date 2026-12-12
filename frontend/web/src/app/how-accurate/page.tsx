@@ -26,7 +26,7 @@ export default function HowAccurate() {
       <div className="acc-grid">{RECORD.map((r, i) => { const Icon = KIND_ICON[r.kind]; return <article key={r.id} className={`ds-card acc-card ${r.meets ? "is-met" : "is-short"}`} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
         <header><h3>{t(r.area)}</h3><span className={`acc-badge ${r.meets ? "is-met" : "is-short"}`}>{r.meets ? <CheckCircle2 size={14} aria-hidden="true" /> : <CircleDashed size={14} aria-hidden="true" />}{r.meets ? t("Meets our target") : t("Not there yet")}</span></header>
         <p className="acc-what">{t(r.what)}</p>
-        <p className="acc-result t-num"><strong>{r.result}</strong><span>{t("target {target}", { target: r.target })}</span></p>
+        <p className="acc-result t-num"><strong>{r.result}</strong><span>{t("target {target}", { target: t(r.target) })}</span></p>
         <dl className="acc-facts"><div><dt>{t("Tested on")}</dt><dd>{t(r.sample)}</dd></div>
           <div><dt>{t("Kind of test")}</dt><dd><Icon size={14} aria-hidden="true" /> {t(KIND_TEXT[r.kind])}</dd></div>
           <div><dt>{t("Measured")}</dt><dd>{date(r.date + "T12:00:00", { day: "numeric", month: "long", year: "numeric" })}</dd></div></dl>

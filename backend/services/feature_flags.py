@@ -19,6 +19,8 @@ REGISTRY = {
     'organizer_saas': 'Organizer and trainer workspace (Phase 12)',
     'experts': 'Human coaches, dietitians and yoga teachers: profiles, paid sessions, chat (Phase 16)',
     'family': 'Families of up to five: child profiles, a shared shopping list and meals, sharing between adults, the Family plan (Phase 17)',
+    'rewards': 'Points from verified steps, workouts and GPS, spent on clearly labelled partner rewards (Phase 24)',
+    'work': 'TrackCal at work: companies, teams and team challenges with group-only reports (Phase 24)',
     'body_simulator': 'AI body preview from a photo: adults only, costs money per image',
 }
 DEFAULT = False

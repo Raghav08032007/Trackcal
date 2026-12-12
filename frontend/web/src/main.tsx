@@ -35,6 +35,7 @@ import "@/app/glucose.css";
 import "@/app/launch.css";
 import "@/app/mind.css";         // calm mind (Phase 22)
 import "@/app/rings.css";        // rings, streaks, the recap and the club league (Phase 23)
+import "@/app/partners.css";     // rewards, partner offers and TrackCal at work (Phase 24)
 import "@/app/cycle.css";        // cycle tracking (Phase 21)       // launch (Phase 20): the public accuracy record, the beta form, the rating card, the launch room      // glucose and meals (Phase 19): day chart, meal curves, foods that spike you
 import "@/app/delight.css";      // after everything: section-coloured heroes on inner pages, rings that fill, bars that grow
 import { createRouter } from "@/routes";

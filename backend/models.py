@@ -1367,6 +1367,10 @@ class Challenge(Base):
     ends_on = Column(String(10), nullable=False)
     timezone = Column(String(64), nullable=False, default='UTC')
     status = Column(String(10), nullable=False, default='active')  # active, cancelled
+    sponsor_name = Column(String(60), nullable=True)   # Phase 24: set by an administrator only, always shown as "Sponsored"
+    sponsor_url = Column(String(300), nullable=True)
+    sponsor_prize = Column(String(160), nullable=True)
+    bonus_points = Column(Integer, nullable=False, default=0)  # rewards points for finishing (people with rewards on)
     created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
@@ -2062,3 +2066,105 @@ class LeagueMember(Base):
     community_id = Column(CHAR(36), ForeignKey('communities.id', ondelete='CASCADE'), primary_key=True)
     user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True, index=True)
     joined_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+# ── Partners and work (Phase 24) ────────────────────────────────────────────────────────────────────────────────
+
+class RewardsAccount(Base):
+    """Someone who turned on rewards (Phase 24). Points count only from the day they joined."""
+    __tablename__ = 'rewards_accounts'
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    joined_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class PointsEntry(Base):
+    """One line in someone's points ledger. key is unique per person (day:2026-12-01, challenge:<id>, redeem:<id>), so
+    the same day or prize is never paid twice. points is negative for a redemption. The balance is the sum."""
+    __tablename__ = 'points_entries'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    key = Column(String(80), nullable=False)
+    kind = Column(String(12), nullable=False)          # day, challenge, redeem, refund
+    points = Column(Integer, nullable=False)
+    detail = Column(JSON, nullable=True)               # for a day: {steps, workouts, km}
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+    __table_args__ = (UniqueConstraint('user_id', 'key', name='uq_points_user_key'),)
+
+
+class PartnerOffer(Base):
+    """A clearly labelled partner offer (Phase 24), shown only on the Rewards page. kind 'link' opens the partner's own
+    page; kind 'reward' costs points and gives a code. sample marks offers with no signed partner yet."""
+    __tablename__ = 'partner_offers'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    partner = Column(String(60), nullable=False)
+    title = Column(String(120), nullable=False)
+    body = Column(String(500), nullable=False, default='')
+    category = Column(String(12), nullable=False, default='gear')   # gear, food, wellness, cause
+    kind = Column(String(8), nullable=False, default='reward')       # reward, link
+    cost = Column(Integer, nullable=True)                            # points, for a reward
+    url = Column(String(300), nullable=True)                         # https only
+    regions = Column(String(120), nullable=False, default='')
+    sample = Column(Boolean, nullable=False, default=True)
+    active = Column(Boolean, nullable=False, default=True)
+    ends_on = Column(String(10), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class OfferCode(Base):
+    """A code a partner gave for one reward. user_id and redeemed_at are set when someone spends points on it."""
+    __tablename__ = 'offer_codes'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    offer_id = Column(CHAR(36), ForeignKey('partner_offers.id', ondelete='CASCADE'), nullable=False, index=True)
+    code = Column(String(60), nullable=False)
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    points = Column(Integer, nullable=True)
+    redeemed_at = Column(DateTime, nullable=True)
+    __table_args__ = (UniqueConstraint('offer_id', 'code', name='uq_offer_code'),)
+
+
+class Organisation(Base):
+    """A company on TrackCal at work (Phase 24). Staff join with a code; the company sees only group totals."""
+    __tablename__ = 'organisations'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    name = Column(String(80), nullable=False)
+    code_hash = Column(CHAR(64), nullable=True, unique=True)      # SHA-256 of the join code
+    plan = Column(String(10), nullable=False, default='pilot')    # pilot, team
+    seats = Column(Integer, nullable=False, default=60)
+    pilot_ends_on = Column(String(10), nullable=True)
+    timezone = Column(String(64), nullable=False, default='UTC')
+    created_by = Column(CHAR(36), ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    archived = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class OrgTeam(Base):
+    __tablename__ = 'org_teams'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    org_id = Column(CHAR(36), ForeignKey('organisations.id', ondelete='CASCADE'), nullable=False, index=True)
+    name = Column(String(40), nullable=False)
+
+
+class OrgMember(Base):
+    """One person in one company. role: admin (runs it, sees group reports) or member. consent_at records when they
+    agreed to what the company can see."""
+    __tablename__ = 'org_members'
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    org_id = Column(CHAR(36), ForeignKey('organisations.id', ondelete='CASCADE'), nullable=False, index=True)
+    team_id = Column(CHAR(36), ForeignKey('org_teams.id', ondelete='SET NULL'), nullable=True, index=True)
+    role = Column(String(8), nullable=False, default='member')
+    consent_at = Column(DateTime, nullable=False, default=utcnow)
+    joined_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class OrgChallenge(Base):
+    """A team challenge inside a company: teams compare their average per person, from verified records only."""
+    __tablename__ = 'org_challenges'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    org_id = Column(CHAR(36), ForeignKey('organisations.id', ondelete='CASCADE'), nullable=False, index=True)
+    title = Column(String(120), nullable=False)
+    metric = Column(String(16), nullable=False)       # active_minutes, steps, workouts
+    starts_on = Column(String(10), nullable=False)
+    ends_on = Column(String(10), nullable=False)
+    status = Column(String(10), nullable=False, default='active')
+    created_at = Column(DateTime, nullable=False, default=utcnow)

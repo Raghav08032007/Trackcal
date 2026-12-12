@@ -3,6 +3,7 @@ import { t, msg } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { ReportItem } from "@/components/report-item";
+import { SponsorNote } from "@/components/sponsor-note";
 import Link from "@/lib/navigation";
 import { useAccount } from "@/components/account-session";
 import { announceXp } from "@/lib/celebrate";
@@ -27,6 +28,7 @@ export default function Page() {
   return <main className="account-page social-page"><section className="account-card challenge-cover">
     <span className="eyebrow">{c.phase === "running" ? t("Running now") : c.phase === "upcoming" ? t("Starts soon") : c.phase === "ended" ? t("Finished") : t("Cancelled")}{c.community ? <> · <Link href={`/c/${c.community.slug}`}>{c.community.name}</Link></> : null}</span>
     <h1>{c.title}</h1>
+    <SponsorNote sponsor={c.sponsor} />
     <p>{goalText(c)} · {dates(c)}</p>
     {c.mine && <div className={`challenge-ring ${c.mine.completed ? "is-done" : ""}`} role="img" aria-label={c.mine.completed ? t("Your progress: {progress} of {target}, complete", { progress: c.mine.progress, target: c.target }) : t("Your progress: {progress} of {target}", { progress: c.mine.progress, target: c.target })} style={{ "--pct": `${pct}%` } as React.CSSProperties}>
       <span><b>{c.mine.progress}</b>/{c.target}</span></div>}

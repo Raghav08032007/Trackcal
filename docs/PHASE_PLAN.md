@@ -184,6 +184,34 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 24 progress (12 December 2026): partners and work
+
+| Done | Measured |
+|---|---|
+| **Rewards** (/rewards, under You): opt in, then earn points only from verified movement. 1 point per 1,000 steps the phone counted (up to 15), 5 per workout of 10+ minutes (up to 2), 1 per GPS km (up to 10), at most 30 a day. A day is paid once it ends and can be topped up for 7 days by late syncs, never lowered. Typed steps earn nothing. Today's meter, the rules, history, your codes; turn off at any time and keep your points | Points on 600 simulated person-days: **600 of 600** agree with the hand count; a day is paid once, never twice |
+| **Clearly labelled partner offers** (gear, healthy food, wellbeing, good causes): only on the Rewards page, the same for everyone, marked "Partner offer". No health data chooses them, and partners are never told who you are. Rewards for points (a confirm, then a code) or a link to the partner. Every offer is marked **Sample** until a partner signs. The no-ads promise on the plans page was reworded to say this | End to end: sample offer redeemed, code shown, points taken off |
+| **Sponsored community challenges**: an admin adds a sponsor, a link, a prize and bonus points (up to 500) to a public challenge. Everyone sees "Sponsored" and the sponsor's name. People in rewards who finish get the bonus once | Tests: sponsor shown, private communities refused, bonus paid once |
+| **TrackCal at work** (/work): start a free 30-day pilot for up to 60 people and get a join code (shown once, stored hashed). Staff preview the company, tick that they understand what it can see, and join a team. Team challenges on active minutes, steps or workouts, standings as averages per person, and your own share visible only to you. Leave at any time; under-18s cannot join | **Team standings 2 of 2, weekly figures 20 of 20** agree with the hand count on a simulated company of 20 staff in 4 teams for 30 days (docs/WORK-PILOT.md) |
+| **Only group-level reports** (/work/admin): 4 weekly bars and tiles for the company and each team. Any group under 5 people shows a dash, figures are rounded, and the people list holds only name, team, role and join date. Admins manage teams, roles, join codes and challenges, and can close the company | The team of 3 never appears; every figure shown comes from 5 or more people; the admin answer holds no one's own numbers |
+| **Partner desk** (/partners, admin): add offers, switch them on and off, upload partner codes, sponsor challenges | Tests: https-only links, code dedupe, admin only |
+| In the data export; a privacy page section; a new "Points and company reports" row on the public accuracy record (simulated, target "a real pilot", not met); all texts in 16 languages on the web and 9 on the server (drafts); security review (docs/SECURITY_REVIEW.md, Phase 24 section) | Translation and export tests |
+
+Tests: backend 1,644 passed (19 new for points from verified movement only, caps and top-ups, paying a day once, redeeming under a lock, sponsors, consent and age on joining, seats, admin rules, groups under 5, the export, the gateway and the benchmark). Web: the full suite passed 1,236, plus 8 new tests for the rewards page, consent before joining, the company report and the sponsor note, run with the affected suites afterwards (65 passed). The end to end ran on the production build against the test API at 390 px, on the desktop, and in Arabic dark mode. Asha turned on rewards, earned 71 points from three weeks of phone steps, workouts and runs, and took a sample reward for 60. She started a pilot. Ravi joined through the consent screen, and 11 more staff joined. A team challenge ranked Engineering 145 and Sales 130 minutes per person, and Design (2 people) never showed. Joining without consent was refused (422), and a non-admin got 403 on the company and partner desks. There were no page errors and no policy refusals, and no page was wider than the screen. Fixes that came out of testing:
+- the company tables now become cards on a phone instead of running off the screen;
+- the points history keeps a spend above the day it spent when both land in the same second;
+- the pilot benchmark no longer switches the `work` flag on for other tests.
+
+Screenshots are in docs/p24-*.png.
+
+**Still to do (owner):**
+- Apply migrations 0047 and 0048 to the dev database: `cd backend && .venv/Scripts/python -m alembic upgrade head`.
+- Partner agreements and a legal review, including a data processing agreement with each company.
+- The real test: one company of 20 staff for a month.
+- Turn on `FEATURE_REWARDS` and `FEATURE_WORK` when ready.
+- Check the reworded no-ads promise.
+- Native review of the new texts in each language.
+- Carried over: migrations 0043–0046, `CYCLE_DATA_KEY`, react-router 8.5.4, SMTP and HTTPS, backup scheduling, 50 testers, ICMR-NIN.
+
 ## Phase 23 progress (12 December 2026): rings, streaks and your recap
 
 | Done | Measured |

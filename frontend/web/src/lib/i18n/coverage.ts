@@ -247,6 +247,7 @@ export const TRANSLATED_FILES = [
   "src/app/cycle/page.tsx", "src/app/cycle/partner/page.tsx", "src/components/cycle-card.tsx", "src/lib/cycle.ts",   // Phase 21: cycle tracking
   "src/app/mind/page.tsx", "src/components/mind-card.tsx", "src/components/mood-checkin.tsx", "src/lib/mind.ts", "src/lib/mind-content.ts",   // Phase 22: calm mind
   "src/app/rings/page.tsx", "src/app/recap/page.tsx", "src/components/rings.tsx", "src/components/club-league.tsx", "src/lib/rings.ts",   // Phase 23: rings, streaks and the recap
+  "src/app/rewards/page.tsx", "src/app/work/page.tsx", "src/app/work/admin/page.tsx", "src/app/partners/page.tsx", "src/components/work-parts.tsx", "src/components/sponsor-note.tsx", "src/lib/partners.ts",   // Phase 24: partners and work
   "src/app/workouts/camera/lab/page.tsx",
   "src/app/coach/clients/page.tsx",
   "src/components/coach-sharing.tsx",
@@ -320,7 +321,7 @@ export const RUNTIME_KEYS = [
   "Your full history in detail, however old (free keeps the last 7 days in detail plus monthly summaries)", "More AI estimates (100 a day instead of 15)",
   "Book new coach slots 24 hours before everyone else", "Premium companion accessories", "Everything in Premium",
   "The AI coach, chat and estimates with no daily limit (fair use: 1,000 a day)", "Unlimited AI grocery lists and meal plans", "New programs two weeks before everyone else",
-  "No ads, ever, on any plan, free or paid. We never sell your data.", "Your blood reports, and monthly summaries of all your history", "Your data export, with everything",
+  "No ads in your diary, Today or feed, on any plan, free or paid. Partner offers stay on the Rewards page, only if you open it, and never use your health data. We never sell your data.", "Your blood reports, and monthly summaries of all your history", "Your data export, with everything",
   "Food logging, barcode lookup and the food catalog", "Camera rep counting", "Reminders and notifications", "XP, characters and achievements",
   "Cancel any time; Premium stays until the end of the period you paid for.", "TrackCal Premium, monthly", "TrackCal Premium, yearly", "TrackCal Premium+, monthly",
   "TrackCal Premium+, yearly", "TrackCal Premium, lifetime", "TrackCal Coach, monthly", "TrackCal Coach, yearly",

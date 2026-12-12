@@ -19,6 +19,54 @@ This is an implementation review and dependency scan, not independent penetratio
 
 Audit JSON is in ignored `backend/runtime/security-audit-final.json`; no keys or submitted meals are included. The installed-environment audit does not certify future Linux image transitive dependencies. Scan the built container and its OS packages on the actual deployment host before release. Re-run advisories after dependency changes.
 
+## Phase 24 partners and work review — 12 December 2026
+
+- **What is stored.**
+  - Rewards: an opt-in row (`rewards_accounts`), a points ledger (`points_entries`, one row per paid day, sponsored challenge or redemption, unique per person and key), and partner codes (`offer_codes`, linked to the person who redeemed one).
+  - Work: companies (`organisations`; the join code is kept only as a SHA-256 hash and shown once), teams, memberships (`org_members`, with the time consent was given) and team challenges.
+  - Partner offers (`partner_offers`) hold no personal data.
+- **Points cannot be typed in.**
+  - Points come only from steps the phone filled in (`device_fields` contains `steps`), completed workouts of 10 minutes or more, and GPS activities. Steps typed by hand earn nothing.
+  - There is a cap per source and a daily cap of 30. A day is paid only once it has ended. Late syncs can top a day up for 7 days, but it is never paid twice and never lowered.
+  - Settling locks the person's rewards row, so two tabs cannot pay the same day twice. A unique key backs this up.
+- **Redeeming.**
+  - The person's row is locked while their balance is checked.
+  - A free code is taken with `SKIP LOCKED`, so two people never get the same code.
+  - The same offer can be taken again only after 30 days.
+  - Sample offers give a `SAMPLE-` code that is plainly marked for testing.
+  - Partners are never told who took a code or opened a link. Partner links are https only, with no credentials, and are opened with `rel="sponsored noopener noreferrer"`.
+- **No ad tracking.**
+  - Offers are the same for everyone and appear only on the Rewards page.
+  - No health data selects them, and no third-party script or pixel is loaded.
+  - The no-ads promise on the plans page was reworded to say exactly this.
+- **What a company sees.**
+  - The admin view lists only each member's name, team, role and join date.
+  - Every company and team figure is `null` when fewer than 5 people are behind it. Figures are rounded (minutes to 5, steps to 100, workouts to 0.1).
+  - Team standings are per-person averages. Teams under 5 are hidden and only counted.
+  - No answer to an admin carries anyone's own numbers. The pilot benchmark checks every admin response for this.
+  - A member sees their own share in a challenge; nobody else does.
+- **Joining a company.**
+  - Joining needs an explicit consent flag (`consent: true`, checked by the schema) after a preview of the company name and teams.
+  - Under-18s are refused (403).
+  - Seats are counted under a lock, and a person can be in only one company.
+  - Join codes are 10 random characters, hashed. A new code stops the old one working. Preview and join are rate-limited.
+- **Admin actions.**
+  - Only admins can manage a company (403 otherwise).
+  - The last admin cannot step down, and cannot leave while others remain (409). Admins cannot remove themselves.
+  - Challenges must be 3–60 days long and start between 7 days ago and 90 days ahead, with at most 5 running.
+  - Closing a company deletes its teams, challenges and memberships. Each person's own records are untouched.
+- **Partner desk and sponsors.**
+  - Admin only.
+  - Sponsorship is refused for private communities (409).
+  - Bonus points are capped at 500 and paid once, only to people who opted in to rewards and finished the challenge.
+  - Everyone sees "Sponsored" and the sponsor's name.
+- **Gateway.**
+  - Only the listed paths and methods are allowed, and the origin is checked on writes.
+  - Bodies are limited to 4 KB (64 KB for a code upload). Answers are `no-store`.
+  - Both features stay behind the `rewards` and `work` flags, which are off by default.
+- **Export and erasure.** Points, codes and company membership are in the data export. The person's rows cascade on account erasure; redeemed codes keep the code but lose the link to the person (`SET NULL`).
+- **Still needed before real use:** legal review of the partner and company terms (data processing agreement with each company, partner agreements), and a real pilot.
+
 ## Phase 23 rings, streaks and recap review — 12 December 2026
 
 - **What is stored.** Only ring goals (`ring_settings`) and league opt-ins (`league_members`). Rings, streaks and recaps are worked out on request from records the person already owns. Mood check-ins are never unsealed for rings: only the existence of the day's row is read. The recap unseals moods only for the person's own average, and only on their own request.

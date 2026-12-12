@@ -102,7 +102,7 @@ def test_the_plans_show_premium_plus_lifetime_four_currencies_and_the_no_ads_pro
     assert plans['plans']['plus_monthly']['name'] == 'Premium+' and plans['plans']['plus_monthly']['label'] == '₹199 a month'
     assert plans['plans']['premium_lifetime']['label'] == '₹2,999 once' and plans['plans']['premium_lifetime']['kind'] == 'lifetime'
     assert plans['plans']['premium_monthly']['prices'] == {'INR': 9900, 'USD': 299, 'EUR': 299, 'GBP': 249}
-    assert plans['currencies'] == ['INR', 'USD', 'EUR', 'GBP'] and plans['refund_days'] == 7 and 'No ads, ever' in plans['no_ads']
+    assert plans['currencies'] == ['INR', 'USD', 'EUR', 'GBP'] and plans['refund_days'] == 7 and 'No ads in your diary' in plans['no_ads'] and 'Rewards page' in plans['no_ads']
     assert any('no daily limit' in f for f in plans['plus_features'])
 
 
