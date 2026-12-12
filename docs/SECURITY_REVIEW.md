@@ -19,6 +19,32 @@ This is an implementation review and dependency scan, not independent penetratio
 
 Audit JSON is in ignored `backend/runtime/security-audit-final.json`; no keys or submitted meals are included. The installed-environment audit does not certify future Linux image transitive dependencies. Scan the built container and its OS packages on the actual deployment host before release. Re-run advisories after dependency changes.
 
+## Phase 22 calm mind review — 12 December 2026
+
+Scope: `/api/mind/*` (overview, check-ins, sessions, erase) and `/api/mind/companion`. Mood notes are mental-health data, so they get the same protection as cycle data. This is a code review plus automated tests (`tests/test_mind.py`, 28 tests) and an end-to-end run, not a penetration test.
+
+**Encryption at rest:**
+- Each check-in (mood, up to 3 feelings, a note of up to 300 characters) is sealed with AES-256-GCM. The key is derived per person with HKDF-SHA256 (salt `trackcal-mind-v1`) from the same master key as cycle tracking (`CYCLE_DATA_KEY`, falling back to `APP_SECRET_KEY`), with the person's id as associated data. A sealed row copied to another account will not open.
+- The database shows only that a date has a check-in. The end-to-end test checks the stored rows for plain words (none found).
+- Sessions (course, story, sleep, focus, breathing) store only the kind, the item, the minutes and the date. Items are checked against a fixed pattern and the app's own lists, so free text can't be stored there.
+- As with cycle data: this protects against a stolen database or backup, not against someone with both the database and the key. Back the key up with the backups.
+
+**Companion:**
+- Nothing is stored. The browser sends the last 6 turns with each message; the server keeps no copy.
+- Crisis words never reach the AI: the chat's self-harm screen and a crisis word list send a fixed reply with helplines. Urgent symptoms get a fixed "see a doctor now" reply, and under-18 accounts get a fixed reply pointing to a trusted adult. These fixed replies work without an AI key and don't count against the AI limit.
+- Once the AI answers, the reply is checked before it is shown: no diagnosis, no medicine names or doses, no advice to stop treatment, under 110 words, in the right language. A broken reply is retried once, then replaced with a safe fallback. The AI is told it is not a therapist.
+- Same-origin check, signed in only, 500-character messages, a 12 KB body limit and the shared daily AI allowance.
+- A check-in note with crisis words returns `support: true`, and the page shows helplines. No moderator ever sees the note.
+
+**Limits and other checks:**
+- 60 check-ins an hour per person; course days must be done in order; request bodies over 4,000 bytes are refused; responses are `Cache-Control: no-store`.
+- Erase needs `{"confirm": "DELETE"}` and removes every check-in and session. Both tables are in the data export and are erased with the account.
+- Sounds are made in the browser (Web Audio). There are no audio files, third-party players or network requests.
+
+**Residual risks:**
+- The crisis word list is a safety net, not a classifier. It will miss some ways of saying it, and it needs native and clinical review in every language. French in particular has few terms, because two common phrases caused false alarms and were removed.
+- Helpline numbers are hard-coded for 4 regions plus findahelpline.com. They must be re-checked before launch and kept up to date.
+
 ## Phase 21 cycle tracking review — 12 December 2026
 
 Scope: `/api/cycle/*` (records, settings, PIN, partner sharing, erase). Cycle and fertility data is special-category health data, so it gets more protection than the rest of the app. This is a code review plus automated tests (`tests/test_cycle.py`, 21 tests), not a penetration test.

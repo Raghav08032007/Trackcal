@@ -652,6 +652,72 @@ def cycle_routes(path):
         return error(msg('Cycle tracking is unavailable right now. Nothing was changed; retry in a moment.'), 503)
 
 
+MIND = [('GET', r''), ('POST', r'checkins'), ('DELETE', r'checkins/\d{4}-\d{2}-\d{2}'), ('POST', r'sessions'), ('POST', r'erase')]
+
+
+@bp.route('/mind', defaults={'path': ''}, methods=['GET'])
+@bp.route('/mind/<path:path>', methods=['GET', 'POST', 'DELETE'])
+def mind_routes(path):
+    """Calm mind (routers/mind.py, Phase 22), signed in only. Mood check-ins are private, so answers are never cached."""
+    method = request.method
+    if path == 'companion': return mind_companion()
+    if not any(m == method and re.fullmatch(p, path) for m, p in MIND): return error('Not found', 404)
+    if method != 'GET' and not same_origin(): return error('Origin rejected', 403)
+    try:
+        body = None
+        if method == 'POST':
+            body, failed = json_object(4_000, (msg('That request is too large.'), 413), msg('Invalid JSON'))
+            if failed: return failed
+        response = forward(authenticated(method, '/mind' + ('/' + path if path else ''), body))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except Exception:
+        return error(msg('Calm mind is unavailable right now. Nothing was changed; retry in a moment.'), 503)
+
+
+def mind_companion():
+    """The calm companion (services/mind_companion.py): a short, kind reply. Crisis words get helplines and no AI call, as do
+    under-18 accounts (a fixed reply pointing to a trusted adult). Nothing is stored: the browser sends the last few turns."""
+    from services import mind_companion as companion
+    if request.method != 'POST': return error('Not found', 404)
+    if not same_origin(): return error('Origin rejected.', 403)
+    if (request.content_length or 0) > 12_000: return error(msg('That message is too long.'), 413)
+    try: data = json.loads(request.get_data(as_text=True))
+    except ValueError: return error(msg('Invalid JSON'), 400)
+    if not isinstance(data, dict): return error(msg('Write a message of up to 500 characters.'), 400)
+    message = data['message'].strip() if isinstance(data.get('message'), str) else ''
+    if not 1 <= len(message) <= 500: return error(msg('Write a message of up to 500 characters.'), 400)
+    history = [r for r in (data.get('history') if isinstance(data.get('history'), list) else [])[-6:] if isinstance(r, dict)]
+    mood = data.get('mood') if data.get('mood') in (1, 2, 3, 4, 5) else None
+    me = authenticated('GET', '/auth/me')
+    if not me.ok: return forward(me)
+    minor = bool(me.data.get('is_minor'))
+    if companion.route(message, minor):   # fixed reply: free, never counts against the daily AI limit, works without an AI key
+        out = companion.answer(message, lang=current(), minor=minor, call=lambda messages: '')
+        response = reply(out); response.headers['Cache-Control'] = 'no-store'; return response
+    if production() and os.getenv('ENABLE_LOCAL_AI') != 'true' and os.getenv('ENABLE_AUTHENTICATED_AI') != 'true':
+        return error('Local AI is disabled in production. Add authenticated access before deploying, or explicitly enable private local use.', 503)
+    if not os.getenv('OPENROUTER_API_KEY'): return error('Configure OPENROUTER_API_KEY on the server.', 503)
+    refused = _ai_allowance()
+    if refused: return refused
+
+    def call(messages):
+        for url, key, fields in _ai_providers():
+            try:
+                response = _external('POST', url, json={**fields, 'temperature': 0.6, 'max_tokens': 500, **_low_thinking(url), 'response_format': {'type': 'json_object'}, 'messages': messages},
+                                     timeout=30, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'X-Title': 'TrackCal'})
+                if response.status_code >= 400: continue
+                text = (response.json().get('choices') or [{}])[0].get('message', {}).get('content')
+                if isinstance(text, str) and text.strip(): return text
+            except Exception:
+                continue
+        raise RuntimeError('No AI provider answered')
+    try: out = companion.answer(message, history=history, lang=current(), minor=minor, mood=mood, call=call)
+    except Exception: return error(msg('The companion is unavailable right now. Try again shortly.'), 502)
+    out.pop('broken', None)
+    response = reply(out); response.headers['Cache-Control'] = 'no-store'; return response
+
+
 WATCH = [('POST', r'approve'), ('GET', r'status'), ('DELETE', r'devices/[0-9a-f-]{36}')]
 
 

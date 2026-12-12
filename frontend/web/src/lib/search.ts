@@ -32,6 +32,7 @@ const WORDS: Record<string, string> = {
   "/plan": "7 day plan weekly schedule injury safe week",
   "/recovery": "recovery rest sore soreness muscle ready",
   "/account": "account profile password email name sign out logout",
+  "/mind": "mind calm meditation meditate mood check-in anxiety stress relax sleep story stories sounds rain white noise brown noise focus companion headspace",
   "/cycle": "cycle period menstrual menstruation pms ovulation fertile fertility pregnancy postpartum perimenopause menopause flo",
   "/glucose": "glucose sugar spike cgm sensor libre dexcom meter blood sugar meals diabetes time in range",
   "/health": "blood test report lab medical doctor cholesterol sugar diabetes thyroid haemoglobin hemoglobin",

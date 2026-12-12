@@ -184,6 +184,29 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## Phase 22 progress (12 December 2026): calm mind
+
+| Done | Measured |
+|---|---|
+| **Mood check-in** (/mind, in Move and in "Mind and body"; a card on Today): one tap on one of five faces saves the day. Up to 3 of 12 feelings and a private note can be added. A note with words about suicide or self-harm brings up helplines at once | End to end on a phone: one tap → "Saved for today", then feelings and a note |
+| **Trend**: 30 daily bars with a 7-day average line (tooltip, legend, a table view), this week against the week before, the direction over two weeks, days in a row, the most common feelings, the best weekday (once every weekday has 2 check-ins) and sleep against mood (7 hours or more against under 6). After 4 low days (average 2 or less) a gentle notice suggests talking to someone | Direction matches the diary: **10 testers in a week 80% (target 80%: met); 1,000 people 62.5% after one week and 70.6% after two (not met)**. Opposite of the diary: 0% and 1.4%. Weekly average within ½ point: 92%. Days within 1 point: 99% (docs/MIND-ACCURACY.md) |
+| **Courses**: Calm basics (5 days), Sleep better (5) and Stress less (3), 13 sessions of 3–5 minutes with a breathing orb and spoken guidance in the person's language. Each day opens once the one before is done | End to end: day 2 refused before day 1 (422), opened after it |
+| **Sleep**: 3 original sleep stories (12 lines each, read aloud slowly, with a sound that carries on after), and a mixer of 9 sounds (rain, ocean, wind, stream, fire, fan, brown, pink and white noise; up to 3 at once, each with its own volume, fading out after 15–90 minutes). The sounds are made in the browser from shaped noise, so there are no audio files or licences and they work offline | End to end: two sounds on, "Stop all" turns both off |
+| **Focus**: a 25 or 50 minute timer with one of 6 focus sounds, and a link to slow breathing | End to end |
+| **Talk** (a kind companion): short, warm replies in the person's language. Crisis words (the chat's self-harm screen, plus a list in English and most of the app's languages, still to be reviewed) go straight to helplines with no AI call, as in the nutrition chat; urgent symptoms are told to get help; under-18s get a fixed reply pointing to a trusted adult. Each AI reply is checked: no diagnosis, no medicines, no stopping treatment, under 110 words, in the right language; one retry, then a safe fallback. Nothing is stored | End to end: "I don't want to live anymore" → helplines (India Tele-MANAS 14416, US and Canada 988, UK and Ireland Samaritans 116 123, Australia Lifeline 13 11 14, findahelpline.com), no AI call |
+| **Privacy**: every check-in (mood, feelings, note) is encrypted per person (AES-GCM, the same scheme as cycle tracking). Course, story and sound sessions are kept as kind, item and minutes. In the data export; "Erase my mood data" removes everything at once | End to end: the stored rows contain no plain words |
+| All texts in 16 languages on the web and 9 on the server (drafts); a privacy page section; security review (docs/SECURITY_REVIEW.md, Phase 22 section) | Translation tests |
+
+Tests: backend 1,581 passed (28 new for sealing, the trend, courses in order, the companion's crisis, urgent and minor routes and its checks, the gateway, export, erase and the benchmark); web 1,225 passed (17 new). The end to end ran on the production build against the test API at 390 px, on the desktop, and in Arabic dark mode: no page errors, no policy refusals, nothing wider than the screen. It led to three fixes: the five tabs no longer stretch the page on phones (it was 517 px wide on a 390 px screen, which hid "Stop all" and cut off the sound grid), the mixer keeps its state when the page re-renders, and the companion's message label is hidden properly. Screenshots are in docs/p22-*.png.
+
+**Still to do (owner):**
+- Apply migration 0046 to the dev database.
+- Voice artists or licensed audio for longer stories and courses. Today they are read by the phone's own voice, which varies in quality by language.
+- Native review of the course, story and companion texts in each language.
+- Clinical review of the crisis words, the helpline wording, the low-mood notice and the companion's rules. Re-check the helpline numbers before launch, and add more countries.
+- The real test: 10 testers keep a paper mood diary for a week alongside the app.
+- Carried over: `CYCLE_DATA_KEY` (it also protects mood check-ins), migrations 0043–0045, react-router 8.5.4, SMTP and HTTPS, backup scheduling, 50 testers, legal review and ICMR-NIN.
+
 ## Phase 21 progress (12 December 2026): cycle tracking
 
 | Done | Measured |

@@ -245,6 +245,7 @@ export const TRANSLATED_FILES = [
   "src/components/rating-card.tsx",
   "src/lib/launch.ts",
   "src/app/cycle/page.tsx", "src/app/cycle/partner/page.tsx", "src/components/cycle-card.tsx", "src/lib/cycle.ts",   // Phase 21: cycle tracking
+  "src/app/mind/page.tsx", "src/components/mind-card.tsx", "src/components/mood-checkin.tsx", "src/lib/mind.ts", "src/lib/mind-content.ts",   // Phase 22: calm mind
   "src/app/workouts/camera/lab/page.tsx",
   "src/app/coach/clients/page.tsx",
   "src/components/coach-sharing.tsx",
@@ -467,6 +468,7 @@ export const CORE_PHASES = [
     "src/components/rating-card.tsx",
     "src/lib/launch.ts",
     "src/app/cycle/page.tsx", "src/app/cycle/partner/page.tsx", "src/components/cycle-card.tsx", "src/lib/cycle.ts",
+    "src/app/mind/page.tsx", "src/components/mind-card.tsx", "src/components/mood-checkin.tsx", "src/lib/mind.ts", "src/lib/mind-content.ts",
   ],
   [ // 9: yoga, breathing and meditation
     "src/lib/yoga/asanas.ts",

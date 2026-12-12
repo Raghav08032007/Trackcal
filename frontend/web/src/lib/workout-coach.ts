@@ -48,7 +48,7 @@ function allVoices(){try{const list=window.speechSynthesis.getVoices?.()??[];if(
 if(typeof window!=='undefined'&&window.speechSynthesis){try{window.speechSynthesis.addEventListener?.('voiceschanged',()=>{allVoices();});allVoices();}catch{/* older browsers: voices are read on first use */}}
 /** The voices that speak the app's language, most natural first. */
 export function coachVoices(){if(typeof window==='undefined'||!window.speechSynthesis)return [];const lang=localeOf(locale()).format;return allVoices().filter(v=>voiceScore(v,lang)>0).sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang));}
-function chosenVoice(){
+export function chosenVoice(){
  const list=coachVoices();let picked:string|null=null;
  try{picked=localStorage.getItem(VOICE_KEY);}catch{/* private mode */}
  return (picked&&list.find(v=>v.voiceURI===picked||v.name===picked))||list[0];

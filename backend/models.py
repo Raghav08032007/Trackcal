@@ -2017,3 +2017,30 @@ class CycleShare(Base):
     shows = Column(JSON, nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow)
     accepted_at = Column(DateTime, nullable=True)
+
+
+# ── Calm mind (Phase 22) ─────────────────────────────────────────────────────────────────────────────────────────────
+# A mood check-in says something about a person's mental health, so it is sealed like cycle data (services/mind.py):
+# only the date is readable in the database. Companion chats are never stored.
+
+class MoodCheckin(Base):
+    """One mood check-in a day (a second one that day replaces it): the mood (1-5), feelings and a short note, sealed."""
+    __tablename__ = 'mood_checkins'
+    __table_args__ = (UniqueConstraint('user_id', 'day', name='uq_mood_day'),)
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    day = Column(Date, nullable=False)
+    sealed = Column(Text, nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class MindSession(Base):
+    """A finished meditation, course day, sleep story, sleep sound or focus session: what it was and how long."""
+    __tablename__ = 'mind_sessions'
+    id = Column(CHAR(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(CHAR(36), ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    kind = Column(String(12), nullable=False)       # course | story | sleep | focus | breathe
+    item = Column(String(60), nullable=False)       # e.g. course:calm-basics:3, story:lighthouse, sleep:rain+fan
+    minutes = Column(Integer, nullable=False)
+    day = Column(Date, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
