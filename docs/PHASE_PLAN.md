@@ -191,7 +191,7 @@ starting with the closest.
 
 | Done | Measured |
 |---|---|
-| Camera reps: clean and press "too fast" floor 1,000 → 700 ms; exercises counted on either side may cross the halfway line 10 times, not 6; pull-ups and side bends need a little less shoulder travel (reps at 65-80% depth were refused) | **Within one rep: 93 → 95%** (target 95%, met) on the reporting seeds, exact 79 → 82%, half reps 2% and standing still 0% unchanged; tuned on other seeds (91 → 93%). docs/REP_ACCURACY.md |
+| Camera reps: clean and press "too fast" floor 1,000 → 700 ms; exercises counted on either side may cross the halfway line 10 times, not 6; pull-ups and side bends need a little less shoulder travel (reps at 65-80% depth were refused); side leg and front raises count a rep that touches the bottom and turns straight back | **Within one rep: 93 → 95%** (target 95%, met) on the reporting seeds, exact 79 → 83%, half reps 2% and standing still 0% unchanged; tuned on other seeds (91 → 93%). docs/REP_ACCURACY.md |
 | Mood trend: two other trend rules tried on a tuning seed | Not changed. They gain 1-2 points (60 → 63% after a week); the app's rule on a perfect copy of the diary agrees only 89% of the time, so 80% can't be reached on this simulation. It needs the 10 real testers with a paper diary |
 | Food search: cornflakes as one word, toned and double toned milk (FSSAI minimum composition), makhana (ICMR-NIN), "pakora" on the onion pakora recipe, and a plain vegetable "from restaurant" ranked below the plain one | **188 everyday foods: 97 → 100/100** (test catalogue). One of the six misses was the test's own range (grapes, widened to include USDA's current values, noted on the row). Restaurant test unchanged at 92 of 100. docs/FOOD_ACCURACY.md |
 

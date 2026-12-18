@@ -7,7 +7,7 @@ reporting ones.
 
 | | Before (today's code) | After |
 |---|---|---|
-| Sets counted exactly right | 79% | 82% |
+| Sets counted exactly right | 79% | 83% |
 | Sets within one rep | 93% | **95%** |
 | Real reps counted | 95% | 96% |
 | Half-rep sets with a count | 2% | 2% |
@@ -27,15 +27,25 @@ Why reps were missed, from logging every rejected rep, and what changed:
 - **Side bends** (58% → 100%): the same, 0.16-0.19 against 0.20; now 0.14.
 
 Nothing got worse on the reporting seeds. One pull-up half-rep set in 12 now gets a count (it had none); the overall
-half-rep rate is unchanged at 2%. Still weakest: reverse flyes (50%), side leg raises (67%), front raises (75%).
+half-rep rate is unchanged at 2%.
+
+Then, the same day:
+
+- **Side leg raises** (67% → 83%) and **front raises** (75% → 92%): honest reps touch the bottom angle and turn straight
+  back, too quickly for the 100 ms the bottom must be held, and were refused as too shallow. For these two, a rep that
+  touches the bottom now counts. Tried for every exercise first: real reps gained, but half reps counted rose from 3% to 5%
+  of sets on the tuning seeds (kickbacks 8% → 42%), because where a quarter rep can touch the target the hold time is what
+  keeps it out. So it is on only where half reps stayed at 0%.
+- Exact count 82% → 83%; within one rep stays 95%; half reps 2%, standing still 0%.
+
+Still weakest: reverse flyes (50%; the same change would help, but lets half reps through), good mornings and push-ups (83%).
 Simulated, so real recordings (`npm run rep-eval`) are still the final judge.
 
 ```
 exercise        exact  ±1   reps counted   half-rep sets counted   still counted
 revfly            33%   50%    68/87           0%                   0%
-sideleg           25%   67%    67/84           0%                   0%
-front             50%   75%    67/76           0%                   0%
 goodmorning       25%   83%    75/87           0%                   0%
+sideleg           42%   83%    73/84           0%                   0%
 pushup            50%   83%    78/87           0%                   0%
 shouldertap       58%   83%    77/87           0%                   0%
 nordic            58%   83%    79/87           0%                   0%
@@ -49,6 +59,7 @@ burpee            58%   92%    81/87           0%                   0%
 hipthrust         58%   92%    81/87           0%                   0%
 cleanpress        58%   92%    78/84           0%                   0%
 raise             67%   92%    71/76           0%                   0%
+front             67%   92%    71/76           0%                   0%
 dip               67%   92%    76/83           0%                   0%
 pullover          67%   92%    77/86           0%                   0%
 kbswing           67%   92%    79/84           0%                   0%

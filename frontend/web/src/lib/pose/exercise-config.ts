@@ -32,6 +32,8 @@ export type ExerciseConfig={
  invert?:boolean;
  /** Either side can do the rep, so alternating legs all count. */
  either?:boolean;
+ /** A rep that touches `down` and turns straight back counts without the dwell time (lifts with a quick turnaround; rep bench, 18 Dec 2026). */
+ touch?:boolean;
  /** [left, right] landmarks that must be visible for the side to be tracked. */
  required:[number[],number[]];
  up:number;down:number;hysteresis:number;
@@ -107,7 +109,7 @@ export const EXERCISE_CONFIG={
   up:174,down:166,hysteresis:3,minRangeDeg:8,minRepMs:500,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("1.5–2 m away, laptop at chest height")},tips:[msg("Stand side-on or facing the camera, with your feet in frame."),msg("Rise slowly onto your toes and pause for a moment at the top.")],experimental:true,
   suitable:(p,s)=>p[L.shoulder[s]].y<p[L.hip[s]].y},
- sideleg:{id:'sideleg',title:msg("Side leg raises"),template:'camera_sideleg',kcalPerRep:0.15,joints:[[24,23,25],[23,24,26]],either:true,invert:true,cues:[msg("Stand tall"),msg("Lift one leg sideways"),msg("Lower your leg")],required:pick(L.shoulder,L.hip,L.knee),
+ sideleg:{id:'sideleg',touch:true,title:msg("Side leg raises"),template:'camera_sideleg',kcalPerRep:0.15,joints:[[24,23,25],[23,24,26]],either:true,invert:true,cues:[msg("Stand tall"),msg("Lift one leg sideways"),msg("Lower your leg")],required:pick(L.shoulder,L.hip,L.knee),
   up:72,down:58,hysteresis:4,minRangeDeg:12,minRepMs:500,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("2–3 m away, laptop at table height")},tips:[msg("Face the camera, near a wall for balance."),msg("Either leg counts.")],experimental:true,
   suitable:(p,s)=>p[L.shoulder[s]].y<p[L.hip[s]].y},
@@ -138,7 +140,7 @@ export const EXERCISE_CONFIG={
  hammer:{id:'hammer',title:msg("Hammer curls"),template:'camera_hammer',kcalPerRep:0.18,joints:[[11,13,15],[12,14,16]],span:[[11,15],[12,16]],cues:[msg("Arm straight"),msg("Curl up"),msg("Lower your arm")],required:pick(L.shoulder,L.elbow,L.wrist,L.hip),
   up:145,down:83,hysteresis:8,minRangeDeg:55,minRepMs:600,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("1.5–2 m away, laptop at chest height")},tips:[msg("Face the camera or stand side-on; one arm per set."),msg("Counted the same way as a bicep curl.")],experimental:true},
- front:{id:'front',title:msg("Front raises"),template:'camera_front',kcalPerRep:0.12,joints:[[23,11,13],[24,12,14]],span:[[23,13],[24,14]],invert:true,cues:[msg("Arms by your sides"),msg("Raise to shoulder height"),msg("Lower your arms")],required:pick(L.shoulder,L.elbow,L.hip),
+ front:{id:'front',touch:true,title:msg("Front raises"),template:'camera_front',kcalPerRep:0.12,joints:[[23,11,13],[24,12,14]],span:[[23,13],[24,14]],invert:true,cues:[msg("Arms by your sides"),msg("Raise to shoulder height"),msg("Lower your arms")],required:pick(L.shoulder,L.elbow,L.hip),
   up:145,down:119,hysteresis:8,minRangeDeg:26,minRepMs:600,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("1.5–2 m away, laptop at chest height")},tips:[msg("Stand side-on to the camera."),msg("Raise your arms forward to shoulder height.")],experimental:true},
  uprow:{id:'uprow',title:msg("Upright rows"),template:'camera_uprow',kcalPerRep:0.15,joints:[[23,11,13],[24,12,14]],span:[[23,13],[24,14]],invert:true,cues:[msg("Hands low"),msg("Pull elbows up and out"),msg("Lower your hands")],required:pick(L.shoulder,L.elbow,L.hip),

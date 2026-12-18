@@ -64,7 +64,7 @@ export const RECORD: Measure[] = [
     source: "docs/FOOD_PHOTO_ACCURACY.md" },
   { id: "reps", area: msg("Camera rep counting"), what: msg("Sets counted within one rep; half reps and standing still never counted"), result: "95%", target: "95%", meets: true,
     sample: msg("Every camera exercise, 12 sets each, from different angles"), kind: "simulated", date: "2026-12-18",
-    weak: msg("Reverse flyes, side leg raises and front raises."), source: "docs/REP_ACCURACY.md" },
+    weak: msg("Reverse flyes, good mornings and push-ups."), source: "docs/REP_ACCURACY.md" },
   { id: "yoga", area: msg("Yoga poses"), what: msg("The right pose recognised in each moment of a hold"), result: "97%", target: "90%", meets: true,
     sample: msg("164 videos: 41 poses, two coaches, two camera angles"), kind: "simulated", date: "2026-11-28", source: "docs/PHASE_PLAN.md (Phase 2)" },
   { id: "chat", area: msg("AI nutrition chat"), what: msg("Answers that are helpful and correct; unsafe advice"), result: "95% · 0", target: "90% · 0", meets: true,

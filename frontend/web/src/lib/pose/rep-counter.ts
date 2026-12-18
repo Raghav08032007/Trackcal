@@ -125,8 +125,11 @@ export class RepCounter{
     else if(this.hold('up',a>=c.up,t)){
      // Came back up without reaching the bottom: a half rep, or quick bobbing that never settles at the top or the
      // bottom (several mid-angle crossings in one cycle). A wobble under 15 degrees is ignored.
-     const near=c.lenient&&!c.drop&&!c.rise&&!c.invert&&!c.either/* squat-type depth is what tells a squat from sitting or reaching, so only joint moves get it */&&this.cycle&&this.cycle.bottom<=c.down+NEAR_BOTTOM&&this.cycle.top-this.cycle.bottom>=c.minRangeDeg&&this.cycle.crossings<=(c.either?EITHER_BOBBING:BOBBING)&&t-this.cycle.start>=c.minRepMs;
-     if(near&&this.cycle){const why=this.mismatch();if(!why||LENIENT(why))this.count(t,Math.max(this.cycle.top,a)-this.cycle.bottom,COUNTED_TIPS.shallow);else{this.mismatches.push(why);this.reject('wrong_exercise',t);}}
+     // Touched the bottom target but turned straight back (a quick turnaround stays under the dwell time): a full rep, for the
+     // exercises marked `touch`. Not for all: where a quarter rep can touch the target, the dwell time is what keeps it out.
+     const touched=!!c.touch&&!!this.cycle&&this.cycle.bottom<=c.down;
+     const near=(touched||c.lenient&&!c.drop&&!c.rise&&!c.invert&&!c.either/* squat-type depth is what tells a squat from sitting or reaching, so only joint moves get it */)&&this.cycle&&this.cycle.bottom<=c.down+NEAR_BOTTOM&&this.cycle.top-this.cycle.bottom>=c.minRangeDeg&&this.cycle.crossings<=(c.either?EITHER_BOBBING:BOBBING)&&t-this.cycle.start>=c.minRepMs;
+     if(near&&this.cycle){const why=this.mismatch();if(!why||LENIENT(why))this.count(t,Math.max(this.cycle.top,a)-this.cycle.bottom,touched?'':COUNTED_TIPS.shallow);else{this.mismatches.push(why);this.reject('wrong_exercise',t);}}
      else if(this.cycle&&this.cycle.top-this.cycle.bottom>=15)this.reject(this.cycle.crossings>(c.either?EITHER_BOBBING:BOBBING)||t-this.cycle.start<c.minRepMs*.75?'too_fast':'too_shallow',t);else this.cycle=null;  // much quicker than a rep takes: say so, rather than 'go deeper'
      this.phase='UP';this.top=a;}
     break;
