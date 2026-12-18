@@ -53,7 +53,6 @@ def test_camera_migration_replay_preserves_sessions():
 
 def test_explicit_plan_camera_substitution_completes_same_activity_once():
  from tests.test_personalization import setup,state
- from services import adventure
  owner,h,prefs,_=setup({'available_days':[0,1,2,3,4,5,6],'rest_days':[]})
  r=client.post('/api/v1/personalization/plans',headers=h,json={'revision':1});assert r.status_code==200,r.text
  view=state(h);today=view['today'];activity=next(a for a in view['plan']['activities'] if a['day']==today)

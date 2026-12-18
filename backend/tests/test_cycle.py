@@ -3,7 +3,6 @@ person; the PIN, its 15-minute token and the lockout; period starts, predictions
 pregnancy, postpartum and perimenopause; the notices that say see a doctor; minors kept to plain tracking; a partner
 seeing only what was chosen; the export unsealed; erasure; the gateway; and the accuracy benchmark."""
 import sys
-import uuid
 from datetime import date, timedelta
 from pathlib import Path
 

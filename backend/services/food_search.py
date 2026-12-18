@@ -1,8 +1,5 @@
 """Catalog search for the food library: results carry nutrition per 100 g, real serving sizes and ingredients."""
-import re
 
-from sqlalchemy import case, func, or_, text
-from sqlalchemy.orm import selectinload
 
 import models
 from services.i18n import msg, tr

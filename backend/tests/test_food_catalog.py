@@ -4,7 +4,6 @@ import io
 import json
 import wave
 
-import pytest
 
 from scripts import import_usda
 from tests.test_web_gateway import browser, environment, internet, model_reply, post  # noqa: F401 (fixtures)

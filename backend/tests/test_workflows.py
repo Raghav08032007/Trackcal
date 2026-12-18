@@ -1,7 +1,7 @@
 """Real database/API workflows. All writes are rolled back by conftest."""
 import uuid
 import pytest
-from tests.client import app, client, private_routes
+from tests.client import client, private_routes
 
 def _requires_login(dependant):
     return any(getattr(child.call, "__name__", "") == "get_current_active_user" or _requires_login(child) for child in dependant.dependencies)

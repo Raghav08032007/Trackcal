@@ -1,7 +1,7 @@
 """Habit adventure endpoints under /api/v1/adventure."""
 from flask import Blueprint
 
-from flask_app import before_each, retry_deadlocks, route
+from flask_app import retry_deadlocks, route
 from routers import adventure as handlers
 
 bp = Blueprint('adventure', __name__, url_prefix='/api/v1/adventure')

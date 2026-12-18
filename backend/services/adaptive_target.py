@@ -8,7 +8,6 @@ person decides whether to use it.
 """
 from __future__ import annotations
 
-from datetime import date
 
 KCAL_PER_KG = 7700
 WINDOW = 28

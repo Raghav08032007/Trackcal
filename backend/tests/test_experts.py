@@ -10,10 +10,9 @@ from datetime import timedelta
 import pytest
 
 import database, models
-from routers import experts
 from services import billing
 from tests.client import client
-from tests.test_billing_plus import KEY_SECRET, Gateway, SELLER, WEBHOOK_SECRET, sign
+from tests.test_billing_plus import Gateway, SELLER, WEBHOOK_SECRET, sign
 from tests.test_coaching import account
 from tests.test_web_gateway import browser, post, signed_up
 from timeutil import utcnow

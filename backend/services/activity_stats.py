@@ -128,7 +128,7 @@ def _kalman_axis(ts, zs, rs, q):
         p = ((1 - k0) * a, (1 - k0) * b, c - k1 * a, d - k1 * b)
         xs[k], ps[k] = x, p
     out = [0.0] * n
-    sx, sp = xs[-1], ps[-1]
+    sx = xs[-1]
     out[-1] = sx[0]
     for k in range(n - 2, -1, -1):
         dt = fs[k + 1]
@@ -145,8 +145,6 @@ def _kalman_axis(ts, zs, rs, q):
         dx = (sx[0] - xp[k + 1][0], sx[1] - xp[k + 1][1])
         sx = (xs[k][0] + c00 * dx[0] + c01 * dx[1], xs[k][1] + c10 * dx[0] + c11 * dx[1])
         out[k] = sx[0]
-        # Smoothed covariance of the position, for the step size used when counting distance.
-        sp = ps[k]
     return out
 
 

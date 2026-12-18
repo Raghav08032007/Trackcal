@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from sqlalchemy import inspect,select,func
 from database import engine,SessionLocal,Base
-import models
+import models  # noqa: F401 -- registers every table on Base.metadata before the migration inspects it
 from services.gamification import seed
 TABLES=['personalization_profiles','wellness_measurements','activity_plans','plan_activities','recommendation_history','reminder_deliveries']
 def migrate(bind=engine,factory=SessionLocal):

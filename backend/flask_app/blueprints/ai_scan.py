@@ -1,7 +1,7 @@
 """AI scanning endpoints under /api/v1/scan."""
 from flask import Blueprint
 
-from flask_app import before_each, route
+from flask_app import route
 from routers import ai_scan as handlers
 
 bp = Blueprint('ai_scan', __name__, url_prefix='/api/v1/scan')

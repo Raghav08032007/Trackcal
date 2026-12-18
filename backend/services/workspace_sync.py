@@ -6,7 +6,7 @@ current copy is sent back, so the device can merge and try again; nothing is ove
 import json
 import math
 import re
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 

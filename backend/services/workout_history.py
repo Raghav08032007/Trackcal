@@ -2,7 +2,6 @@
 Also the person's training library (circuits, program progress, next rep targets) with changes that merge across devices."""
 import re
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Literal, Optional
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator

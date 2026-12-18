@@ -8,7 +8,7 @@ import pytest
 import database, models
 from tests.test_adventure import client, init
 from tests.test_social import member
-from tests.test_wellness import diary, food, session, update
+from tests.test_wellness import diary, session, update
 
 C = '/api/v1/challenges'
 

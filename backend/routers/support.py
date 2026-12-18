@@ -1,7 +1,7 @@
 """support.py — Support ticket submission and status"""
 from flask_app.params import Depends, HTTPException
 from pydantic import BaseModel, Field
-from typing import Literal, Optional
+from typing import Literal
 from sqlalchemy.orm import Session
 from database import get_db
 import models

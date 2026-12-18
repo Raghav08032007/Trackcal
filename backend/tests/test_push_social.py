@@ -1,7 +1,6 @@
 """Phase H: social, record and weekly-summary notifications. Kudos, comments and follows within half an hour arrive as one;
 nothing for your own actions or from someone you muted; a first run sets times without a 'record' note; the weekly note is only
 planned for Mondays; and no message says who did what."""
-import uuid
 from datetime import datetime, timedelta
 
 import pytest

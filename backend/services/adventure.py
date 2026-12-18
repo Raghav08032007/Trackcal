@@ -1,7 +1,6 @@
 """Server-owned participation rewards. These do not measure nutrition or health."""
 from datetime import datetime, timezone, timedelta, date
 from zoneinfo import ZoneInfo
-from flask_app.params import HTTPException
 import models
 from services.read_only import READ_ONLY, locked
 

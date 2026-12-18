@@ -4,14 +4,14 @@ among people who also opted in and follow each other. No public ranking of stran
 Privacy: a public segment never touches the creator's privacy zones or the hidden 200 m at either end of the route it came from; a
 private one is seen by its creator only. Efforts in a ranking come only from activities the viewer may see, and blocks hide both ways."""
 from datetime import timedelta
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 import models
 from database import get_db
-from flask_app.params import Depends, HTTPException, Query
+from flask_app.params import Depends, HTTPException
 from routers.activities import SHARED_END_HIDDEN_M, can_view, owned, zones_of
 from routers.auth import get_current_active_user
 from routers.social import blocks_between, follows, profile_of

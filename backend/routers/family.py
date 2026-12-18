@@ -17,7 +17,6 @@ from routers.auth import _create_access_token, _create_refresh_token, get_curren
 from routers.coach_clients import display_name, summary, zone_of
 from services import family as fam
 from services.feature_flags import is_enabled
-from services.i18n import tr
 from timeutil import utcnow
 
 INVITE_DAYS, CODE_MINUTES, MAX_LIST, MAX_MEALS_DAY = 7, 10, 300, 12

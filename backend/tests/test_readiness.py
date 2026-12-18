@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timedelta
 import pytest
 from flask_app.params import HTTPException
-from tests.client import app, client
+from tests.client import client
 from services import account_mail
 from services.abuse_limits import consume
 from services.production_config import validate_production

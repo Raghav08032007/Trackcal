@@ -1,6 +1,6 @@
 from datetime import datetime,timezone,timedelta,date
 import uuid
-from tests.client import app, client
+from tests.client import client
 from services import adventure
 import database,models
 

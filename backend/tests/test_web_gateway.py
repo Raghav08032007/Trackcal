@@ -438,7 +438,6 @@ def test_blood_reports_end_to_end(inner, internet):
     from tests.test_lab_parse import _pdf
     calls, replies = internet
     c = browser(); signed_up(c)
-    origin = {'Origin': 'http://localhost', 'Content-Type': 'application/json'}
     pdf = base64.b64encode(_pdf(['HbA1c 6.8 % 4.0 - 5.6', 'LDL Cholesterol 171 mg/dL < 100', 'Hemoglobin 11.2 g/dL 12.0 - 15.5'])).decode()
     read = post(c, '/api/health/read', {'kind': 'pdf', 'data': pdf})
     assert read.status_code == 200, read.get_data(as_text=True)

@@ -4,12 +4,11 @@ import io
 import json
 import socket
 import uuid
-import wave
 from unittest.mock import AsyncMock
 import httpx
 import pytest
 from flask_app.params import HTTPException
-from tests.client import app, client
+from tests.client import client
 from routers import integrations
 from services import safe_recipe
 

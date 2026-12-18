@@ -1,7 +1,7 @@
 """Personal wellness endpoints under /api/v1/personalization."""
 from flask import Blueprint
 
-from flask_app import before_each, retry_deadlocks, route
+from flask_app import retry_deadlocks, route
 from routers import personalization as handlers
 from routers import today
 

@@ -1,7 +1,7 @@
 """Users endpoints under /api/v1/users."""
 from flask import Blueprint
 
-from flask_app import before_each, route
+from flask_app import route
 from routers import users as handlers
 
 bp = Blueprint('users', __name__, url_prefix='/api/v1/users')

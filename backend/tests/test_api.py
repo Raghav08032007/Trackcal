@@ -1,6 +1,6 @@
 import pytest
 from tests.client import app, client
-from routers.ai_scan import infer_nova_score, detect_allergens, COOKING_STYLES
+from routers.ai_scan import infer_nova_score, detect_allergens
 import database
 import models
 

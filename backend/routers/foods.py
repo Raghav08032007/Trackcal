@@ -3,9 +3,9 @@ import os
 import httpx
 from flask_app.params import Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, func
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from typing import Optional, List
+from typing import Optional
 from database import get_db
 import models
 from routers.auth import get_current_active_user
@@ -43,7 +43,7 @@ async def search_usda(query: str, page_size: int = 10) -> list:
                     "data_source": "usda",
                 })
             return results
-    except Exception as e:
+    except Exception:
         print("USDA search request failed")
         return []
 

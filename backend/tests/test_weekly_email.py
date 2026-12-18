@@ -10,7 +10,7 @@ import pytest
 
 import database, models
 from services import account_mail, weekly_email
-from tests.test_web_gateway import browser, post, signed_up
+from tests.test_web_gateway import browser, signed_up
 
 
 @pytest.fixture

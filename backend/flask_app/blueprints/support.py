@@ -1,7 +1,7 @@
 """Support endpoints under /api/v1/support."""
 from flask import Blueprint
 
-from flask_app import before_each, route
+from flask_app import route
 from routers import support as handlers
 
 bp = Blueprint('support', __name__, url_prefix='/api/v1/support')

@@ -2,7 +2,7 @@
 nothing else, phone values that never overwrite what the person typed, repeat syncs that store one copy, export of meals and
 workouts to write back, unlinking, and the data export."""
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 import database
 import models

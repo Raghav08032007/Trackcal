@@ -7,14 +7,12 @@ from __future__ import annotations
 import enum
 import uuid
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import (
     BigInteger, Boolean, Column, Date, DateTime, Enum, Float,
     ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint,
-    func,
 )
-from sqlalchemy.dialects.mysql import CHAR, DATETIME, LONGTEXT, MEDIUMTEXT
+from sqlalchemy.dialects.mysql import CHAR, DATETIME, MEDIUMTEXT
 from sqlalchemy.orm import relationship
 
 from database import Base

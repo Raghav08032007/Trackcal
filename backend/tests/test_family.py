@@ -1,7 +1,6 @@
 """Phase 17: families of up to five (flag family). Adults join by invite; a parent makes child profiles, opens them on
 their own device or gives the child's device a one-time code; children never reach the adult areas; a shared shopping
 list and a week of meals; what each adult chooses to show the others; the Family plan gives everyone Premium."""
-import uuid
 from datetime import timedelta
 
 import pytest

@@ -22,7 +22,7 @@ from database import get_db
 from flask_app.params import Depends, HTTPException
 from routers.auth import get_current_active_user
 from routers.health_sync import HHMM, stable_id
-from routers.personalization import local_now, prefs_for
+from routers.personalization import prefs_for
 from services import cgm_import, glucose
 from services.abuse_limits import consume
 from services.i18n import msg

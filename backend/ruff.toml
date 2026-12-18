@@ -1,0 +1,10 @@
+# Lint for real mistakes only (pyflakes rules): undefined names, unused imports and variables.
+# Run: uvx ruff check   (from backend/)
+extend-exclude = [".venv", ".venv-ocr", "uploads", "runtime"]
+
+[lint]
+select = ["F"]
+
+[lint.per-file-ignores]
+# pytest fixtures are imported and then named as test arguments, which pyflakes reads as a redefinition.
+"tests/*" = ["F811"]

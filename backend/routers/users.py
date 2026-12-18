@@ -160,7 +160,6 @@ def update_settings(data: SettingsUpdate, user: models.User = Depends(get_curren
 
 def delete_account(user: models.User = Depends(get_current_active_user), db: Session = Depends(get_db)):
     """Close the account now; services.account_erasure permanently erases it after the erasure window."""
-    from datetime import datetime
     from services import family
     if family.is_child_profile(user): raise HTTPException(403, "Ask your parent: they can remove your profile in Family.")
     family.leave(db, user.id)   # an owner hands the family on; with no adult left, the children's profiles close too

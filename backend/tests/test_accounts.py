@@ -1,5 +1,5 @@
 import uuid
-from tests.client import app, client
+from tests.client import client
 
 def signup():
     email = f"qa-{uuid.uuid4().hex}@tests.example.com"

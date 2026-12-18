@@ -11,7 +11,6 @@ import re
 from datetime import timedelta
 
 from flask_app.params import HTTPException
-from sqlalchemy import func
 
 import models
 from services.abuse_limits import consume

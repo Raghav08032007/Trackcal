@@ -7,7 +7,6 @@ import uuid
 import base64
 import json
 import io
-from datetime import datetime
 from typing import Optional, List
 from pathlib import Path
 
@@ -124,7 +123,7 @@ async def _gemini_analyze_image(image_bytes: bytes, mime_type: str, context: Opt
             if text.startswith("json"):
                 text = text[4:]
         return json.loads(text)
-    except Exception as e:
+    except Exception:
         print("Gemini request failed")
         raise HTTPException(502, "Gemini image analysis failed. Retry or log manually.")
 
@@ -137,7 +136,7 @@ async def _analyze_image(image_bytes: bytes, mime_type: str, context: Optional[s
         try:
             from services.openrouter_client import analyze_food_image_openrouter
             return await analyze_food_image_openrouter(image_bytes, mime_type, context)
-        except Exception as e:
+        except Exception:
             print("OpenRouter vision request failed")
             if MOCK_MODE:
                 return await _mock_analyze_image(context)
@@ -160,7 +159,7 @@ async def _parse_text_meal(text: str, language: str = "en") -> List[dict]:
         try:
             from services.openrouter_client import parse_text_meal_openrouter
             return await parse_text_meal_openrouter(text, language)
-        except Exception as e:
+        except Exception:
             print("OpenRouter text request failed")
             if MOCK_MODE:
                 return [{"name": f"Meal from: {text[:50]}", "quantity_g": 200, "confidence": 0.6,
@@ -183,7 +182,7 @@ async def _parse_text_meal(text: str, language: str = "en") -> List[dict]:
             if "```" in text_resp:
                 text_resp = text_resp.split("```")[1].lstrip("json").strip()
             return json.loads(text_resp)
-        except Exception as e:
+        except Exception:
             print("Text estimate request failed")
             raise HTTPException(502, "Gemini text analysis failed. Retry or log manually.")
 

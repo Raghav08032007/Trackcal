@@ -6,7 +6,7 @@ secret is shown once and only its hash is kept, it carries only the recent trail
 hour after the activity ends (or at once, if the person stops it)."""
 import hashlib
 import secrets
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator

@@ -287,7 +287,7 @@ def book(data: BookInput, user=Depends(get_current_active_user), db: Session = D
     if not user.email_verified: raise HTTPException(403, 'Verify your email before booking.')
     consume(db, 'expert-book', str(user.id), 20, 3600)
     release_expired(db)
-    from routers.coaching import priority_until, slot_data, validate_slot
+    from routers.coaching import priority_until, validate_slot
     db.query(models.User).filter_by(id=user.id).with_for_update().first()
     slot = db.query(models.CoachSlot).filter_by(id=data.slot_id).with_for_update().first()
     validate_slot(slot, user, db)

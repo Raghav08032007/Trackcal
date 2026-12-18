@@ -3,7 +3,6 @@ from datetime import datetime, date, timedelta
 from typing import Optional
 from flask_app.params import Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 from database import get_db
 import models

@@ -1,11 +1,10 @@
-from datetime import datetime,timezone,timedelta
+from datetime import timedelta
 from pathlib import Path
 import uuid
 import pytest
 from tests.test_adventure import account,client,init
 import database,models
 from services import adventure
-from services.wellness_inputs import SessionUpdate
 
 def food(name='Synthetic reviewed food',**extra):return {'name':name,'grams':150,'nutrients':{'calories':200,'protein':10,'carbs':25,'fat':5},'source':'Synthetic test input',**extra}
 def diary(headers,**extra):return {'id':str(uuid.uuid4()),'day':client.get('/api/v1/wellness/diary',headers=headers).json()['today'],'meal_type':'lunch','items':[food()],**extra}
@@ -74,7 +73,7 @@ def test_exercise_search_details_blueprints_and_unknown_techniques():
  assert client.post('/api/v1/wellness/templates',headers=h,json={**body,'exercises':['unsafe invented technique']}).status_code==422
 
 def test_session_pause_resume_sets_history_amend_and_retry_rewards(monkeypatch):
- _,h=account();init(h);s=session(h);identifier=s['id'];assert s['status']=='active'
+ _,h=account();init(h);s=session(h);assert s['status']=='active'
  clock=adventure.now();monkeypatch.setattr(adventure,'now',lambda:clock+timedelta(seconds=75))
  paused=update(h,s,'pause').json()['session'];assert paused['active_seconds']>=74 and paused['status']=='paused'
  resumed=update(h,paused,'resume').json()['session'];assert resumed['status']=='active'

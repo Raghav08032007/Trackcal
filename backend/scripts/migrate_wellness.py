@@ -1,5 +1,5 @@
 """20261028_03 additive nutrition/session upgrade; existing diary/saved meals retained."""
-import sys,uuid
+import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from sqlalchemy import inspect,select,func,Index

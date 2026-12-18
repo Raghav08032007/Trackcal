@@ -1,7 +1,7 @@
 """Cloud nutrition endpoints under /api/v1/wellness."""
 from flask import Blueprint
 
-from flask_app import before_each, retry_deadlocks, route
+from flask_app import retry_deadlocks, route
 from routers import cloud_nutrition as handlers
 
 bp = Blueprint('cloud_nutrition', __name__, url_prefix='/api/v1/wellness')

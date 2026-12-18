@@ -259,7 +259,6 @@ def test_opened_is_recorded_only_for_the_owner():
 
 
 def test_the_tick_needs_the_secret_and_reports_counts(monkeypatch):
-    from flask_app.blueprints import internal
     monkeypatch.setenv('TICK_SECRET', 's' * 40)
     monkeypatch.setattr(push, 'webpush_sender', lambda: Recorder())
     assert client.post('/internal/tick').status_code == 404

@@ -1,7 +1,7 @@
 """Authentication endpoints under /api/v1/auth."""
 from flask import Blueprint
 
-from flask_app import before_each, route
+from flask_app import route
 from routers import auth as handlers
 
 bp = Blueprint('auth', __name__, url_prefix='/api/v1/auth')

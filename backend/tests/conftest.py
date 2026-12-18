@@ -5,7 +5,7 @@ os.environ.setdefault("FOOD_VISION", "off")  # the local photo classifier loads 
 import pytest
 from sqlalchemy.orm import Session
 import database
-from tests.client import app, client
+from tests.client import app
 
 
 @pytest.fixture(autouse=True)

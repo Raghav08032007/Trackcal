@@ -4,7 +4,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 from flask_app.params import Depends, HTTPException, Query
 import re
-from sqlalchemy import case,or_,text
+from sqlalchemy import or_
 from sqlalchemy.orm import Session,selectinload
 from database import get_db
 from routers.auth import get_current_active_user

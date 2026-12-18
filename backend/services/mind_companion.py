@@ -16,7 +16,7 @@ import json
 import re
 
 from services.i18n import msg, tr
-from services.nutrition_chat import DOSE, LANGUAGE, MEDICINE, MEDICINE_ADVICE, URGENT_TERMS, _has, fold, in_language
+from services.nutrition_chat import DOSE, LANGUAGE, MEDICINE, MEDICINE_ADVICE, URGENT_TERMS, _has, in_language
 
 # More ways people say they are not safe, beyond the moderation list (which is about posts).
 CRISIS_TERMS = ['hurt myself', 'hurting myself', 'cut myself', 'cutting myself', "don't want to live", 'dont want to live', 'do not want to live',

@@ -33,7 +33,7 @@ def test_saving_checks_the_moves_add_up_and_the_class_id():
 
 def test_the_board_ranks_each_persons_best_and_keeps_names_private():
     cls = f'board-{uuid.uuid4().hex[:8]}'
-    (a, ha), (b, hb), (c, hc), (kid, hk) = account(), account(), account(), account()
+    (a, ha), (b, hb), (_, hc), (kid, hk) = account(), account(), account(), account()
     handle(a, f'ann{uuid.uuid4().hex[:6]}'); handle(b, f'bob{uuid.uuid4().hex[:6]}', private=True); minor(kid)
     assert save(ha, [10, 20], cls=cls).status_code == 200 and save(ha, [12, 22], cls=cls).status_code == 200   # her best: 34
     save(hb, [15, 25], cls=cls); save(hc, [5, 5], cls=cls); save(hk, [30, 30], cls=cls)

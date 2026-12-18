@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime,timedelta,timezone
-from tests.client import app, client
+from tests.client import client
 import database,models
 
 def account(coach=False,verified=True):

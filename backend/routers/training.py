@@ -1,5 +1,5 @@
 """Reviewed exercise catalog and transactional, resumable workout sessions."""
-from datetime import datetime,timezone,timedelta
+from datetime import timezone,timedelta
 from uuid import UUID
 from flask_app.params import Depends, HTTPException, Query
 from sqlalchemy import func

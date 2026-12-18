@@ -11,7 +11,7 @@ import os
 import re
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import httpx
 from sqlalchemy.dialects.mysql import insert as mysql_insert

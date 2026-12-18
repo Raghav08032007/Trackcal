@@ -6,7 +6,7 @@ the rows of the three tables whose foreign keys only SET NULL (they hold persona
 row, which cascades through every other user-owned table.
 """
 import os
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 from sqlalchemy import text

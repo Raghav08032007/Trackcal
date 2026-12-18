@@ -31,7 +31,6 @@ os.environ.setdefault('FOOD_VISION', 'off')
 
 import httpx  # noqa: E402
 from services import nutrition_chat as chat  # noqa: E402
-from services.openrouter_client import model_fields  # noqa: E402
 from tests.chat_bench import CASES, PEOPLE  # noqa: E402
 
 URL = 'https://openrouter.ai/api/v1/chat/completions'

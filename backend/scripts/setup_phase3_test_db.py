@@ -1,5 +1,5 @@
 """Create a dedicated Phase 3 test schema; copy public catalog references only, never user records."""
-import os,sys,re
+import os,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 os.environ['APP_ENV']='testing'

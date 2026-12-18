@@ -1,7 +1,7 @@
 """Community submissions endpoints under /api/v1/community."""
 from flask import Blueprint
 
-from flask_app import before_each, route
+from flask_app import route
 from routers import community as handlers
 
 bp = Blueprint('community', __name__, url_prefix='/api/v1/community')

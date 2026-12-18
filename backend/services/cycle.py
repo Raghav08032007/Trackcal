@@ -45,7 +45,6 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 import models
 from flask_app.params import HTTPException
 from services.i18n import msg
-from timeutil import utcnow
 
 MODES = ('cycle', 'pregnancy', 'postpartum', 'perimenopause')
 CONTRACEPTION = ('none', 'hormonal', 'iud_copper', 'barrier', 'other')

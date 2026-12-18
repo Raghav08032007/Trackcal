@@ -4,7 +4,7 @@ Fetches authoritative nutrient data for whole foods, raw ingredients, and standa
 """
 import os
 import httpx
-from typing import Optional, Dict, Any, List
+from typing import Dict, Any, List
 
 USDA_BASE_URL = "https://api.nal.usda.gov/fdc/v1"
 DEFAULT_API_KEY = os.getenv("USDA_API_KEY", "DEMO_KEY")
@@ -55,6 +55,6 @@ async def search_usda_foods(query: str, page_size: int = 5) -> List[Dict[str, An
                     "nutrients_per_100g": nutrients_map
                 })
             return foods
-    except Exception as exc:
+    except Exception:
         print("USDA search request failed")
         return []

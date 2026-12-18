@@ -5,7 +5,7 @@ import os
 import hashlib
 import hmac
 import secrets
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Optional
 
 from flask_app.params import Depends, HTTPException, status

@@ -1,5 +1,4 @@
 """Phase 2 (D): barcode validation, defensive mapping, provider failures, breaker and caching. No network."""
-import json
 import random
 import threading
 from datetime import datetime, timedelta

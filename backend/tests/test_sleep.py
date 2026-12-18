@@ -3,7 +3,6 @@ of sleeper, then end to end through the API with the good-night XP (routers/read
 import random
 from datetime import date, datetime, timedelta, timezone
 
-import pytest
 
 from services import adventure, sleep as rules
 from tests.client import client

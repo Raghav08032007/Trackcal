@@ -1,7 +1,7 @@
 """Workout sessions endpoints under /api/v1/wellness."""
 from flask import Blueprint
 
-from flask_app import before_each, retry_deadlocks, route
+from flask_app import retry_deadlocks, route
 from routers import training as handlers
 from routers import workout_history as history
 from routers import training_trend
