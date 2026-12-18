@@ -22,7 +22,7 @@ const RETURN_SHARE=.7;
 /** Lenient counting (30 Nov 2026): a rep that came within this many degrees of the bottom target counts, with a tip to go deeper. */
 const NEAR_BOTTOM=4;
 /** A slightly-off bottom position still counts, with a gentle tip. Everything that tells this exercise from another still decides. */
-const LENIENT=(why:string)=>false&&why==='bottom';   // 'reach' and 'moved …' are what tell look-alike exercises apart (a lunge from a squat), so they still decide
+const LENIENT_BOTTOM:boolean=false,LENIENT=(why:string)=>LENIENT_BOTTOM&&why==='bottom';   // 'reach' and 'moved …' are what tell look-alike exercises apart (a lunge from a squat), so they still decide
 export const COUNTED_TIPS:Record<string,string>={
  shallow:msg("Counted. Next time go a little deeper if it feels comfortable."),
  bottom:msg("Counted. Check your position at the bottom of the move."),

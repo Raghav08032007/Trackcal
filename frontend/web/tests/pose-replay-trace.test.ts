@@ -6,7 +6,7 @@ import { SessionTracker } from "../src/lib/pose/session-tracker";
 import type { ExerciseKind, PoseFrame } from "../src/lib/pose/types";
 
 it.skipIf(!process.env.TRACE_FILE)("trace a saved video", () => {
-  const file = process.env.TRACE_FILE!, kind = file.split(/[\/]/).pop()!.split("_")[0] as ExerciseKind;
+  const file = process.env.TRACE_FILE!, kind = file.split(/[/]/).pop()!.split("_")[0] as ExerciseKind;
   const from = Number(process.env.TRACE_FROM ?? Infinity) * 1000, to = Number(process.env.TRACE_TO ?? -Infinity) * 1000;
   const frames = JSON.parse(readFileSync(file, "utf8")) as PoseFrame[], t = new SessionTracker(kind);
   let lastSec = -1;

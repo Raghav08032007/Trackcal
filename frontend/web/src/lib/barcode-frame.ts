@@ -11,6 +11,8 @@ export function validGtin(code:string){
 }
 /** The product number in anything a pack code can hold: plain digits, a GS1 Digital Link URL, or (01) element strings. Null when it holds none. */
 export function productCode(text:string){
+ // \u001d is the GS1 group separator that scanners put before an application identifier.
+ // eslint-disable-next-line no-control-regex
  const value=text.trim(),found=/^\d{8,14}$/.test(value)?value:value.match(/\/01\/(\d{8,14})(?:[/?#]|$)/)?.[1]??value.match(/^(?:\(01\)|\u001d?01)(\d{14})/)?.[1];
  if(!found||!validGtin(found))return null;
  return found.length===14&&found[0]==='0'?found.slice(1):found;

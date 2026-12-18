@@ -59,7 +59,7 @@ export function VoiceInput({ onText, value = "", purpose = "meal" }: { onText: (
 
   const [language, setLanguage] = useState(() => speechLang());  // the app's language; any other can be picked
   function start() {
-    if (mode === "listening") { clearTimeout(silence.current); recognition.current?.stop?.() ?? recognition.current?.abort(); setMode("idle"); return; }
+    if (mode === "listening") { clearTimeout(silence.current); if (recognition.current?.stop) recognition.current.stop(); else recognition.current?.abort();   /* stop keeps the last words; abort drops them */ setMode("idle"); return; }
     if (mode === "recording") { recorder.current?.stop(); return; }
     setError("");
     const Constructor = (window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition;

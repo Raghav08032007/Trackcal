@@ -72,6 +72,15 @@ describe("workouts on the account", () => {
     await waitFor(() => expect(screen.getByText("Leg day")).toBeTruthy());
   });
 
+  it("signing in while the history is on screen shows it, rather than crashing on a changed number of hooks", async () => {
+    account.id = "";
+    const view = render(<WorkoutHistory />);
+    expect(view.container.textContent).toBe("");
+    account.id = "member";
+    view.rerender(<WorkoutHistory />);
+    await waitFor(() => expect(screen.getByText("Leg day")).toBeTruthy());
+  });
+
   it("a logged workout can be edited", async () => {
     render(<WorkoutHistory />);
     await waitFor(() => expect(screen.getByText("Leg day")).toBeTruthy());

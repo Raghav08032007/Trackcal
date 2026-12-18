@@ -54,6 +54,9 @@ export function WorkoutHistory() {
   useEffect(() => { if (!userId) return; shown.current = PAGE; setItems(null); void load(kind, PAGE); }, [userId, kind, load]);
   useEffect(() => { if (!userId) return; const again = () => void load(kind, shown.current); window.addEventListener("trackcal-workouts", again); return () => window.removeEventListener("trackcal-workouts", again); }, [userId, kind, load]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // Every hook before the early return: signing in or out must not change how many hooks run (React would stop rendering).
+  const opened = useRef(false);
+  useEffect(() => { if (editing === "new" && !opened.current && new URLSearchParams(window.location.search).get("log") === "1") { opened.current = true; document.getElementById("workout-history")?.scrollIntoView({ block: "start" }); } }, [editing]);
   if (!userId) return null;
 
   async function loadMore() {
@@ -70,8 +73,6 @@ export function WorkoutHistory() {
   const groups: [string, HistoryItem[]][] = [];
   const logged: LoggedSet[] = (items ?? []).filter(i => (i.reps ?? 0) > 0).map(i => ({ day: i.day, name: i.title, sets: i.sets ?? 0, reps: i.reps ?? 0, load: i.load ?? 0 }));
   for (const item of items ?? []) { const last = groups[groups.length - 1]; if (last && last[0] === item.day) last[1].push(item); else groups.push([item.day, [item]]); }
-  const opened = useRef(false);
-  useEffect(() => { if (editing === "new" && !opened.current && new URLSearchParams(window.location.search).get("log") === "1") { opened.current = true; document.getElementById("workout-history")?.scrollIntoView({ block: "start" }); } }, [editing]);
   return <section id="workout-history" className="ds-card history-card" aria-labelledby="history-title">
     <div className="history-head"><h2 id="history-title">{t("Your workouts")}</h2>
       {editing !== "new" && <button type="button" className="ds-btn ds-btn-primary" onClick={() => setEditing("new")}>{t("Log a workout")}</button>}</div>

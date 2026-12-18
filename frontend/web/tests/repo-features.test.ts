@@ -42,7 +42,6 @@ describe('allergens (fud-ai approach)',()=>{
 });
 
 describe('GPS distance',()=>{
- const fix=(lat:number,t:number,accuracy=5)=>({lat,lon:77.59,accuracy,t});
  it('measures a known distance',()=>expect(metresBetween({lat:12.97,lon:77.59},{lat:12.98,lon:77.59})).toBeCloseTo(1112,-1));
  // A noisy track like a real phone's: a fix a second, a few metres of wander.
  let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;},gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());

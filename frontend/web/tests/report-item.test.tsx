@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { ReportItem } from "@/components/report-item";
 
 it("sends a report for the item and confirms it", async () => {
-  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => Response.json({ status: "Thanks. Our team will review this." }, { status: 201 }));
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => Response.json({ status: "Thanks. Our team will review this." }, { status: 201 }));
   vi.stubGlobal("fetch", fetchMock);
   render(<ReportItem type="event" id="e1" label="event" />);
   fireEvent.click(screen.getByRole("button", { name: "Report this event" }));

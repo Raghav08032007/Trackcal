@@ -13,7 +13,7 @@ const posted=(f:ReturnType<typeof api>,match:string)=>f.mock.calls.filter(([u,o]
 
 it('shows the communities that removed you and sends an appeal',async()=>{
  let appealed=false;
- const f=api((url,o)=>{
+ const f=api((url)=>{
   if(url.endsWith('/social/me'))return Response.json({profile:{handle:'asha'},requests:0});
   if(url.endsWith('/communities/bans'))return Response.json({bans:[{slug:'campus-runners',name:'Campus Runners',appeal:appealed?'open':null,can_appeal:!appealed,next_appeal_at:null}]});
   if(url.endsWith('/campus-runners/appeal')){appealed=true;return Response.json({status:"Thanks. TrackCal's team will review this."},{status:201});}

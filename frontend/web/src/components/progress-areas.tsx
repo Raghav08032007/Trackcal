@@ -30,7 +30,6 @@ const day = (v: unknown) => { try { return formatDate(String(v) + "T12:00:00", {
 
 /** The big figure for this week. */
 function headline(a: Area): string {
-  const x = a.extra || {};
   switch (a.id) {
     case "food": return t("{n} of 7 days logged", { n: num(a.now) });
     case "water": return t("Goal reached {n} of 7 days", { n: num(a.now) });

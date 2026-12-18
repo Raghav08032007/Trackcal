@@ -1,7 +1,7 @@
 // Counting from any camera angle (30 Nov 2026): the arm and hinge exercises people reported (bench press, bent-over rows and
 // hinges, shoulder press) and their relatives, filmed head-on, at 30, 45 and 60 degrees and side-on, with the pose model's 3D world
 // landmarks (as the app now uses them) and without (as before). A set is right when the count is within one rep.
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 import { exerciseSet } from "./sim/move-sim";
 import { SessionTracker } from "../src/lib/pose/session-tracker";
 import type { ExerciseKind, PoseFrame } from "../src/lib/pose/types";

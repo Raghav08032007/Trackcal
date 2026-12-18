@@ -1,4 +1,4 @@
-import { t, msg } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { useLocalState } from "@/lib/use-local-state";
 import { downloadCalendar,type Reminder } from "@/lib/calendar";

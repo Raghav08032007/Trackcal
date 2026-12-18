@@ -33,7 +33,6 @@ const SIDE_ON = msg("Stand side-on to the camera, whole body in view.");
 const FACING = msg("Face the camera, whole body in view, with room to step wide.");
 const FLOOR_SIDE = msg("Mat side-on to the camera, phone low, whole body in view.");
 const FLOOR_FRONT = msg("Sit facing the camera, phone at chest height.");
-const BACK_KNEES = msg("Back, knee or recent abdominal surgery, or pregnancy: ask your doctor first.");
 const BLOOD = msg("High blood pressure, heart disease, glaucoma or a recent eye operation: skip this pose.");
 const BALANCE = msg("Vertigo or poor balance: stand next to a wall or chair.");
 

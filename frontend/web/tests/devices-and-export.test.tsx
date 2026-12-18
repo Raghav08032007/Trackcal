@@ -26,6 +26,18 @@ describe("voice lifecycle", () => {
     act(() => recognizer.onerror?.()); unmount(); expect(abort).toHaveBeenCalled(); delete (window as Window & { SpeechRecognition?: unknown }).SpeechRecognition;
   });
 });
+describe("stopping speech", () => {
+  it("stopping keeps the last words: it stops the recogniser, without also aborting it (abort drops what is still being heard)", () => {
+    const stop = vi.fn(), abort = vi.fn();
+    class Recognition { stop = stop; abort = abort; start = vi.fn(); onresult = null; onerror = null; onend = null; }
+    Object.defineProperty(window, "SpeechRecognition", { configurable: true, value: Recognition });
+    render(<VoiceInput onText={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Speak a meal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Stop listening" }));
+    expect(stop).toHaveBeenCalledTimes(1); expect(abort).not.toHaveBeenCalled();
+    delete (window as Window & { SpeechRecognition?: unknown }).SpeechRecognition;
+  });
+});
 describe("portable export", () => {
   it("exports every date and excludes unrelated browser data", async () => {
     vi.stubGlobal("Blob", NodeBlob); vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
