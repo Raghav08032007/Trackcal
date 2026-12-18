@@ -54,6 +54,11 @@ describe('GPS distance',()=>{
  it('standing still adds almost nothing',()=>expect(walk(600,0,4).metres).toBeLessThan(25));
  it('a one-off jump is dropped',()=>{const meter=walk(120,3,2),before=meter.metres;expect(meter.add({lat:13.1,lon:77.59,accuracy:5,t:121000})).toBe(false);expect(meter.metres).toBe(before);});
  it('pace',()=>{expect(paceText(1000,360000)).toBe('6:00 /km');expect(paceText(10,1000)).toBe('–');});
+ // Slow drift, as phones wander while standing still: the position walks off on its own, the measured speed stays near zero.
+ const drift=(seconds:number,speed:number,withSpeed:boolean)=>{const meter=new RouteMeter();let ex=0,ey=0;const a=Math.exp(-1/15),s=6*Math.sqrt(1-a*a);
+  for(let k=1;k<=seconds;k++){ex=a*ex+gauss()*s;ey=a*ey+gauss()*s;meter.add({lat:12.97+ey/111195,lon:77.59+(k*speed+ex)/108300,accuracy:8,t:k*1000,speed:withSpeed?Math.abs(speed+gauss()*.2):null});}return meter.metres;};
+ it('slow drift while standing still adds nothing when the phone gives its measured speed',()=>{expect(drift(600,0,true)).toBeLessThan(5);expect(drift(600,0,false)).toBeGreaterThan(25);});
+ it('a walk with measured speed is still counted',()=>{const m=drift(600,1.3,true);expect(m).toBeGreaterThan(780*.9);expect(m).toBeLessThan(780*1.15);});
 });
 
 describe('adaptive goal guardrails (fud-ai)',()=>{

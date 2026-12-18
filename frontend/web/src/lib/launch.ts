@@ -85,9 +85,9 @@ export const RECORD: Measure[] = [
   { id: "workplace", area: msg("Points and company reports"), what: msg("Points follow the published rules from verified movement, and a company sees only groups of 5 or more people"), result: "100%", target: msg("A real pilot"), meets: false,
     sample: msg("A simulated company of 20 staff in 4 teams over 30 days: 600 days of points, 2 team standings and 20 weekly figures, worked out by hand"), kind: "simulated", date: "2026-12-12",
     weak: msg("Simulated only: the month with a real company of 20 people is still to come. A team's weekly average can still move when one person joins or leaves."), source: "docs/WORK-PILOT.md" },
-  { id: "gps", area: msg("GPS distance"), what: msg("Distance of a run or walk"), result: "1% · 3.5%", target: "3%", meets: false,
-    sample: msg("A steady 5 km and a winding city route, with GPS noise"), kind: "simulated", date: "2026-12-03", weak: msg("Winding city streets with tall buildings."),
-    source: "docs/PHASE_PLAN.md (Phase 12)" },
+  { id: "gps", area: msg("GPS distance"), what: msg("Distance of a run or walk"), result: "1% · 3.3%", target: "3%", meets: false,
+    sample: msg("A steady 5 km and a winding city route, with GPS noise"), kind: "simulated", date: "2026-12-18", weak: msg("Winding city streets with tall buildings."),
+    source: "docs/GPS-ACCURACY.md" },
 ];
 
 /** What has not been measured with real people yet: said plainly on the page. */

@@ -23,6 +23,8 @@ SPORTS = {
 MAX_ACCURACY_M = 35.0
 MAX_FIXES = 20000
 MOVING_SIGMA = 1.5         # how many noise widths a shift must exceed to count as moving
+SPEED_SHARE = 0.6          # share of fixes that must carry the phone's measured speed for it to decide (see mark_moving)
+SPEED_SLACK = 0.05          # the total may exceed what the measured speed covered by this share (see count_distance)
 MAX_GAP_S = 60.0           # longer than this between fixes is a pause, not movement
 CLIMB_HYSTERESIS_M = 4.0
 STEP_M = 1.0              # smoothed positions closer than this to the last counted one add nothing yet
@@ -46,6 +48,7 @@ class Point:
     d: float = 0  # counted distance so far, metres
     moving: bool = False
     noise: float = 0.0  # how far off the smoothed position may still be, metres
+    speed: float | None = None  # the phone's own measured speed (Doppler), m/s, when it gives one
 
 
 def clean(raw, sport):
@@ -57,18 +60,21 @@ def clean(raw, sport):
             continue
         lat, lon, t, acc = f[0], f[1], f[2], f[3]
         alt = f[4] if len(f) > 4 else None
+        speed = f[5] if len(f) > 5 else None
         if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (lat, lon, t, acc)):
             continue
         if not (-90 <= lat <= 90 and -180 <= lon <= 180) or acc < 0 or acc > MAX_ACCURACY_M:
             continue
         if not (isinstance(alt, (int, float)) and math.isfinite(alt) and -500 < alt < 9000):
             alt = None
-        rows.append((float(t), float(lat), float(lon), float(acc), alt))
+        if not (isinstance(speed, (int, float)) and not isinstance(speed, bool) and math.isfinite(speed) and 0 <= speed <= fastest * 1.5):
+            speed = None
+        rows.append((float(t), float(lat), float(lon), float(acc), alt, None if speed is None else float(speed)))
     rows.sort()
     start = rows[0][0] if rows else 0
     points: list[Point] = []
-    for t, lat, lon, acc, alt in rows:
-        p = Point(lat, lon, (t - start) / 1000, acc, alt)
+    for t, lat, lon, acc, alt, speed in rows:
+        p = Point(lat, lon, (t - start) / 1000, acc, alt, speed=speed)
         if points and p.t <= points[-1].t:
             continue
         points.append(p)
@@ -180,7 +186,8 @@ def smooth(points, sport='walk', noise=0.0):
 def mark_moving(points, raw_xy, sport, noise):
     """Moving or stopped, decided from the raw fixes: where they cluster in the 15 s before a point against the 15 s after it.
     It counts as moving only if that shift is clearly bigger than the phone's measured noise (so a phone that under-reports its
-    error can't fake movement) and at least a slow walking pace."""
+    error can't fake movement) and at least a slow walking pace, and, where the fixes carry the phone's measured speed, if that
+    speed agrees (slow drift while standing still shifts the fixes too, 18 Dec 2026)."""
     slowest = SPORTS[sport][1] * 0.75
     n = len(points)
 
@@ -206,6 +213,12 @@ def mark_moving(points, raw_xy, sport, noise):
         x2, y2, t2, e2 = cluster(k, b + 1)
         shift = math.hypot(x2 - x1, y2 - y1)
         p.moving = t2 > t1 and shift > MOVING_SIGMA * math.sqrt(2 * (e1 + e2)) and shift / (t2 - t1) >= slowest
+        if p.moving:
+            # Slow GPS drift moves the position but not the speed the phone measures from the signal itself (Doppler), so where most
+            # fixes carry it, the median must also be at least that slow pace. Without it (older phones, older recordings) as before.
+            speeds = [points[i].speed for i in range(a, b + 1) if points[i].speed is not None]
+            if len(speeds) >= SPEED_SHARE * (b + 1 - a) and len(speeds) >= 3:
+                p.moving = sorted(speeds)[len(speeds) // 2] >= slowest
     # Real movement lasts: a moving stretch under 10 s is noise passing the test by chance, and a stop under 5 s inside movement is
     # noise the other way. Stops are filled first, so a steady but noisy walk isn't broken into short pieces.
     _runs(points, False, 5.0)
@@ -254,11 +267,17 @@ def _runs(points, value, shortest):
 
 
 def count_distance(points, sport):
-    """Distance grows only while moving (see mark_moving), once the smoothed position is clearly away from the last counted one."""
+    """Distance grows only while moving (see mark_moving), once the smoothed position is clearly away from the last counted one.
+    Where the fixes carry the phone's measured speed, the running total never passes the distance that speed covered while moving
+    (plus SPEED_SLACK): slow GPS drift while walking adds sideways wiggle to the positions, never to the measured speed."""
     if not points:
         return
-    anchor, total = points[0], 0.0
-    for p in points[1:]:
+    with_speed = sum(q.speed is not None for q in points) >= SPEED_SHARE * len(points)
+    anchor, total, covered = points[0], 0.0, 0.0
+    for prev, p in zip(points, points[1:]):
+        if with_speed and prev.moving and p.moving:
+            v = [x for x in (prev.speed, p.speed) if x is not None]
+            if v: covered += sum(v) / len(v) * min(p.t - prev.t, MAX_GAP_S)
         if not p.moving:
             anchor = p
         else:
@@ -266,6 +285,7 @@ def count_distance(points, sport):
             if step >= STEP_M:
                 total += step
                 anchor = p
+                if with_speed: total = min(total, max(covered * (1 + SPEED_SLACK), total - step))   # never goes backwards
         p.d = total
 
 

@@ -103,9 +103,10 @@ function Tracker() {
     if (first) startedAt.current = new Date().toISOString();
     watch.current = navigator.geolocation.watchPosition(p => {
       const c = p.coords; setAccuracy(Math.round(c.accuracy));
-      fixes.current.push([+c.latitude.toFixed(7), +c.longitude.toFixed(7), p.timestamp, Math.round(c.accuracy * 10) / 10, c.altitude === null ? null : Math.round(c.altitude * 10) / 10]);
+      const speed = c.speed !== null && Number.isFinite(c.speed) && c.speed >= 0 ? Math.round(c.speed * 100) / 100 : null;
+      fixes.current.push([+c.latitude.toFixed(7), +c.longitude.toFixed(7), p.timestamp, Math.round(c.accuracy * 10) / 10, c.altitude === null ? null : Math.round(c.altitude * 10) / 10, speed]);
       const at: LatLon = [c.latitude, c.longitude];
-      if (meter.current.add({ lat: c.latitude, lon: c.longitude, accuracy: c.accuracy, t: p.timestamp })) {
+      if (meter.current.add({ lat: c.latitude, lon: c.longitude, accuracy: c.accuracy, t: p.timestamp, speed })) {
         setMetres(meter.current.metres);
         if (meter.current.metres >= nextKm.current * 1000) {
           const k = nextKm.current; nextKm.current++;

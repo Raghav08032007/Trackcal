@@ -1,6 +1,7 @@
 /** The live distance shown while recording. The saved numbers are measured on the server from every fix (backend/services/activity_stats.py);
  *  this follows the same ideas with only the last half minute in hand, so what you watch stays close to what gets saved. */
-export type Fix={lat:number;lon:number;accuracy:number;t:number};
+/** speed: the phone's own measured speed (Doppler) in m/s, when it gives one; it doesn't drift with the position. */
+export type Fix={lat:number;lon:number;accuracy:number;t:number;speed?:number|null};
 const R=6371000,rad=(d:number)=>d*Math.PI/180;
 export function metresBetween(a:{lat:number;lon:number},b:{lat:number;lon:number}){
  const dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
@@ -29,6 +30,10 @@ export class RouteMeter{
   if(early.length>=2&&late.length>=2){
    const a=centre(early),b=centre(late),shift=metresBetween(a,b),noise=Math.max(3,[...this.recent].sort((x,y)=>x.accuracy-y.accuracy)[this.recent.length>>1].accuracy);
    moving=shift/((b.t-a.t)/1000)>=MOVING_MS&&shift>2*noise*Math.sqrt(1/early.length+1/late.length);
+   // Slow GPS drift while standing still moves the fixes too, but not the speed the phone measures: where most fixes carry it,
+   // it must agree (as the server does, backend/services/activity_stats.py).
+   const speeds=late.map(p=>p.speed).filter((v):v is number=>typeof v==='number');
+   if(moving&&speeds.length>=3&&speeds.length>=.6*late.length)moving=speeds.sort((x,y)=>x-y)[speeds.length>>1]>=MOVING_MS;
   }
   if(!moving||!this.anchor){this.anchor=here;return false;}
   const step=metresBetween(this.anchor,here);

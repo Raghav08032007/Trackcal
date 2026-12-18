@@ -27,8 +27,9 @@ export const medal = (place: number) => place === 1 ? { label: msg("Your best"),
 export type NewRecord = { kind: "best_effort" | "longest" | "climb"; label: string; seconds?: number; previous_seconds?: number | null; distance_m?: number; previous_m?: number; elevation_gain_m?: number };
 export type Records = { sport: Sport; best_efforts: BestEffort[]; longest: { distance_m: number; activity_id: string; date: string } | null; biggest_climb: { elevation_gain_m: number; activity_id: string; date: string } | null };
 export type Zone = { id: string; label: string; lat: number; lon: number; radius_m: number };
-/** A raw fix as the server wants it: [lat, lon, time ms, accuracy m, altitude m | null]. */
-export type Fix = [number, number, number, number, number | null];
+/** A raw fix as the server wants it: [lat, lon, time ms, accuracy m, altitude m | null, the phone's measured speed m/s | null].
+ *  The speed comes from the GPS signal itself (Doppler), so it doesn't drift with the position: it keeps standing still at zero. */
+export type Fix = [number, number, number, number, number | null, (number | null)?];
 
 export const SPORTS: { id: Sport; title: string; verb: string }[] = [
   { id: "walk", title: msg("Walk"), verb: "walk" }, { id: "run", title: msg("Run"), verb: "run" }, { id: "hike", title: msg("Hike"), verb: "hike" }, { id: "ride", title: msg("Ride"), verb: "ride" },

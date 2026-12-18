@@ -138,3 +138,42 @@ def test_winding_city_route_is_within_three_and_a_half_percent(sport, speed, noi
     result = stats.analyse(winding(speed, seconds, noise, seed=seed), sport)
     assert result['distance_m'] == pytest.approx(speed * seconds, rel=0.035)
     assert result['moving_s'] == pytest.approx(seconds, rel=0.03)
+
+
+def drifting(speed, seconds, sd=6.0, tau=15.0, seed=40, with_speed=True):
+    """Slow GPS drift, as phones wander: most of the error moves slowly (time constant tau seconds), and the speed the phone measures
+    from the signal itself (Doppler) carries only a little noise of its own. A straight walk east, or standing still at speed 0."""
+    rng, sr = random.Random(seed), random.Random(seed + 999)
+    fixes, t, x, ex, ey = [], 0.0, 0.0, 0.0, 0.0
+    while t < seconds:
+        dt = rng.choice([1, 1, 1, 2, 3])
+        t += dt
+        x += speed * dt
+        a = math.exp(-dt / tau)
+        s = sd * math.sqrt(1 - a * a)
+        ex, ey = a * ex + rng.gauss(0, s), a * ey + rng.gauss(0, s)
+        fix = [*at(ey + rng.gauss(0, 1.5), x + ex + rng.gauss(0, 1.5)), t * 1000, rng.uniform(4, 12), None]
+        if with_speed:
+            fix.append(abs(speed + sr.gauss(0, 0.2)))
+        fixes.append(fix)
+    return fixes
+
+
+@pytest.mark.parametrize('seed', [40, 41, 42])
+def test_slow_drift_while_standing_still_adds_nothing_when_the_phone_gives_its_measured_speed(seed):
+    still = stats.analyse(drifting(0, 900, seed=seed), 'walk')
+    assert still['distance_m'] < 10 and still['moving_s'] < 30
+    # Without the measured speed, position alone can't tell slow drift from a very slow walk (known limit, docs/GPS-ACCURACY.md).
+    assert stats.analyse(drifting(0, 900, seed=seed, with_speed=False), 'walk')['distance_m'] > 50
+
+
+@pytest.mark.parametrize('seed', [40, 41, 42])
+@pytest.mark.parametrize('speed', [0.8, 1.3])
+def test_a_walk_through_slow_drift_is_within_five_percent_with_measured_speed(speed, seed):
+    result = stats.analyse(drifting(speed, 1800, seed=seed), 'walk')
+    assert result['distance_m'] == pytest.approx(speed * 1800, rel=0.05)
+
+
+def test_a_measured_speed_that_is_not_a_number_or_impossible_is_ignored():
+    fixes = [f[:5] + [v] for f, v in zip(track([(600, 3)], noise=2), [True, -1, float('nan'), 'x', 999] * 200)]
+    assert stats.analyse(fixes, 'run')['distance_m'] == pytest.approx(stats.analyse(track([(600, 3)], noise=2), 'run')['distance_m'])
