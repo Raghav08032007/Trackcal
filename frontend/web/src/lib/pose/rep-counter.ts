@@ -11,7 +11,10 @@ export type Phase='SETUP'|'UP'|'GOING_DOWN'|'DOWN'|'GOING_UP';
 const GAP_MS=750,GRACE_MS=600,
 /** The model now and then finds nobody for half a second with the person still in place (video bench: lying on a bench, head-on).
  *  A frame with nobody in it at all may wait this long; a body that is there but hidden keeps GRACE_MS. */
- DROPOUT_MS=900,TIP_MS=2500,MAX_REPS=100,CROSSING_MARGIN=6,BOBBING=6;
+ DROPOUT_MS=900,TIP_MS=2500,MAX_REPS=100,CROSSING_MARGIN=6,BOBBING=6,
+/** Exercises counted on whichever side moves (shoulder taps, lunges): as the side being read switches, one honest rep can
+ *  cross the halfway line 8-10 times (rep bench, 18 Dec 2026), so they get more room before it counts as bobbing. */
+ EITHER_BOBBING=10;
 /** More of a rep than this in the wrong shape, and it is a different exercise. Brief glitches stay below it. */
 const WRONG_SHARE=.35,BANNED_FRAMES=4;
 /** How far back up from the bottom a rep has to come to count. */
@@ -122,9 +125,9 @@ export class RepCounter{
     else if(this.hold('up',a>=c.up,t)){
      // Came back up without reaching the bottom: a half rep, or quick bobbing that never settles at the top or the
      // bottom (several mid-angle crossings in one cycle). A wobble under 15 degrees is ignored.
-     const near=c.lenient&&!c.drop&&!c.rise&&!c.invert&&!c.either/* squat-type depth is what tells a squat from sitting or reaching, so only joint moves get it */&&this.cycle&&this.cycle.bottom<=c.down+NEAR_BOTTOM&&this.cycle.top-this.cycle.bottom>=c.minRangeDeg&&this.cycle.crossings<=BOBBING&&t-this.cycle.start>=c.minRepMs;
+     const near=c.lenient&&!c.drop&&!c.rise&&!c.invert&&!c.either/* squat-type depth is what tells a squat from sitting or reaching, so only joint moves get it */&&this.cycle&&this.cycle.bottom<=c.down+NEAR_BOTTOM&&this.cycle.top-this.cycle.bottom>=c.minRangeDeg&&this.cycle.crossings<=(c.either?EITHER_BOBBING:BOBBING)&&t-this.cycle.start>=c.minRepMs;
      if(near&&this.cycle){const why=this.mismatch();if(!why||LENIENT(why))this.count(t,Math.max(this.cycle.top,a)-this.cycle.bottom,COUNTED_TIPS.shallow);else{this.mismatches.push(why);this.reject('wrong_exercise',t);}}
-     else if(this.cycle&&this.cycle.top-this.cycle.bottom>=15)this.reject(this.cycle.crossings>BOBBING||t-this.cycle.start<c.minRepMs*.75?'too_fast':'too_shallow',t);else this.cycle=null;  // much quicker than a rep takes: say so, rather than 'go deeper'
+     else if(this.cycle&&this.cycle.top-this.cycle.bottom>=15)this.reject(this.cycle.crossings>(c.either?EITHER_BOBBING:BOBBING)||t-this.cycle.start<c.minRepMs*.75?'too_fast':'too_shallow',t);else this.cycle=null;  // much quicker than a rep takes: say so, rather than 'go deeper'
      this.phase='UP';this.top=a;}
     break;
    case 'DOWN':if(a>c.down+c.hysteresis){this.phase='GOING_UP';this.held=null;}break;
@@ -135,7 +138,7 @@ export class RepCounter{
     else if(this.cycle&&this.hold('up',a>=(this.cycle.top>=c.up+10?Math.min(c.up,Math.max(c.down+c.hysteresis+6,this.cycle.bottom+RETURN_SHARE*(this.cycle.top-this.cycle.bottom))):c.up),t)){
      const duration=t-this.cycle.start,range=Math.max(this.cycle.top,a)-this.cycle.bottom;
      // Far too quick is the first thing to say: a rushed rep often looks like another exercise too.
-     const fast=this.cycle.crossings>BOBBING||duration<c.minRepMs,wrong=fast?'':this.mismatch();if(wrong)this.mismatches.push(wrong);
+     const fast=this.cycle.crossings>(c.either?EITHER_BOBBING:BOBBING)||duration<c.minRepMs,wrong=fast?'':this.mismatch();if(wrong)this.mismatches.push(wrong);
      if(fast)this.reject('too_fast',t);
      else if(wrong&&!LENIENT(wrong))this.reject('wrong_exercise',t);
      else if(range<c.minRangeDeg)this.reject('too_shallow',t);

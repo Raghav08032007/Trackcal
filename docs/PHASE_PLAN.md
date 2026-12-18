@@ -184,6 +184,24 @@ Still open: the AI quota (paid Gemini tier or OpenRouter credit, your step); a s
 
 Still open: barcodes need 200 real scans on phones (your step, or after the Play Store app); the dev DB needs the imports run (`python scripts/import_usda.py`, then `python scripts/import_off.py`, one at a time); store partner programmes for paid links.
 
+## After the plan (18 December 2026): closing the accuracy gaps
+
+All 24 phases are done. Next come the scores on /how-accurate that miss their target and need nothing from the owner,
+starting with the closest.
+
+| Done | Measured |
+|---|---|
+| Camera reps: clean and press "too fast" floor 1,000 → 700 ms; exercises counted on either side may cross the halfway line 10 times, not 6; pull-ups and side bends need a little less shoulder travel (reps at 65-80% depth were refused) | **Within one rep: 93 → 95%** (target 95%, met) on the reporting seeds, exact 79 → 82%, half reps 2% and standing still 0% unchanged; tuned on other seeds (91 → 93%). docs/REP_ACCURACY.md |
+| Mood trend: two other trend rules tried on a tuning seed | Not changed. They gain 1-2 points (60 → 63% after a week); the app's rule on a perfect copy of the diary agrees only 89% of the time, so 80% can't be reached on this simulation. It needs the 10 real testers with a paper diary |
+| Food search: cornflakes as one word, toned and double toned milk (FSSAI minimum composition), makhana (ICMR-NIN), "pakora" on the onion pakora recipe, and a plain vegetable "from restaurant" ranked below the plain one | **188 everyday foods: 97 → 100/100** (test catalogue). One of the six misses was the test's own range (grapes, widened to include USDA's current values, noted on the row). Restaurant test unchanged at 92 of 100. docs/FOOD_ACCURACY.md |
+
+Owner to-do: run `alembic upgrade head` (the dev database is at 0036; 0037 to 0049 are waiting) and then
+`python scripts/seed_standard_recipes.py`.
+
+Now 8 of 13 on /how-accurate meet their target (was 6). Still short: food photos 67% (90; a free AI model), period predictions
+75% (85; a perfect estimate reaches about 80% on that simulation), mood trend (real testers), GPS 3.5% in towns (3%; the phone's
+own signal) and the workplace pilot (a real company).
+
 ## Phase 24 progress (12 December 2026): partners and work
 
 | Done | Measured |

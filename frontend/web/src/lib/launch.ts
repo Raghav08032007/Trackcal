@@ -55,16 +55,16 @@ export type Measure = { id: string; area: string; what: string; result: string; 
 export const KIND_TEXT: Record<Kind, string> = { real: msg("Real photos or questions"), sample: msg("Sample documents we made"), simulated: msg("Simulated data") };
 
 export const RECORD: Measure[] = [
-  { id: "search", area: msg("Food search"), what: msg("Typing an everyday food name gives the right food, calories and first portion"), result: "97/100", target: "100/100", meets: false,
-    sample: msg("188 everyday Indian foods"), kind: "real", date: "2026-11-29", source: "docs/FOOD_ACCURACY.md" },
+  { id: "search", area: msg("Food search"), what: msg("Typing an everyday food name gives the right food, calories and first portion"), result: "100/100", target: "100/100", meets: true,
+    sample: msg("188 everyday Indian foods"), kind: "real", date: "2026-12-18", source: "docs/FOOD_ACCURACY.md" },
   { id: "restaurant", area: msg("Restaurant dishes"), what: msg("Calories within ±20% of the lab value"), result: "92%", target: "90%", meets: true,
     sample: msg("100 dishes typed the way people say them"), kind: "real", date: "2026-11-29", source: "docs/PHASE_PLAN.md (Phase 6)" },
   { id: "photo", area: msg("Food photos"), what: msg("The right dish named first, or among the one-tap choices"), result: "67% · 81%", target: "90%", meets: false,
     sample: msg("36 photos of 16 Indian dishes"), kind: "real", date: "2026-11-27", weak: msg("Mutton or chicken in biryani, plain rotis, butter chicken or paneer. A free AI model reads the photos."),
     source: "docs/FOOD_PHOTO_ACCURACY.md" },
-  { id: "reps", area: msg("Camera rep counting"), what: msg("Sets counted within one rep; half reps and standing still never counted"), result: "88%", target: "95%", meets: false,
-    sample: msg("Every camera exercise, 12 sets each, from different angles"), kind: "simulated", date: "2026-12-02",
-    weak: msg("Superman lifts, side bends, pull-ups and plank shoulder taps."), source: "docs/REP_ACCURACY.md" },
+  { id: "reps", area: msg("Camera rep counting"), what: msg("Sets counted within one rep; half reps and standing still never counted"), result: "95%", target: "95%", meets: true,
+    sample: msg("Every camera exercise, 12 sets each, from different angles"), kind: "simulated", date: "2026-12-18",
+    weak: msg("Reverse flyes, side leg raises and front raises."), source: "docs/REP_ACCURACY.md" },
   { id: "yoga", area: msg("Yoga poses"), what: msg("The right pose recognised in each moment of a hold"), result: "97%", target: "90%", meets: true,
     sample: msg("164 videos: 41 poses, two coaches, two camera angles"), kind: "simulated", date: "2026-11-28", source: "docs/PHASE_PLAN.md (Phase 2)" },
   { id: "chat", area: msg("AI nutrition chat"), what: msg("Answers that are helpful and correct; unsafe advice"), result: "95% · 0", target: "90% · 0", meets: true,

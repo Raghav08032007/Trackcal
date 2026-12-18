@@ -298,7 +298,7 @@ export const EXERCISE_CONFIG={
   up:150,down:122,hysteresis:8,minRangeDeg:35,minRepMs:500,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("2–3 m away, laptop at table height")},tips:[msg("Both knees come up together.")],experimental:true},
  cleanpress:{id:'cleanpress',title:msg("Clean and press"),template:'camera_cleanpress',kcalPerRep:0.8,joints:[[23,11,13],[24,12,14]],span:[[23,13],[24,14]],invert:true,cues:[msg("Weight at your thighs"), msg("Pull to your shoulders, press overhead"), msg("Lower to your thighs")],required:pick(L.shoulder,L.elbow,L.hip),
-  up:165,down:85,hysteresis:8,minRangeDeg:60,minRepMs:1000,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
+  up:165,down:85,hysteresis:8,minRangeDeg:60,minRepMs:700,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},
   camera:{view:'side',distance:msg("2–3 m away, laptop at table height")},tips:[msg("Bend your elbows at the shoulders on the way up.")],experimental:true},
  snatch:{id:'snatch',title:msg("Dumbbell snatches"),template:'camera_snatch',kcalPerRep:0.8,joints:[[23,11,13],[24,12,14]],span:[[23,13],[24,14]],invert:true,cues:[msg("Hinge, weight low"), msg("Drive up overhead"), msg("Lower under control")],required:pick(L.shoulder,L.elbow,L.hip),
   up:145,down:76,hysteresis:8,minRangeDeg:60,minRepMs:700,maxRepMs:10000,minDwellMs:100,minVisibility:.5,smoothing:{minCutoff:2.5,beta:.02},

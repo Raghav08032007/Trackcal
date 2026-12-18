@@ -7,7 +7,8 @@ spelling-variant form (search_synonyms: idly -> idli, ragi -> finger millet). Th
     names written the other way round ("Milk, whole" for "whole milk");
   - every typed word present;
   - a cooking word that was typed (boiled, roasted...) must be in the name; with none typed, the plain raw food is preferred;
-  - processed variants (dried, powder, oil, juice, canned, fried, "fat added", glutinous...) rank below the plain food unless asked for;
+  - processed variants (dried, powder, oil, juice, canned, fried, "fat added", glutinous...) rank below the plain food unless asked for,
+    and so does a plain vegetable "from restaurant";
   - shorter, plainer names win ties; verified catalog values win over unverified ones;
   - between equally good matches, IFCT foods and TrackCal recipes (Indian values, Indian portions) win over USDA's versions
     of the same dish ("Upma" from USDA's survey foods is 87 kcal per 100 g; the IFCT-based recipe is the one people mean).
@@ -37,11 +38,16 @@ POOL = 400
 EATEN_COOKED = {'rice', 'dal', 'daal', 'rajma', 'rajmah', 'oat', 'oatmeal', 'pasta', 'spaghetti', 'macaroni', 'noodle', 'quinoa', 'lentil', 'chickpea',
                 'chana', 'moong', 'masoor', 'toor', 'urad', 'barley', 'millet', 'couscous', 'bulgur', 'bean', 'pea', 'chole', 'khichdi', 'porridge'}
 COOKED_WORDS = {'cooked', 'boiled', 'steamed', 'baked', 'roasted', 'grilled', 'curry', 'dal', 'plain'}
+# USDA's "from restaurant" version of a plain vegetable is the same vegetable with restaurant fat added ("Green peas, cooked,
+# from restaurant" 119 kcal against 84 boiled): ranked below the plain one unless "restaurant" is typed. Restaurant dishes
+# (Spanish rice, pizza) are left alone: there the restaurant version is often the one people mean (18 Dec 2026).
+PLAIN_VEG_GROUPS = {'broccoli', 'carrots', 'corn', 'string beans'}
 
 
 def rank_columns():
     """Only what ranking reads: id, name, normalised name and whether the values are verified."""
-    return load_only(models.Food.id, models.Food.name, models.Food.name_normalized, models.Food.is_verified, models.Food.external_id, models.Food.data_source)
+    return load_only(models.Food.id, models.Food.name, models.Food.name_normalized, models.Food.is_verified, models.Food.external_id, models.Food.data_source,
+                     models.Food.category)
 
 
 def canonical_term(db, query):
@@ -156,6 +162,9 @@ def relevance(food, phrase, words, alias_names, favourite=False, recent=False):
     negated = {name_words[i + 1] for i, t in enumerate(name_words[:-1]) if t in ('no', 'without')}   # "(no oil)" is not an oil
     s -= min(45, 15 * sum(1 for t in extra if t in VARIANT and t not in words and t not in negated and not (eaten_cooked and t in COOKED_WORDS)))
     s -= min(20, 2 * len(extra))
+    if 'restaurant' in name_words and 'restaurant' not in words:
+        group = (getattr(food, 'category', None) or '').lower()
+        if 'vegetable' in group or group in PLAIN_VEG_GROUPS: s -= 15
     s -= .02 * len(name)
     if food.is_verified:
         s += 5

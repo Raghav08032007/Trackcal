@@ -9,7 +9,7 @@ import pytest
 
 import database
 import models
-from data.standard_recipes import RECIPES, SUGAR
+from data.standard_recipes import FIXED, RECIPES
 from scripts import seed_standard_recipes as seeder
 from services.food_search import RECIPE_SOURCE, search
 
@@ -43,7 +43,7 @@ def test_every_recipe_is_well_formed_and_uses_catalog_ingredients(db):
         raw = sum(g for _, g in r['ingredients'])
         assert r['portions'] and all(g > 0 for _, g in r['portions']), r['slug']
         assert 0.4 * raw <= r['cooked_g'] <= 6 * raw, r['slug']            # cooking adds or removes water within reason
-        assert all(code == SUGAR or code in catalog for code, _ in r['ingredients']), r['slug']
+        assert all(code in FIXED or code in catalog for code, _ in r['ingredients']), r['slug']
 
 
 def test_the_arithmetic_matches_the_ingredients(db):
@@ -89,3 +89,17 @@ def test_ifct_energy_that_its_macronutrients_cannot_supply_is_corrected(db):
     assert energy.amount_per_100g < 230 and energy.is_estimated and '384 kcal' in energy.source_note
     breast = db.query(models.Food).filter_by(data_source=models.NutritionDataSource.ifct, external_id='N003').one()
     assert not next(n for n in breast.nutrients if n.nutrient_def.slug == 'energy_kcal').is_estimated   # consistent values are left alone
+
+
+def test_fixed_value_foods_add_up_and_say_where_their_values_come_from():
+    from data.standard_recipes import DOUBLE_TONED, MAKHANA, TONED
+    from scripts.seed_standard_recipes import NOTE, note_for
+    for code in (TONED, DOUBLE_TONED, MAKHANA):
+        values, _, source = FIXED[code]
+        atwater = 9 * values['fat'] + 4 * values['protein'] + 4 * values['carbohydrates']
+        assert abs(atwater - values['energy_kcal']) <= .02 * values['energy_kcal'], code   # energy agrees with its parts
+        assert source
+    by_slug = {r['slug']: r for r in RECIPES}
+    assert 'FSSAI' in note_for(by_slug['toned-milk']) and 'ICMR-NIN' in note_for(by_slug['makhana'])
+    assert note_for(by_slug['curd']) == NOTE                                            # IFCT-based foods keep the IFCT note
+    assert 'pakora' in by_slug['onion-pakora']['aliases']

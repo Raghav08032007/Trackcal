@@ -4,7 +4,7 @@ Written by TrackCal (our own recipe compositions; no recipe database was copied)
 time from the IFCT foods already in the catalog (scripts/seed_standard_recipes.py), so they carry the same IFCT launch
 gate (docs/DATA_SOURCES.md).
 
-Each recipe: raw ingredients in grams (IFCT food code, or SUGAR), and the weight of the whole cooked batch. Nutrients
+Each recipe: raw ingredients in grams (IFCT food code, or a FIXED code below), and the weight of the whole cooked batch. Nutrients
 per 100 g cooked = the sum of the raw ingredients' nutrients / cooked weight x 100. Cooking keeps calories, protein,
 carbohydrate and fat; it mostly adds or removes water, which the cooked weight captures. Deep-fried foods list the oil
 they absorb, not the oil in the pan.
@@ -20,6 +20,23 @@ cooked as served.
 
 SUGAR = 'SUGAR'   # sucrose: USDA FoodData Central "Sugars, granulated" (public domain): 387 kcal, 99.98 g carbohydrate per 100 g
 SUGAR_PER_100G = {'energy_kcal': 387.0, 'protein': 0.0, 'carbohydrates': 99.98, 'fat': 0.0, 'fiber': 0.0}
+
+# Foods IFCT 2017 does not list, with fixed published values per 100 g: code -> (values, name, where the values come from).
+# Toned milks follow the FSSAI legal minimum composition (Food Safety and Standards (Food Products Standards) Regulations,
+# 2011, 2.1.2: toned milk 3.0% fat and 8.5% milk solids-not-fat; double toned 1.5% fat and 9.0%). The solids-not-fat are
+# split as in cow milk (protein 36%, lactose 55%, minerals the rest); energy uses 9 kcal/g fat and 4 kcal/g protein and lactose.
+TONED, DOUBLE_TONED, MAKHANA = 'TONED', 'DOUBLE_TONED', 'MAKHANA'
+FIXED = {
+    SUGAR: (SUGAR_PER_100G, 'Sugar', 'USDA FoodData Central "Sugars, granulated"'),
+    TONED: ({'energy_kcal': 58.2, 'protein': 3.1, 'carbohydrates': 4.7, 'fat': 3.0, 'fiber': 0.0}, 'Toned milk',
+            'FSSAI minimum composition for toned milk (3.0% fat, 8.5% solids-not-fat)'),
+    DOUBLE_TONED: ({'energy_kcal': 46.3, 'protein': 3.25, 'carbohydrates': 4.95, 'fat': 1.5, 'fiber': 0.0}, 'Double toned milk',
+                   'FSSAI minimum composition for double toned milk (1.5% fat, 9.0% solids-not-fat)'),
+    # ICMR-NIN, Nutritive Value of Indian Foods (Gopalan et al.), "Makhana": protein 9.7 g, fat 0.1 g, carbohydrate 76.9 g,
+    # 347 kcal. Fibre is not given there and is counted as 0, so nothing is added that the source does not say.
+    MAKHANA: ({'energy_kcal': 347.0, 'protein': 9.7, 'carbohydrates': 76.9, 'fat': 0.1, 'fiber': 0.0}, 'Makhana (fox nut)',
+              'ICMR-NIN Nutritive Value of Indian Foods, "Makhana"'),
+}
 
 KATORI = ('1 katori (150 g)', 150)
 PLATE = ('1 plate (250 g)', 250)
@@ -192,7 +209,7 @@ RECIPES = [
     R('samosa', 'Samosa', 'Snacks', [('A018', 30), ('F006', 50), ('D061', 10), ('T012', 14)], 95, [('1 samosa (95 g)', 95)],
       {'hi': 'समोसा', 'bn': 'সিঙ্গাড়া'}, ['singara', 'samosa']),
     R('onion-pakora', 'Onion pakora', 'Snacks', [('B001', 50), ('G017', 100), ('T012', 20)], 150, [('5 pieces (75 g)', 75)],
-      {'hi': 'प्याज़ पकोड़ा', 'ta': 'வெங்காய பஜ்ஜி', 'mr': 'कांदा भजी'}, ['pakoda', 'bhajji', 'bhaji', 'onion bhaji', 'kanda bhaji']),
+      {'hi': 'प्याज़ पकोड़ा', 'ta': 'வெங்காய பஜ்ஜி', 'mr': 'कांदा भजी'}, ['pakora', 'pakoda', 'bhajji', 'bhaji', 'onion bhaji', 'kanda bhaji']),
     R('dhokla', 'Dhokla', 'Snacks', [('B001', 100), ('T005', 5), (SUGAR, 5)], 260, [('3 pieces (90 g)', 90)], {'hi': 'ढोकला'}, ['khaman', 'khaman dhokla']),
     R('vada-pav-vada', 'Batata vada', 'Snacks', [('F006', 100), ('B001', 30), ('T005', 15)], 150, [('1 vada (75 g)', 75)], {'mr': 'बटाटा वडा', 'hi': 'आलू बोंडा'}, ['aloo bonda', 'batata wada']),
     # ── Sweets ───────────────────────────────────────────────────────────────────
@@ -222,6 +239,13 @@ RECIPES = [
       {'hi': 'दही', 'ta': 'தயிர்', 'te': 'పెరుగు', 'bn': 'দই', 'mr': 'दही'}, ['curd', 'dahi', 'yogurt', 'yoghurt', 'plain yogurt', 'thayir', 'perugu', 'mosaru', 'doi']),
     R('sugar', 'Sugar (white)', 'Sweeteners', [(SUGAR, 100)], 100, [('1 teaspoon (4 g)', 4), ('1 tablespoon (12 g)', 12)],
       {'hi': 'चीनी', 'ta': 'சர்க்கரை', 'te': 'చక్కెర', 'bn': 'চিনি', 'mr': 'साखर'}, ['sugar', 'cheeni', 'chini', 'white sugar', 'table sugar', 'sakkarai']),
+    # Added 18 Dec 2026 (food search test): toned milk is what most Indian homes buy in packets; makhana is a common snack.
+    R('toned-milk', 'Toned milk', 'Dairy', [(TONED, 100)], 100, [('1 glass (200 g)', 200), ('1 cup (150 g)', 150)],
+      {'hi': 'टोंड दूध'}, ['toned milk', 'toned doodh', 'packet milk']),
+    R('double-toned-milk', 'Double toned milk', 'Dairy', [(DOUBLE_TONED, 100)], 100, [('1 glass (200 g)', 200), ('1 cup (150 g)', 150)],
+      {'hi': 'डबल टोंड दूध'}, ['double toned milk', 'double toned']),
+    R('makhana', 'Makhana (fox nut, plain)', 'Snacks', [(MAKHANA, 100)], 100, [('1 bowl (25 g)', 25), ('1 cup (10 g)', 10)],
+      {'hi': 'मखाना', 'bn': 'মাখনা'}, ['makhana', 'makhane', 'phool makhana', 'fox nut', 'fox nuts', 'lotus seeds', 'gorgon nut']),
     R('buttermilk', 'Buttermilk (chaas)', 'Drinks', [('L002', 100)], 300, [('1 glass (250 g)', 250)],
       {'hi': 'छाछ', 'ta': 'மோர்', 'te': 'మజ్జిగ', 'mr': 'ताक'}, ['chaas', 'chhachh', 'mor', 'majjige', 'taak', 'masala chaas']),
     # ── Added 28 Nov 2026 (food search test, tests/food_bench.py): everyday dishes the catalog was missing ──────

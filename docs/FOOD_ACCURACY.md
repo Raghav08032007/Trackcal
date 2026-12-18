@@ -46,10 +46,33 @@ After the fixes, every group scores 100/100: grains, dishes, protein, dairy, fru
   - A "rajma" alias on the cooked rajma curry.
 - **Search synonyms** (migration `0031`): peanut and groundnut → ground nut, and kaju, badam, akhrot and kishmish → their catalogue names.
 
+## The 188-food test (18 December 2026): 97/100 to 100/100
+
+`tests/food_bench.py` has 188 everyday foods in 13 groups (`pytest tests/test_food_accuracy.py -s`). On the test catalogue
+(IFCT 2017, TrackCal standard foods and the USDA import) it scored 97/100: 182 of 188. The six misses, and what changed:
+
+| Typed | Top result before | Fix |
+|---|---|---|
+| cornflakes | nothing ("corn flakes" as two words worked) | search name cornflakes → corn flakes (migration `0049`) |
+| green peas | Green peas, cooked, from restaurant (119 kcal) | a plain vegetable "from restaurant" now ranks below the plain one unless "restaurant" is typed: Green peas, fresh, cooked, no added fat (84) |
+| pakora | USDA "Pakora" (125 kcal, low for a fried snack) | "pakora" added as a name of TrackCal's onion pakora (262 kcal), as "rajma" was before |
+| makhana | nothing | new standard food from ICMR-NIN *Nutritive Value of Indian Foods*: 347 kcal |
+| toned milk | Milk, whole, Cow | new standard foods from the FSSAI minimum composition: toned milk (3.0% fat, 8.5% solids-not-fat) 58 kcal, double toned (1.5%, 9.0%) 46 kcal |
+| grapes | Grapes, raw (83 kcal), the right food | the test's range was too narrow: 50–80 left out USDA's own current values (80 green, 86 red); widened to 50–90, noted on the row |
+
+**After: 188 of 188 (100/100), every group 100.** The restaurant test stays at 92 of 100: a first version that ranked every
+"from restaurant" food lower dropped it to 91 (Spanish rice is meant as the restaurant dish), so the rule covers only plain
+vegetables (USDA's vegetable groups).
+
+Honest notes:
+- One of the six was the test, not the app (grapes). The range change is written on the row with the old value.
+- This is the test catalogue. Production also has the full USDA and Open Food Facts imports, which add more look-alike names.
+- Toned milk is worked out from the legal minimum composition, not a lab value; a brand can be slightly richer.
+
 ## Limits
 
 - This measures the catalogue and search, which is what a typed or spoken meal and a scanned barcode rely on. AI photo estimates are measured from real use instead (`services/accuracy.py`: estimate vs what the person kept, target ±20 %).
 - Bread, oats, pasta and tofu are not in IFCT. They come from the full USDA import (`scripts/import_usda.py`), which production loads.
 - To apply these changes to a database:
-  1. Run `alembic upgrade head`.
-  2. Run `python scripts/seed_standard_recipes.py`.
+  1. Run `alembic upgrade head` (0049 adds the cornflakes name).
+  2. Run `python scripts/seed_standard_recipes.py` (adds toned milk, double toned milk and makhana, and the pakora name).

@@ -146,7 +146,7 @@ BENCH = [
     ('fruit', 'papaya', r'^papaya', (20, 50), None),
     ('fruit', 'guava', r'^guava', (35, 70), None),
     ('fruit', 'watermelon', r'^water ?melon', (15, 35), None),
-    ('fruit', 'grapes', r'^grape', (50, 80), None),
+    ('fruit', 'grapes', r'^grape', (50, 90), None),  # IFCT 58; USDA SR Legacy 69, FoodData Central foundation foods 80 (green) and 86 (red); widened 18 Dec 2026, was 50-80
     ('fruit', 'pomegranate', r'^pomegranate', (50, 90), None),
     ('fruit', 'pineapple', r'^pineapple', (40, 60), None),
     ('fruit', 'chikoo', r'sapota|chikoo|sapodilla', (70, 100), None),

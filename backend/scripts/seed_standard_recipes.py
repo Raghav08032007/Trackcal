@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import models  # noqa: E402
-from data.standard_recipes import RECIPES, SUGAR, SUGAR_PER_100G  # noqa: E402
+from data.standard_recipes import FIXED, RECIPES  # noqa: E402
 from database import SessionLocal  # noqa: E402
 
 SLUGS = ('energy_kcal', 'protein', 'carbohydrates', 'fat', 'fiber')
@@ -40,7 +40,7 @@ def calculate(recipe, catalog):
     """Per 100 g cooked, and the ingredient names. Raises KeyError naming a missing ingredient."""
     totals = dict.fromkeys(SLUGS, 0.0); names = []
     for code, grams in recipe['ingredients']:
-        if code == SUGAR: values, name = SUGAR_PER_100G, 'Sugar'
+        if code in FIXED: values, name, _ = FIXED[code]
         else:
             if code not in catalog: raise KeyError(code)
             values, name = catalog[code]
@@ -50,6 +50,13 @@ def calculate(recipe, catalog):
             if values.get(slug) is None: raise KeyError(f'{code} has no {slug}')
             totals[slug] += values[slug] * grams / 100
     return {slug: round(total / recipe['cooked_g'] * 100, 3) for slug, total in totals.items()}, names
+
+
+def note_for(recipe):
+    """A food made only of fixed published values says where they come from; a cooked dish is calculated from IFCT."""
+    codes = [code for code, _ in recipe['ingredients']]
+    if all(code in FIXED for code in codes): return '; '.join(dict.fromkeys(FIXED[code][2] for code in codes))
+    return NOTE
 
 
 def seed(db):
@@ -74,7 +81,7 @@ def seed(db):
         wanted = {definitions[slug].id: amount for slug, amount in per100.items() if slug in definitions}
         for def_id, amount in wanted.items():
             row = current.get(def_id) or models.FoodNutrient(nutrient_def_id=def_id)
-            row.amount_per_100g, row.is_estimated, row.source_note = amount, True, NOTE
+            row.amount_per_100g, row.is_estimated, row.source_note = amount, True, note_for(recipe)
             if def_id not in current: food.nutrients.append(row)
         for def_id, row in current.items():
             if def_id not in wanted: food.nutrients.remove(row)

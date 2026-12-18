@@ -98,3 +98,16 @@ def test_whole_ripe_and_no_oil_mean_what_people_expect():
     assert names(h, 'qzegg')[0] == 'Qzegg, poultry, whole'
     assert names(h, 'qzmango')[0] == 'Qzmango, ripe, kesar'
     assert names(h, 'qzroti')[0] == 'Qzroti / chapati (no oil)'
+
+
+def test_a_plain_vegetable_from_a_restaurant_comes_after_the_plain_one_but_restaurant_dishes_do_not():
+    _, h = account()
+    with database.SessionLocal() as db:
+        veg = [add_food(db, 'Qzpeas, cooked, from restaurant'), add_food(db, 'Qzpeas, fresh, cooked, no added fat')]
+        dish = [add_food(db, 'Qzpilaf, from restaurant'), add_food(db, 'Qzpilaf, no added fat')]
+        for food_id in veg: db.get(models.Food, food_id).category = 'Other starchy vegetables'
+        for food_id in dish: db.get(models.Food, food_id).category = 'Rice mixed dishes'
+        db.commit()
+    assert names(h, 'qzpeas')[0] == 'Qzpeas, fresh, cooked, no added fat'
+    assert names(h, 'qzpeas restaurant')[0] == 'Qzpeas, cooked, from restaurant'   # asked for
+    assert names(h, 'qzpilaf')[0] == 'Qzpilaf, from restaurant'                     # a dish: left as it ranks by name

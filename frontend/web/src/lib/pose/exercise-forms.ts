@@ -114,7 +114,7 @@ export const EXERCISE_FORMS:Partial<Record<ExerciseKind,ExerciseForm>>={
  revfly:{never:either(notHinged,armBent,(b)=>b.handHeight<.4),still:{hips:.35},moves:{wrists:.4}},
  seatrow:{never:either(legsStraight,(b)=>b.tilt>30,(b)=>b.wristUp>.15,(b)=>b.wristUp<-.75,sideOn),atBottom:(b)=>b.wristUp>-.3,still:{hips:.25},moves:{wrists:.3}},
  superman:{never:either(notLying,legsBent),still:{hips:.25,knees:.3}},
- pullup:{never:(b)=>b.wristUp<.1,still:{wrists:.3},planted:true,moves:{shoulders:.25}},
+ pullup:{never:(b)=>b.wristUp<.1,still:{wrists:.3},planted:true,moves:{shoulders:.2}},   // .25 missed reps at 65-80% depth (0.21-0.25 travelled; rep bench, 18 Dec 2026)
  birddog:{...FOURS,moves:{wrists:.4}},
  // Arms
  curl:CURL,
@@ -134,7 +134,7 @@ export const EXERCISE_FORMS:Partial<Record<ExerciseKind,ExerciseForm>>={
  vup:{banned:(b)=>b.tilt<20,atBottom:kneesDown,moves:{shoulders:.35,knees:.35}},
  flutter:{never:either(notLying,legsBent,(b)=>b.wristLow<-.5),atBottom:(b)=>b.hipGap<6,still:{shoulders:.3}},
  bicycle:{never:either(notLying,(b)=>b.wristLow<-.5),atBottom:(b)=>b.hipGap<20||b.kneeWide>165&&b.knee>130},
- sidebend:{never:either((b)=>b.tilt>50,notFacing),atBottom:(b)=>b.tilt<6,still:{hips:.3},moves:{shoulders:.2}},
+ sidebend:{never:either((b)=>b.tilt>50,notFacing),atBottom:(b)=>b.tilt<6,still:{hips:.3},moves:{shoulders:.14}},   // .2 missed reps at 65-80% depth (0.16-0.19 travelled)
  // Added moves with their own signature
  latpull:{never:either((b)=>b.wristUp<-.1,legsStraight,(b)=>b.tilt>30),still:{shoulders:.3},moves:{wrists:.2}},
  pullover:{never:either(notLying,armBent),atBottom:feetFromHands,moves:{wrists:.5}},
