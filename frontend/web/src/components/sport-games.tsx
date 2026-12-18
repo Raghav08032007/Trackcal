@@ -38,6 +38,7 @@ export function SportGames({calm}:{calm:boolean}){
 
  function clearTimers(){timers.current.forEach(clearInterval);timers.current=[];}
  function stopCamera(){request.current++;live.current=false;clearTimers();service.current?.stop(video.current||undefined);service.current=null;}
+ // eslint-disable-next-line react-hooks/exhaustive-deps -- stopCamera reads refs only, so the first render's copy is right on leaving
  useEffect(()=>stopCamera,[]);
 
  function choose(k:GameId){stopCamera();setKind(k);setPhase('ready');setError('');setResult(null);}

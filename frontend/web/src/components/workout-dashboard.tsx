@@ -23,7 +23,8 @@ function MemberWorkouts(){
  useEffect(()=>{let alive=true;Promise.all([wellnessRequest<TrainingData>('training?offset='+offset),wellnessRequest<{results:Exercise[]}>('exercises')]).then(([v,l])=>{if(alive){setData(v);setLibrary(l.results);setError('');}}).catch(e=>{if(alive)setError(e instanceof Error?e.message:t("Could not load workouts."));});return()=>{alive=false;};},[offset]);
  useEffect(()=>{if(!dirty)return;const leave=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',leave);return()=>window.removeEventListener('beforeunload',leave);},[dirty]);
  const session=selected||data?.current||null;const current=draft&&draft.id===session?.id?draft:session?{id:session.id,revision:session.revision,minutes:session.minutes,notes:session.details.notes,exercises:session.details.exercises}:null;
- useEffect(()=>{markWorkoutActive(!!data?.current&&data.current.status!=='completed');return()=>markWorkoutActive(false);},[data?.current]);
+ const inProgress=!!data?.current&&data.current.status!=='completed';
+ useEffect(()=>{markWorkoutActive(inProgress);return()=>markWorkoutActive(false);},[inProgress]);
  function pendingChanges(){return dirty||!!current&&!!session&&(current.minutes!==session.minutes||current.notes!==session.details.notes||JSON.stringify(current.exercises)!==JSON.stringify(session.details.exercises));}
  function patch(patch:Partial<Draft>){if(current){setDraft({...current,...patch});setDirty(true);}}
  function open(row:Session){if(pendingChanges()){setError(t("Save or discard the current local changes before opening another session."));return;}setSelected(row);if(draft?.id!==row.id)setDraft({id:row.id,revision:row.revision,minutes:row.minutes,notes:row.details.notes,exercises:row.details.exercises});setDirty(false);editor.current?.scrollIntoView();}

@@ -153,7 +153,8 @@ const LOCAL_WELLNESS: Wellness = { water: 0, waterGoal: 2000, steps: 0, activity
 export function useWellness(date: string): [Wellness, (next: Wellness | ((prev: Wellness) => Wellness)) => void, boolean] {
   const { day, signedIn, update } = useDay(date);
   const [local, setLocal] = useLocalState<Wellness>(`trackcal:wellness:${date}`, LOCAL_WELLNESS);
-  const value: Wellness = signedIn ? (day ? { water: day.water_ml, waterGoal: day.water_goal_ml, steps: day.steps, activity: day.activity, minutes: day.active_minutes, weight: day.weight_kg ?? 0 } : LOCAL_WELLNESS) : local;
+  // Memoised: a new object on every render would give a new setter on every render, re-running whatever depends on it.
+  const value: Wellness = useMemo(() => signedIn ? (day ? { water: day.water_ml, waterGoal: day.water_goal_ml, steps: day.steps, activity: day.activity, minutes: day.active_minutes, weight: day.weight_kg ?? 0 } : LOCAL_WELLNESS) : local, [signedIn, day, local]);
   const set = useCallback((next: Wellness | ((prev: Wellness) => Wellness)) => {
     if (!signedIn) { setLocal(next as never); return; }
     const n = typeof next === "function" ? next(value) : next, u: DayUpdate = { set: {}, add: {} };

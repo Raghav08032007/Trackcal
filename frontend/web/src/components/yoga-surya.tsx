@@ -30,7 +30,7 @@ export function SuryaNamaskar() {
     announce(0);
     const timer = setInterval(() => { i++; if (i >= rounds * 12) { clearInterval(timer); finish(rounds); return; } announce(i); }, each);
     return () => clearInterval(timer);
-  }, [running, mode, pace, rounds]); // eslint-disable-line react-hooks/exhaustive-deps -- finish reads refs and setters only
+  }, [running, mode, pace, rounds]); // finish reads refs and setters only
   function finish(done: number) { setRunning(false); setFinished(true); setRound(done); bell(); service.current?.stop(video.current || undefined); service.current = null; if (voiceRef.current) say(t("Well done. Rest in Shavasana for a minute.")); }
   function receive(raw: PoseFrame) {
     const r = tracker.current.update(focusPerson(raw));

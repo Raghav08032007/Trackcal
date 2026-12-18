@@ -15,7 +15,7 @@ export function HealthConnectPage() {
   const { user } = useAccount(), app = inAndroidApp();
   const [status, setStatus] = useState<SyncStatus | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const load = () => syncStatus().then(setStatus).catch(e => setError(e instanceof Error ? e.message : String(e)));
-  useEffect(() => { if (user) void load(); }, [user]);   // eslint-disable-line react-hooks/exhaustive-deps -- load once per account
+  useEffect(() => { if (user) void load(); }, [user]);   // load once per account
   const act = async (work: () => Promise<unknown>) => { setBusy(true); setError(""); try { await work(); await load(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   const when = (iso: string | null) => iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : t("not yet");
 

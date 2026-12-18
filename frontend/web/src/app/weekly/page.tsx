@@ -1,6 +1,6 @@
 // Your weeks: 12 weeks of activity against the WHO guideline, and the fitness and fatigue trend. Estimates, explained on the page.
 import { t, msg } from "@/lib/i18n";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Activity, AlertTriangle, CheckCircle2, Gauge, Leaf, Mail, Table2, TrendingUp } from "lucide-react";
 import Link from "@/lib/navigation";
 import { useAccount } from "@/components/account-session";
@@ -109,7 +109,8 @@ function TrendLines({ data }: { data: Trend }) {
   const x = (i: number) => L + (W - L - R) * i / Math.max(1, days.length - 1), y = (v: number) => T + (H - T - B) * (1 - v / max);
   const path = (key: "fitness" | "fatigue") => days.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(" ");
   const last = days[days.length - 1];
-  const ends = useMemo(() => { const a = y(last.fitness), b = y(last.fatigue); return Math.abs(a - b) < 14 ? (a < b ? [a - 7, b + 7] : [a + 7, b - 7]) : [a, b]; }, [last]);  // labels never overlap
+  // Labels never overlap. Worked out on every render (it is cheap), so they follow the chart when its width changes.
+  const ends = (() => { const a = y(last.fitness), b = y(last.fatigue); return Math.abs(a - b) < 14 ? (a < b ? [a - 7, b + 7] : [a + 7, b - 7]) : [a, b]; })();
   if (!data.trend.enough_history) return <section className="account-card wk-card"><h2>{t("Fitness and fatigue")}</h2><p>{data.trend.message}</p></section>;
   function move(e: React.PointerEvent<SVGSVGElement>) { const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W; setAt(Math.max(0, Math.min(days.length - 1, Math.round((px - L) / (W - L - R) * (days.length - 1))))); }
   const d = at !== null ? days[at] : null;
