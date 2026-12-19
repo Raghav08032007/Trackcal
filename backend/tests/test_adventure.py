@@ -1,4 +1,5 @@
 from datetime import datetime,timezone,timedelta,date
+from timeutil import utcnow
 import uuid
 from tests.client import client
 from services import adventure
@@ -54,7 +55,7 @@ def test_game_validates_answers_ownership_expiry_and_duplicate_rewards(monkeypat
         row=db.get(models.GameSession,second['id']);more=[q['answer'] for q in row.challenge]
     assert client.post('/api/v1/adventure/game/submit',headers=headers,json={'id':second['id'],'answers':more}).json()['awarded_xp']==0
     with database.SessionLocal() as db:
-        db.get(models.GameSession,second['id']).expires_at=datetime.utcnow()-timedelta(seconds=1);db.commit()
+        db.get(models.GameSession,second['id']).expires_at=utcnow()-timedelta(seconds=1);db.commit()
     assert client.post('/api/v1/adventure/game/submit',headers=headers,json={'id':second['id'],'answers':more}).status_code==410
 
 def test_timezone_binding_and_account_isolation(monkeypatch):

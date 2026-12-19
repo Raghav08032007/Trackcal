@@ -2,6 +2,7 @@
 and while Premium can't be bought (billing off), everyone sees everything."""
 import uuid
 from datetime import date, datetime, timedelta
+from timeutil import utcnow
 
 import database
 import models
@@ -65,7 +66,7 @@ def test_premium_sees_all_detail_and_nothing_was_ever_deleted(monkeypatch):
     assert detail(c, old, recent)['old_diary'] == 402
     with database.SessionLocal() as db:
         row = db.query(models.Subscription).filter_by(user_id=user_id).first() or models.Subscription(user_id=user_id)
-        row.plan_id, row.status, row.current_period_end = 'premium_monthly', models.SubscriptionStatus.active, datetime.utcnow() + timedelta(days=20)
+        row.plan_id, row.status, row.current_period_end = 'premium_monthly', models.SubscriptionStatus.active, utcnow() + timedelta(days=20)
         db.add(row)
         db.commit()
     out = detail(c, old, recent)

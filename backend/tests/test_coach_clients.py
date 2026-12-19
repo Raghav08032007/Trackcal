@@ -1,6 +1,7 @@
 """Trainer dashboard (flag organizer_saas): consent first, the coach sees only what the client chose, as daily summaries;
 either side can stop at once; codes are one-time, expire and can't be guessed; only verified coaches; data export."""
 from datetime import datetime, timedelta, timezone
+from timeutil import utcnow
 
 import pytest
 
@@ -92,7 +93,7 @@ def test_codes_are_one_time_expire_and_need_a_choice():
     old = invite(ch)
     with database.SessionLocal() as db:
         row = db.query(models.CoachClient).filter_by(coach_id=uid, status='invited').order_by(models.CoachClient.created_at.desc()).first()
-        row.invite_expires_at = datetime.utcnow() - timedelta(minutes=1); db.commit()
+        row.invite_expires_at = utcnow() - timedelta(minutes=1); db.commit()
     assert join(other, old, weight=True).status_code == 404
     assert join(ch, invite(ch), weight=True).status_code == 409               # a coach can't follow themselves
 

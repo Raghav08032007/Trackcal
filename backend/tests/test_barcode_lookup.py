@@ -1,7 +1,8 @@
 """Phase 2 (D): barcode validation, defensive mapping, provider failures, breaker and caching. No network."""
 import random
 import threading
-from datetime import datetime, timedelta
+from datetime import timedelta
+from timeutil import utcnow
 
 import httpx
 import pytest
@@ -118,7 +119,7 @@ def test_found_product_is_cached_for_later_lookups(provider):
 
 def test_not_found_is_cached_for_a_day_then_retried(provider):
     script, calls = provider; script += [Reply(404), found()]
-    now = datetime.utcnow()
+    now = utcnow()
     with database.SessionLocal() as db:
         for when in (now, now + timedelta(hours=23)):
             with pytest.raises(bl.LookupError_) as raised: bl.lookup(db, NUTELLA, now=when)
@@ -129,7 +130,7 @@ def test_not_found_is_cached_for_a_day_then_retried(provider):
 
 def test_found_cache_expires_after_30_days(provider):
     script, calls = provider; script += [found(), found()]
-    now = datetime.utcnow()
+    now = utcnow()
     with database.SessionLocal() as db:
         bl.lookup(db, NUTELLA, now=now); bl.lookup(db, NUTELLA, now=now + timedelta(days=29))
         assert len(calls) == 1

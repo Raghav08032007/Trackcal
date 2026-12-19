@@ -8,6 +8,11 @@ import database
 from tests.client import app
 
 
+def pytest_configure(config):
+    # datetime.utcnow/utcfromtimestamp are going away; our own code uses timeutil.utcnow. Libraries may still warn.
+    config.addinivalue_line("filterwarnings", r"error:datetime\.datetime\.utc:DeprecationWarning:(models|database|timeutil|routers|services|flask_app|scripts|tests|test_\w+|conftest)(\..*)?$")
+
+
 @pytest.fixture(autouse=True)
 def isolated_database(monkeypatch):
     from routers import ai_scan

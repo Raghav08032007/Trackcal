@@ -1,6 +1,6 @@
 """Phase 2 (C): spelling variants, local names, word-anywhere matches, ranking and hostile input."""
 import uuid
-from datetime import datetime
+from timeutil import utcnow
 
 import pytest
 from sqlalchemy.orm import Session
@@ -62,7 +62,7 @@ def test_ranking_favourites_then_recent_then_verified():
         plain = add_food(db, "Qarank plain"); verified = add_food(db, "Qarank verified", verified=True)
         recent = add_food(db, "Qarank recent"); favourite = add_food(db, "Qarank favourite")
         db.add(models.FoodFavorite(user_id=owner, food_key=favourite, snapshot={}))
-        log = models.MealLog(user_id=owner, logged_at=datetime.utcnow(), meal_type=models.MealType.lunch); db.add(log); db.flush()
+        log = models.MealLog(user_id=owner, logged_at=utcnow(), meal_type=models.MealType.lunch); db.add(log); db.flush()
         db.add(models.MealItem(meal_log_id=log.id, food_id=recent, display_name="Qarank recent", quantity_g=100, calories=100)); db.commit()
     ids = [r["id"] for r in search(h, "qarank").json()["results"]]
     assert ids.index(favourite) < ids.index(recent) < ids.index(verified) < ids.index(plain)

@@ -1,6 +1,7 @@
 import hashlib
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
+from timeutil import utcnow
 import pytest
 from flask_app.params import HTTPException
 from tests.client import client
@@ -56,7 +57,7 @@ def test_verification_purpose_expiry_and_replay(mailbox):
     assert client.post("/api/v1/auth/verify-email",json={"token":raw}).status_code==400
     email,_,_=account();client.post("/api/v1/auth/forgot-password",json={"email":email}); raw=mailbox[-1][2]
     with database.SessionLocal() as db:
-        row=db.get(models.AccountActionToken,hashlib.sha256(raw.encode()).hexdigest());row.expires_at=datetime.utcnow()-timedelta(seconds=1);db.commit()
+        row=db.get(models.AccountActionToken,hashlib.sha256(raw.encode()).hexdigest());row.expires_at=utcnow()-timedelta(seconds=1);db.commit()
     assert client.post("/api/v1/auth/reset-password",json={"token":raw,"new_password":"Expired-link-123"}).status_code==400
 
 def test_password_change_revokes_previous_session():

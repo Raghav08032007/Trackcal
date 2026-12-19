@@ -3,6 +3,7 @@ a report for the doctor. The rules live in services/glp1.py; this module reads a
 TrackCal records and reminds; it never chooses, changes or times a dose."""
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
+from timeutil import utcnow
 from typing import Literal, Optional
 from zoneinfo import ZoneInfo
 
@@ -119,7 +120,7 @@ def overview(user=Depends(get_current_active_user), db: Session = Depends(get_db
     since = now - timedelta(days=84)
     doses = db.query(models.MedicineDose).filter_by(user_id=user.id).filter(models.MedicineDose.day >= since.isoformat()).order_by(models.MedicineDose.day).all() if c else []
     effects = db.query(models.SideEffectLog).filter_by(user_id=user.id).filter(models.SideEffectLog.day >= since.isoformat()).order_by(models.SideEffectLog.day.desc(), models.SideEffectLog.created_at.desc()).limit(200).all()
-    weights = _weights(db, user, datetime.utcnow() - timedelta(days=90))
+    weights = _weights(db, user, utcnow() - timedelta(days=90))
     target = glp1.targets(weights[-1][1] if weights else None, [])
     week = _protein_days(db, user, now - timedelta(days=6), now)
     guard = glp1.muscle_guard(glp1.loss_rate(weights, now), list(week.values()), target['protein_g'], len(_strength_days(db, user, now - timedelta(days=6))))

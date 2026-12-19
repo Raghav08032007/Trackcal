@@ -1,6 +1,7 @@
 """KI-02: closed accounts are permanently erased after the erasure window, and nothing else is touched."""
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
+from timeutil import utcnow
 
 import pytest
 
@@ -21,7 +22,7 @@ def populate(db, user_id, upload):
     db.add(models.CommunitySubmission(user_id=user_id, submission_type='food', data={'name': 'Idli'}, status='pending'))
     db.add(models.AuditLog(user_id=user_id, action='login', resource_type='user', resource_id=user_id, ip_address='203.0.113.5'))
     db.add(models.FoodImage(user_id=user_id, storage_path=str(upload), original_filename='meal.jpg', file_size_bytes=3, mime_type='image/jpeg'))
-    db.add(models.WaterEntry(user_id=user_id, amount_ml=250, logged_at=datetime.utcnow()))
+    db.add(models.WaterEntry(user_id=user_id, amount_ml=250, logged_at=utcnow()))
 
 
 @pytest.fixture
@@ -38,11 +39,11 @@ def test_closing_reports_the_erasure_date_and_erasure_removes_everything(uploads
         populate(db, owner, photo); populate(db, other, other_photo); db.commit()
     closed = client.delete('/api/v1/users/account', headers=headers).json()
     assert closed['status'] == 'account_closed'
-    assert closed['erase_after'] == (datetime.utcnow() + timedelta(days=30)).date().isoformat()
+    assert closed['erase_after'] == (utcnow() + timedelta(days=30)).date().isoformat()
     assert client.get('/api/v1/auth/me', headers=headers).status_code == 401  # access stops immediately
     with database.SessionLocal() as db:
         assert owner not in account_erasure.due_accounts(db)  # still inside the 30-day window
-        assert owner in account_erasure.due_accounts(db, now=datetime.utcnow() + timedelta(days=31))
+        assert owner in account_erasure.due_accounts(db, now=utcnow() + timedelta(days=31))
         assert account_erasure.erase_account(db, owner) == 1; db.commit()
         assert account_erasure.remaining_rows(db, owner) == {}
         assert not photo.exists()
@@ -56,7 +57,7 @@ def test_active_accounts_are_never_erased_or_due(uploads):
     owner, _ = account()
     with database.SessionLocal() as db:
         with pytest.raises(ValueError): account_erasure.erase_account(db, owner)
-        assert owner not in account_erasure.due_accounts(db, now=datetime.utcnow() + timedelta(days=3650))
+        assert owner not in account_erasure.due_accounts(db, now=utcnow() + timedelta(days=3650))
         assert db.get(models.User, owner) is not None
 
 
