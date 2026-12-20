@@ -28,3 +28,7 @@ html[data-theme="dark"] .signin-state.on { background: #1d4030; color: #9be7bf; 
 /* Right-to-left languages: the show-password eye sits on the left, so the text keeps clear of it there. */
 html[dir="rtl"] .password-field input { padding-right: 15px; padding-left: 48px; }
 html[dir="rtl"] .password-field button { right: auto; left: 5px; }
+
+/* A link alone on its line under the sign-in form ("Forgot password?", "Sign in with a code from my parent") is a tap target of
+   its own: at least 24px tall (WCAG 2.2, 2.5.8). Padding on an inline link grows what you can tap without moving the text. */
+.auth-form-wrap p > a:only-child { padding-block: 5px; }

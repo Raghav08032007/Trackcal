@@ -19,7 +19,7 @@ html body summary { font-weight: 600; }
 /* ── Section colours ─────────────────────────────────────────────────────────────────────── */
 /* fill / fill-2: a gradient that carries white text. ink: accent text. soft: tinted backgrounds. bright: icons and washes. */
 :root, :root[data-section="today"], :root[data-section="none"] { --sec-fill: #0b7a6c; --sec-fill-2: #0e7490; --sec-ink: #0b7a6c; --sec-soft: #dff7f2; --sec-bright: #14b8a6; }
-:root[data-section="food"] { --sec-fill: #c2410c; --sec-fill-2: #be123c; --sec-ink: #c2410c; --sec-soft: #ffedd5; --sec-bright: #f97316; }
+:root[data-section="food"] { --sec-fill: #c2410c; --sec-fill-2: #be123c; --sec-ink: #bc3f0c; --sec-soft: #ffedd5; --sec-bright: #f97316; }
 :root[data-section="move"] { --sec-fill: #6d28d9; --sec-fill-2: #4338ca; --sec-ink: #6d28d9; --sec-soft: #ede9fe; --sec-bright: #8b5cf6; }
 :root[data-section="play"] { --sec-fill: #be185d; --sec-fill-2: #7e22ce; --sec-ink: #be185d; --sec-soft: #fce7f3; --sec-bright: #ec4899; }
 :root[data-section="me"] { --sec-fill: #1d4ed8; --sec-fill-2: #0e7490; --sec-ink: #1d4ed8; --sec-soft: #dbeafe; --sec-bright: #3b82f6; }
