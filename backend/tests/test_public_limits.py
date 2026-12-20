@@ -1,5 +1,5 @@
-"""Food search needs no sign-in but spends the service's shared USDA allowance, so each person has a per-minute limit:
-by account when signed in (a verified cookie), by address for guests (flask_app/public_limits.py)."""
+"""Food search and barcode lookup need no sign-in but spend allowances the whole service shares (USDA, Open Food Facts), so each
+person has a per-minute limit: by account when signed in (a verified cookie), by address for guests (flask_app/public_limits.py)."""
 import time
 import uuid
 from types import SimpleNamespace
@@ -49,6 +49,16 @@ def test_search_goes_ahead_when_the_count_cannot_be_kept(limits, monkeypatch):
     def down(*a, **k): raise RuntimeError('database busy')
     monkeypatch.setattr(abuse_limits, 'consume', down)
     assert search(browser(), '192.0.2.1').status_code == 200
+
+
+def test_barcode_lookups_have_their_own_lower_limit(limits, monkeypatch):
+    from services import barcode_lookup
+    monkeypatch.setattr(barcode_lookup, 'lookup', lambda db, code: {'barcode': code, 'complete': True})
+    monkeypatch.setenv('GUEST_BARCODE_LOOKUPS_PER_MINUTE', '1')
+    address, guest = f'198.51.100.{uuid.uuid4().int % 250}', browser()
+    scan = lambda: guest.get('/api/barcode?code=4006381333931', environ_base={'REMOTE_ADDR': address}).status_code
+    assert [scan(), scan()] == [200, 429]
+    assert search(guest, address).status_code == 200                                      # searching keeps its own count
 
 
 def test_other_routes_are_not_counted(limits):

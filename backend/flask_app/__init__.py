@@ -105,7 +105,7 @@ def create_app():
     errors.register(app)
     _cors(app)
     from flask_app import public_limits
-    public_limits.register(app)   # food search: per account, or per address for guests
+    public_limits.register(app)   # food search and barcode lookup: per account, or per address for guests
 
     @app.before_request
     def start():
