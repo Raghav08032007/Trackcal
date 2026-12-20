@@ -181,6 +181,21 @@ def test_the_public_routes_need_no_sign_in_and_the_rest_do():
     assert person.get('/api/launch/nothing').status_code == 404
 
 
+def test_the_public_accuracy_page_is_built_once_per_ten_minutes(monkeypatch):
+    # Anyone can load it and each build reads 90 days of workouts and lookups, so repeated loads reuse one copy.
+    from services import accuracy
+    builds = []
+    monkeypatch.setattr(accuracy, 'report', lambda db, days: builds.append(days) or {'min_samples': 30, 'areas': []})
+    monkeypatch.setitem(launch._public_accuracy, 'at', None)
+    with database.SessionLocal() as db:
+        first, again = launch.public_accuracy(db), launch.public_accuracy(db)
+        assert builds == [90] and first == again == {'days': 90, 'min_samples': 30, 'areas': []}
+        launch._public_accuracy['at'] -= launch.PUBLIC_ACCURACY_TTL   # ten minutes later
+        launch.public_accuracy(db)
+        assert builds == [90, 90]
+    monkeypatch.setitem(launch._public_accuracy, 'at', None)   # the next test builds its own
+
+
 def test_the_launch_room_lists_every_check(monkeypatch, tmp_path):
     monkeypatch.setenv('BACKUP_DIR', str(tmp_path))
     uid, h = account(); make_admin(uid)

@@ -11,6 +11,8 @@ address is stored, so this holds no personal data.
 """
 import hashlib
 import re
+import threading
+import time
 from datetime import timedelta
 
 from sqlalchemy import func
@@ -161,8 +163,24 @@ def resolve_error(db, fingerprint):
 
 # ── The live half of the public accuracy page ───────────────────────────────────────────────────────────────────────
 
+# The public page needs no sign-in, and building it reads every completed workout and barcode lookup of the last 90 days, so one
+# copy per process is reused for 10 minutes; requests arriving together wait for a single build instead of each running it.
+PUBLIC_ACCURACY_TTL = 600
+_public_accuracy = {"at": None, "value": None}
+_public_accuracy_lock = threading.Lock()
+
+
 def public_accuracy(db):
     """From real use in the last 90 days: shares only, and only once an area has enough samples (no counts per person)."""
+    with _public_accuracy_lock:
+        at = _public_accuracy["at"]
+        if at is None or time.monotonic() - at >= PUBLIC_ACCURACY_TTL:
+            _public_accuracy["value"] = _build_public_accuracy(db)
+            _public_accuracy["at"] = time.monotonic()
+        return _public_accuracy["value"]
+
+
+def _build_public_accuracy(db):
     from services import accuracy
     report = accuracy.report(db, 90)
     out = {'days': 90, 'min_samples': report['min_samples'], 'areas': []}
