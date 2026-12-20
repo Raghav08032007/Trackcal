@@ -104,6 +104,8 @@ def create_app():
     app.teardown_appcontext(binding.close_dependencies)
     errors.register(app)
     _cors(app)
+    from flask_app import public_limits
+    public_limits.register(app)   # food search: per account, or per address for guests
 
     @app.before_request
     def start():
