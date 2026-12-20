@@ -15,6 +15,11 @@
 	handle /api/* {
 		# JSON only: nothing in an API response may run, load or be framed.
 		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		# JSON compresses 3-30x (60 days of history: 13.8 -> 0.5 kB). Sign-in replies stay uncompressed: the mobile API returns
+		# tokens in the body there, and nothing that holds a token is ever compressed next to text a page could choose (BREACH).
+		# The browser's tokens live only in HttpOnly SameSite=Lax cookies. The web container compresses its own files.
+		@compressible not path /api/v1/auth/* /api/account/*
+		encode @compressible zstd gzip
 		reverse_proxy api:8000
 	}
 	# Scheduler trigger and metrics: the API refuses requests without the X-Tick-Secret header.
