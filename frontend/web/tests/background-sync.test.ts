@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, it, expect, vi } from "vitest";
 import { deviceDb, queueBackup, pendingBackup } from "../src/lib/offline-db";
 const sync = new Function(`${readFileSync("public/backup-sync.js","utf8")}; return syncTrackCalBackups;`)() as (database: IDBFactory, request: typeof fetch) => Promise<void>;
-beforeEach(async()=>{await deviceDb.open(); await deviceDb.backups.clear(); await deviceDb.revisions.clear();});
+beforeEach(async()=>{const db=await deviceDb(); await db.open(); await db.backups.clear(); await db.revisions.clear();});
 it("background uploads only queued snapshots with owner binding and preserves newer snapshots",async()=>{
   await queueBackup({scope:"first",entries:{},expected_revision:"old"});
   const request=vi.fn<typeof fetch>(async()=>{await queueBackup({scope:"first",entries:{"trackcal:target:calories":2000},expected_revision:"old"}); return Response.json({revision:"new"});});

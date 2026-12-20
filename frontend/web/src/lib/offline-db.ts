@@ -1,10 +1,19 @@
 import { t } from "@/lib/i18n";
-import { Dexie, type EntityTable } from "dexie";
+import type { Dexie, EntityTable } from "dexie";
 type CacheRow = { key: string; raw: string; updated: number };
 export type PendingBackup = { scope: string; token: string; entries: Record<string, unknown>; expected_revision: string; status: "queued" | "conflict"; updated: number };
-const db = new Dexie("trackcal-device-v1") as Dexie & { cache: EntityTable<CacheRow, "key">; backups: EntityTable<PendingBackup, "scope">; revisions: EntityTable<{ scope: string; revision: string }, "scope"> };
-db.version(1).stores({ cache: "key, updated", backups: "scope, status, updated" });
-db.version(2).stores({ cache: "key, updated", backups: "scope, status, updated", revisions: "scope" });
+type DeviceDb = Dexie & { cache: EntityTable<CacheRow, "key">; backups: EntityTable<PendingBackup, "scope">; revisions: EntityTable<{ scope: string; revision: string }, "scope"> };
+// Dexie (~30 kB gzip) loads on first use, not with the first screen: every caller here is already async.
+let opening: Promise<DeviceDb> | null = null;
+export function deviceDb(): Promise<DeviceDb> {
+  opening ??= import("dexie").then(({ Dexie }) => {
+    const db = new Dexie("trackcal-device-v1") as DeviceDb;
+    db.version(1).stores({ cache: "key, updated", backups: "scope, status, updated" });
+    db.version(2).stores({ cache: "key, updated", backups: "scope, status, updated", revisions: "scope" });
+    return db;
+  }, error => { opening = null; throw error; });   // a failed download (offline) can be retried later
+  return opening;
+}
 let warning = "";
 let writes = Promise.resolve();
 const listeners = new Set<() => void>();
@@ -14,7 +23,7 @@ export const deviceWarning = () => warning;
 export const subscribeDevice = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export function mirrorDeviceWrite(key: string, raw: string | null) {
   if (typeof indexedDB === "undefined") return;
-  writes = writes.then(async () => { if (raw === null) await db.cache.delete(key); else await db.cache.put({ key, raw, updated: Date.now() }); warning = ""; notify(); }).catch(fail);
+  writes = writes.then(async () => { const db = await deviceDb(); if (raw === null) await db.cache.delete(key); else await db.cache.put({ key, raw, updated: Date.now() }); warning = ""; notify(); }).catch(fail);
 }
 export async function flushDeviceWrites() { await writes; }
 export async function hydrateDevice(scope: string) {
@@ -23,6 +32,7 @@ export async function hydrateDevice(scope: string) {
   const matches = (key: string) => key.startsWith(prefix) && (scope !== "guest" || !key.startsWith("trackcal:account:"));
   try {
     await writes;
+    const db = await deviceDb();
     const cached = await db.cache.toArray();
     for (const row of cached) if (matches(row.key) && localStorage.getItem(row.key) === null) localStorage.setItem(row.key, row.raw);
     const local: CacheRow[] = [];
@@ -32,6 +42,7 @@ export async function hydrateDevice(scope: string) {
   } catch { fail(); }
 }
 export async function queueBackup(backup: Omit<PendingBackup, "status" | "updated" | "token">) {
+  const db = await deviceDb();
   await db.backups.put({ ...backup, token: crypto.randomUUID(), status: "queued", updated: Date.now() }); notify();
   if (typeof navigator !== "undefined" && "serviceWorker" in navigator && navigator.serviceWorker.controller) {
     void navigator.serviceWorker.ready.then(registration => {
@@ -40,8 +51,8 @@ export async function queueBackup(backup: Omit<PendingBackup, "status" | "update
     }).catch(() => {});
   }
 }
-export async function pendingBackup(scope: string) { return db.backups.get(scope); }
-export async function discardPendingBackup(scope: string) { await db.backups.delete(scope); notify(); }
+export async function pendingBackup(scope: string) { return (await deviceDb()).backups.get(scope); }
+export async function discardPendingBackup(scope: string) { await (await deviceDb()).backups.delete(scope); notify(); }
 const sending = new Set<string>();
 export async function sendPendingBackup(scope: string, request: typeof fetch = fetch) {
   if (sending.has(scope)) return "busy";
@@ -49,6 +60,7 @@ export async function sendPendingBackup(scope: string, request: typeof fetch = f
   try { return await processPendingBackup(scope, request); } finally { sending.delete(scope); }
 }
 async function processPendingBackup(scope: string, request: typeof fetch) {
+  const db = await deviceDb();
   const item = await db.backups.get(scope);
   if (!item || item.status === "conflict") return item?.status || "empty";
   const response = await request("/api/account/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entries: item.entries, expected_revision: item.expected_revision, owner_id: scope }) });
@@ -64,4 +76,3 @@ async function processPendingBackup(scope: string, request: typeof fetch) {
   });
   notify(); return "synced";
 }
-export { db as deviceDb };

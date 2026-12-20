@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, expect, it, vi } from "vitest";
 import { deviceDb, mirrorDeviceWrite, hydrateDevice, flushDeviceWrites, queueBackup, pendingBackup, sendPendingBackup } from "../src/lib/offline-db";
-beforeEach(async () => { await flushDeviceWrites(); await deviceDb.open(); await deviceDb.cache.clear(); await deviceDb.backups.clear(); await deviceDb.revisions.clear(); });
+beforeEach(async () => { await flushDeviceWrites(); const db = await deviceDb(); await db.open(); await db.cache.clear(); await db.backups.clear(); await db.revisions.clear(); });
 it("persists writes with the real Dexie transaction engine and restores only the selected account", async () => {
   mirrorDeviceWrite("trackcal:account:first:trackcal:target:calories", "1800");
   mirrorDeviceWrite("trackcal:account:second:trackcal:target:calories", "2400");
@@ -9,7 +9,7 @@ it("persists writes with the real Dexie transaction engine and restores only the
   expect(localStorage.getItem("trackcal:account:first:trackcal:target:calories")).toBe("1800");
   expect(localStorage.getItem("trackcal:account:second:trackcal:target:calories")).toBeNull();
   localStorage.setItem("trackcal:account:first:trackcal:target:calories", "1900");
-  await hydrateDevice("first"); expect((await deviceDb.cache.get("trackcal:account:first:trackcal:target:calories"))?.raw).toBe("1900");
+  await hydrateDevice("first"); expect((await (await deviceDb()).cache.get("trackcal:account:first:trackcal:target:calories"))?.raw).toBe("1900");
 });
 it("removes mirrored values so deleted data cannot return on recovery", async () => {
   mirrorDeviceWrite("trackcal:target:calories", "1800"); await flushDeviceWrites(); mirrorDeviceWrite("trackcal:target:calories", null); await flushDeviceWrites(); await hydrateDevice("guest"); expect(localStorage.getItem("trackcal:target:calories")).toBeNull();
@@ -31,7 +31,7 @@ it("pauses conflicts without automatically overwriting the cloud", async () => {
 it("acknowledges successful snapshots and stores the new cloud version", async () => {
   await queueBackup({ scope: "first", entries: {}, expected_revision: "before" });
   expect(await sendPendingBackup("first", vi.fn().mockResolvedValue(Response.json({ revision: "after" })))).toBe("synced");
-  expect(await pendingBackup("first")).toBeUndefined(); expect((await deviceDb.revisions.get("first"))?.revision).toBe("after");
+  expect(await pendingBackup("first")).toBeUndefined(); expect((await (await deviceDb()).revisions.get("first"))?.revision).toBe("after");
 });
 it("preserves a newer queued snapshot even when both updates share the same millisecond", async () => {
   vi.spyOn(Date, "now").mockReturnValue(1);
