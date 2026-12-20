@@ -1,6 +1,6 @@
 // URL -> page module. Each page loads on first visit and sets the tab title from its `metadata` export.
 import { useEffect, type ComponentType } from "react";
-import { createBrowserRouter, isRouteErrorResponse, useRouteError, type RouteObject } from "react-router";
+import { createBrowserRouter, isRouteErrorResponse, matchPath, useRouteError, type RouteObject } from "react-router";
 import { RootLayout } from "@/app/root-layout";
 import { Link } from "@/lib/navigation";
 import { msg, t, subscribe } from "@/lib/i18n";
@@ -110,6 +110,15 @@ const pages: Record<string, () => Promise<PageModule>> = {
   "/yoga": () => import("@/app/yoga/page"),
   "/me": () => import("@/app/me/page"),
 };
+
+/** The page being opened starts downloading as soon as this file runs, together with the translations, instead of after them
+ *  and the first draw (src/main.tsx waits for both). The router's own import() later gets the same module, so nothing loads twice.
+ *  Production only: in tests and development pages load when they are shown. */
+export function pageFor(path: string): (() => Promise<PageModule>) | undefined {
+  const clean = path.replace(/\/+$/, "") || "/";
+  return pages[clean] ?? Object.entries(pages).find(([pattern]) => pattern.includes(":") && matchPath(pattern, clean))?.[1];
+}
+if (import.meta.env.PROD && typeof location !== "undefined") pageFor(location.pathname)?.().catch(() => { /* the router's own load shows the error */ });
 
 /** A page whose tab title follows its `metadata` (and the language). */
 function titled(module: PageModule): ComponentType {
