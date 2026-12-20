@@ -27,7 +27,8 @@ def populate(db, user_id, upload):
 
 @pytest.fixture
 def uploads(tmp_path, monkeypatch):
-    monkeypatch.setenv('LOCAL_STORAGE_PATH', str(tmp_path)); return tmp_path
+    root = tmp_path / 'uploads'; root.mkdir()
+    monkeypatch.setenv('LOCAL_STORAGE_PATH', str(root)); return root
 
 
 def test_closing_reports_the_erasure_date_and_erasure_removes_everything(uploads, monkeypatch):
@@ -69,8 +70,8 @@ def test_zero_day_window_erases_on_the_next_run(uploads, monkeypatch):
         assert owner in account_erasure.due_accounts(db)
 
 
-def test_files_outside_the_uploads_folder_are_never_deleted(uploads, tmp_path_factory):
-    outside = tmp_path_factory.mktemp('elsewhere') / 'keep.txt'; outside.write_text('keep')
+def test_files_outside_the_uploads_folder_are_never_deleted(uploads, tmp_path):
+    (tmp_path / 'elsewhere').mkdir(); outside = tmp_path / 'elsewhere' / 'keep.txt'; outside.write_text('keep')   # beside uploads/, not in it
     owner, headers = account()
     with database.SessionLocal() as db:
         db.add(models.FoodImage(user_id=owner, storage_path=str(outside), original_filename='x', file_size_bytes=4, mime_type='text/plain')); db.commit()
