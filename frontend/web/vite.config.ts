@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
+import { localePreload } from "./scripts/locale-preload";
 
 // The Flask API serves both the browser routes (/api/*) and the versioned API (/api/v1/*).
 // The dev proxy keeps the browser's Host header so cookie sessions and origin checks behave as in production.
@@ -20,7 +21,7 @@ const appStylesheetPreload = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), appStylesheetPreload],
+  plugins: [react(), tailwindcss(), appStylesheetPreload, localePreload()],   // localePreload: the catalog downloads with the code
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { host: "127.0.0.1", port: 3000, strictPort: true, proxy: { "/api": { target: api }, "/uploads": { target: api } } },
   preview: { host: "127.0.0.1", port: 3000, strictPort: true, headers: { "Content-Security-Policy": csp, "Cross-Origin-Opener-Policy": "same-origin-allow-popups" }, proxy: { "/api": { target: api }, "/uploads": { target: api } } },
