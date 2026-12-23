@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { absoluteSocialMeta, siteUrl } from "../scripts/social-meta";
+import { PUBLIC_PAGES, absoluteSocialMeta, robotsTxt, siteUrl, sitemapXml } from "../scripts/social-meta";
 
 const html = readFileSync("index.html", "utf8");   // vitest runs from frontend/web
 
@@ -27,5 +27,19 @@ describe("link-preview tags", () => {
     expect(siteUrl("https://trackcal.example.com/app?x=1")).toBe("https://trackcal.example.com");
     expect(siteUrl("http://localhost:3017")).toBe("http://localhost:3017");
     expect(siteUrl("ftp://trackcal.example.com")).toBeNull();
+  });
+
+  it("robots.txt keeps crawlers out of the API and names the sitemap only when the site is known", () => {
+    expect(robotsTxt(undefined)).toBe("User-agent: *\nDisallow: /api/\nAllow: /\n");
+    expect(robotsTxt("https://trackcal.example.com")).toContain("\nSitemap: https://trackcal.example.com/sitemap.xml\n");
+  });
+
+  it("the sitemap lists every public page, each one a real route", () => {
+    const routes = readFileSync("src/routes.tsx", "utf8");
+    for (const path of PUBLIC_PAGES) expect(routes).toContain(`"${path}": () => import(`);
+    const xml = sitemapXml("https://trackcal.example.com");
+    expect(xml.match(/<loc>/g)).toHaveLength(PUBLIC_PAGES.length);
+    expect(xml).toContain("<loc>https://trackcal.example.com/how-accurate</loc>");
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
   });
 });
