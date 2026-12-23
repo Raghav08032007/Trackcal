@@ -96,6 +96,9 @@ def create_app():
     from services.production_config import trusted_proxy_hops, validate_production
     validate_production()
     app = Flask(__name__)
+    # Largest body any route accepts is 15,000,000 bytes (a base64 photo); the edge proxy stops at 15 MB too. This is the
+    # backstop for a request that reaches the API another way: Werkzeug answers 413 before reading more than this.
+    app.config['MAX_CONTENT_LENGTH'] = 16_000_000
     if trusted_proxy_hops():  # per-IP limits must see the client, not the proxy (KI-04)
         from werkzeug.middleware.proxy_fix import ProxyFix
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=trusted_proxy_hops())
