@@ -16,9 +16,12 @@ const catalogs = import.meta.glob<{ default: Catalog }>("./messages/*.json");
 let current: LocaleCode = DEFAULT_LOCALE, catalog: Catalog = {}, plural = new Intl.PluralRules(localeOf(DEFAULT_LOCALE).format);
 const listeners = new Set<() => void>();
 
-/** The language to start in: the one chosen before on this device, else the first of the browser's languages we speak. */
+/** The language to start in: the one chosen before on this device, else the address's ?lang= (the per-language pages search engines
+ *  list, scripts/social-meta.ts), else the first of the browser's languages we speak. ?lang= is never saved: a link changes no setting. */
 export function detectLocale(): LocaleCode {
   try { const saved = localStorage.getItem(STORE); if (isLocale(saved)) return saved; } catch { /* storage unavailable */ }
+  const linked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("lang");
+  if (isLocale(linked)) return linked;
   const wanted = typeof navigator === "undefined" ? [] : [...(navigator.languages ?? []), navigator.language];
   for (const tag of wanted) { const base = (tag || "").toLowerCase().split("-")[0]; if (isLocale(base)) return base; }
   return DEFAULT_LOCALE;

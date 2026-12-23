@@ -2,6 +2,8 @@
  *  and a sitemap lists full URLs. The domain is only known at deploy time, so compose passes SITE_URL (https://$APP_DOMAIN) to the
  *  web build; without it the tags stay relative and no sitemap is written. */
 
+import { LOCALES } from "../src/lib/i18n/locales";
+
 /** Pages anyone can open without signing in (the site footer, plus sign-up and sign-in). */
 export const PUBLIC_PAGES = ["/", "/how-accurate", "/guide", "/help", "/beta", "/signup", "/login", "/privacy", "/terms", "/credits"];
 
@@ -28,9 +30,16 @@ export function robotsTxt(value: string | undefined): string {
   return `User-agent: *\nDisallow: /api/\nAllow: /\n${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ""}`;
 }
 
+/** One entry per page and language: the plain address (the default, in the visitor's own language) and ?lang=xx for each of the
+ *  16 languages (src/lib/i18n detectLocale). Search engines want every version to list all of them, itself included. */
 export function sitemapXml(origin: string): string {
-  const urls = PUBLIC_PAGES.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  const entries = PUBLIC_PAGES.flatMap((path) => {
+    const base = `${origin}${path}`;
+    const versions: Array<[string, string]> = [["x-default", base], ...LOCALES.map((l): [string, string] => [l.code, `${base}?lang=${l.code}`])];
+    const links = versions.map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`).join("\n");
+    return versions.map(([, href]) => `  <url>\n    <loc>${href}</loc>\n${links}\n  </url>`);
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`;
 }
 
 export function socialMeta() {

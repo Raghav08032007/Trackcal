@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { LOCALES } from "../src/lib/i18n/locales";
 import { PUBLIC_PAGES, absoluteSocialMeta, robotsTxt, siteUrl, sitemapXml } from "../scripts/social-meta";
 
 const html = readFileSync("index.html", "utf8");   // vitest runs from frontend/web
@@ -38,8 +39,23 @@ describe("link-preview tags", () => {
     const routes = readFileSync("src/routes.tsx", "utf8");
     for (const path of PUBLIC_PAGES) expect(routes).toContain(`"${path}": () => import(`);
     const xml = sitemapXml("https://trackcal.example.com");
-    expect(xml.match(/<loc>/g)).toHaveLength(PUBLIC_PAGES.length);
+    expect(xml.match(/<loc>/g)).toHaveLength(PUBLIC_PAGES.length * (LOCALES.length + 1));
     expect(xml).toContain("<loc>https://trackcal.example.com/how-accurate</loc>");
+    expect(xml).toContain("<loc>https://trackcal.example.com/how-accurate?lang=ta</loc>");
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+  });
+
+  it("every version of a page lists all 17 versions, itself included", () => {
+    const xml = sitemapXml("https://trackcal.example.com");
+    const entries = xml.split("<url>").slice(1);
+    for (const entry of entries) {
+      const loc = /<loc>([^<]+)<\/loc>/.exec(entry)![1];
+      const links = [...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
+      expect(links).toHaveLength(LOCALES.length + 1);
+      expect(links.map(([, , href]) => href)).toContain(loc);
+      expect(new Set(links.map(([, lang]) => lang)).size).toBe(LOCALES.length + 1);
+    }
+    expect(xml).toContain('hreflang="x-default" href="https://trackcal.example.com/privacy"/>');
+    expect(xml).toContain('hreflang="ur" href="https://trackcal.example.com/privacy?lang=ur"/>');
   });
 });

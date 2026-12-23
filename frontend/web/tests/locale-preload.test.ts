@@ -18,7 +18,7 @@ const browser = (languages: string[] | undefined, language: string) => {
   vi.spyOn(navigator, "language", "get").mockReturnValue(language);
 };
 
-afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); });
+afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); history.replaceState(null, "", "/"); });
 
 describe("preloading the translation catalog", () => {
   it("uses the same storage key as the app", () => expect(STORAGE_KEY).toBe(LANGUAGE_STORAGE_KEY));
@@ -27,7 +27,7 @@ describe("preloading the translation catalog", () => {
     for (const code of Object.keys(catalogs)) expect(fs.existsSync(`src/lib/i18n/messages/${code}.json`), code).toBe(true);
   });
 
-  const cases: Array<[string, string | null, string[] | undefined, string, string]> = [
+  const cases: Array<[string, string | null, string[] | undefined, string, string, string?]> = [
     ["a language chosen before", "ta", ["en-US"], "en-US", "ta"],
     ["English chosen before, Hindi browser", "en", ["hi-IN"], "hi-IN", "en"],
     ["a browser language with a region", null, ["pt-BR", "en"], "pt-BR", "pt"],
@@ -36,9 +36,15 @@ describe("preloading the translation catalog", () => {
     ["only navigator.language", null, undefined, "bn-IN", "bn"],
     ["a saved value we don't know", "zz", ["te-IN"], "te-IN", "te"],
     ["nothing we speak", null, ["ja", "ko"], "ja", "en"],
+    ["a language in the address", null, ["en-US"], "en-US", "ta", "?lang=ta"],
+    ["English in the address, Hindi browser", null, ["hi-IN"], "hi-IN", "en", "?lang=en"],
+    ["a saved choice before the address", "bn", ["en-US"], "en-US", "bn", "?lang=ta"],
+    ["an address language we don't know", null, ["te-IN"], "te-IN", "te", "?lang=zz"],
+    ["the address among other parameters", null, ["en"], "en", "ar", "?ref=share&lang=ar"],
   ];
-  for (const [name, saved, languages, language, code] of cases) it(`picks what the app picks: ${name}`, () => {
+  for (const [name, saved, languages, language, code, query] of cases) it(`picks what the app picks: ${name}`, () => {
     if (saved) localStorage.setItem(LANGUAGE_STORAGE_KEY, saved);
+    if (query) history.replaceState(null, "", `/${query}`);
     browser(languages, language);
     const expected = detectLocale();
     expect(expected).toBe(code);
@@ -49,5 +55,11 @@ describe("preloading the translation catalog", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
     browser(["id-ID"], "id-ID");
     expect(run()).toEqual([catalogs.id]);
+  });
+
+  it("never saves the address's language", () => {
+    history.replaceState(null, "", "/?lang=ta");
+    expect(detectLocale()).toBe("ta");
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBeNull();
   });
 });

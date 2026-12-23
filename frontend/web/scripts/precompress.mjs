@@ -17,7 +17,7 @@ const brotli = promisify(zlib.brotliCompress);
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const cache = fileURLToPath(new URL("../node_modules/.cache/trackcal-brotli/", import.meta.url));
 // Text and binaries that compress well. Images, fonts and archives are compressed already, so they are skipped.
-const COMPRESSIBLE = /\.(js|mjs|css|html|svg|json|webmanifest|txt|csv|wasm|glb|task)$/;
+const COMPRESSIBLE = /\.(js|mjs|css|html|svg|json|webmanifest|txt|csv|xml|wasm|glb|task)$/;
 const quality = bytes => (bytes <= 2 * 1024 * 1024 ? 11 : bytes <= 20 * 1024 * 1024 ? 10 : 9);
 
 async function* walk(dir) {
