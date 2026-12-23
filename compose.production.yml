@@ -71,8 +71,11 @@ services:
     read_only: true
     tmpfs: ["/tmp:size=16m,mode=1777"]
   web:
-    # Static Vite build served by Caddy (no secrets or environment needed).
-    build: ./frontend/web
+    # Static Vite build served by Caddy (no secrets; only the public domain, at build time).
+    build:
+      context: ./frontend/web
+      args:
+        SITE_URL: https://${APP_DOMAIN:?Set APP_DOMAIN}   # absolute link-preview tags; public, not a secret
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/login"]
       interval: 30s
