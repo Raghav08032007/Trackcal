@@ -31,7 +31,7 @@ export function robotsTxt(value: string | undefined): string {
 }
 
 /** One entry per page and language: the plain address (the default, in the visitor's own language) and ?lang=xx for each of the
- *  16 languages (src/lib/i18n detectLocale). Search engines want every version to list all of them, itself included. */
+ *  17 languages (src/lib/i18n detectLocale). Search engines want every version to list all of them, itself included. */
 export function sitemapXml(origin: string): string {
   const entries = PUBLIC_PAGES.flatMap((path) => {
     const base = `${origin}${path}`;

@@ -7,7 +7,7 @@ statements. The build and release steps are in `mobile/android/README.md`.
 
 **App name** (30 characters max): TrackCal: Food, Fitness, Habits
 
-**Short description** (80 max): Log Indian food in a tap, train with a 3D coach, and build habits in 16 languages.
+**Short description** (80 max): Log Indian food in a tap, train with a 3D coach, build habits in 17 languages.
 
 **Full description** (4,000 max):
 
@@ -30,7 +30,7 @@ SLEEP AND HABITS
 • A water goal with gentle reminders, and a fasting timer that explains each stage
 
 MADE FOR YOU
-• 16 languages, including Hindi, Bengali, Marathi, Telugu, Tamil, Kannada, Malayalam, Gujarati, Punjabi, Urdu and Arabic
+• 17 languages, including Hindi, Bengali, Marathi, Telugu, Tamil, Kannada, Malayalam, Gujarati, Punjabi, Urdu and Arabic
 • A weight-loss medicine companion for GLP-1 users, with a report for your doctor
 • Your data is yours: export or delete it any time
 

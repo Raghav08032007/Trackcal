@@ -18,6 +18,22 @@
 	@fresh not path /assets/* /pose/*
 	header @fresh Cache-Control "no-cache"
 
+	# An address with ?lang=<code> gets that language's copy of the app shell (index.<code>.html, scripts/localized-shells.ts), so
+	# link previews and search engines that don't run scripts see the title and description in that language. Real files keep
+	# being served as they are, and an unknown or English ?lang= gets the usual shell.
+	@translated_home {
+		path /
+		vars_regexp lang {query.lang} ^[a-z]{2}$
+		file /index.{query.lang}.html
+	}
+	@translated_route {
+		not file {path}
+		vars_regexp lang {query.lang} ^[a-z]{2}$
+		file /index.{query.lang}.html
+	}
+	rewrite @translated_home /index.{query.lang}.html
+	rewrite @translated_route /index.{query.lang}.html
+
 	# Client-side routes fall back to the app shell; real files (offline.html, sw.js, pose models) are served as-is.
 	try_files {path} /index.html
 	# Brotli copies made at build time (scripts/precompress.mjs) are sent to browsers that accept them; encode covers the rest.

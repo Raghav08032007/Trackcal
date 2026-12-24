@@ -22,6 +22,10 @@ The server already accepts every wave-1 and wave-2 code (`ui_language` for the i
 - Arabic switches the whole page to right to left; the brand name stays left to right.
 - Only the chosen language's text is downloaded. Changing language redraws the app once.
 - The choice is kept on the device and, when signed in, on the account (a new device signed in to the account starts in it).
+- An address can name the language: `?lang=hi` (a choice already saved on the device still wins). The sitemap lists every public
+  page in all 17 languages. For link previews and search engines that don't run scripts, the build writes a translated copy
+  of the page header per language (`index.hi.html`, `scripts/localized-shells.ts`, using the landing page's texts), and the
+  web server (`frontend/web/Caddyfile`) sends it for `?lang=hi`.
 
 ## Translating a screen
 
