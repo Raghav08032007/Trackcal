@@ -16,6 +16,12 @@ const catalogs = import.meta.glob<{ default: Catalog }>("./messages/*.json");
 let current: LocaleCode = DEFAULT_LOCALE, catalog: Catalog = {}, plural = new Intl.PluralRules(localeOf(DEFAULT_LOCALE).format);
 const listeners = new Set<() => void>();
 
+// Texts that belong to one screen live beside it (lib/i18n/screens/<screen>/<code>.json) and download with that screen, so the
+// shared catalog every page waits for doesn't grow with them. They join the catalog for their language, now and after a switch.
+const screenTexts: Partial<Record<LocaleCode, Catalog>> = {};
+let version = 0;   // changes whenever the texts do (a language switch, or a screen's texts arriving)
+type ScreenFiles = Record<string, () => Promise<{ default: Catalog }>>;
+
 /** The language to start in: the one chosen before on this device, else the address's ?lang= (the per-language pages search engines
  *  list, scripts/social-meta.ts), else the first of the browser's languages we speak. ?lang= is never saved: a link changes no setting. */
 export function detectLocale(): LocaleCode {
@@ -34,7 +40,7 @@ async function load(code: LocaleCode): Promise<Catalog> {
 }
 
 function apply(code: LocaleCode, next: Catalog) {
-  current = code; catalog = next; plural = new Intl.PluralRules(localeOf(code).format);
+  current = code; catalog = { ...screenTexts[code], ...next }; version++; plural = new Intl.PluralRules(localeOf(code).format);
   if (typeof document !== "undefined") { document.documentElement.lang = code; document.documentElement.dir = localeOf(code).dir; }
   listeners.forEach(fn => fn());
 }
@@ -50,6 +56,18 @@ export async function setLocale(code: LocaleCode) {
 }
 
 export const locale = () => current;
+/** For useSyncExternalStore: redraw when the texts change, even if the language didn't. */
+export const textsVersion = () => version;
+
+
+/** Loads a screen's texts for a language (the current one by default); resolves once t() returns them. English needs none. */
+export async function loadScreenTexts(files: ScreenFiles, code: LocaleCode = current) {
+  const file = Object.entries(files).find(([path]) => path.endsWith(`/${code}.json`))?.[1];
+  if (code === "en" || !file) return;
+  const texts = (await file()).default;
+  screenTexts[code] = { ...screenTexts[code], ...texts };
+  if (code === current && Object.keys(texts).some(key => catalog[key] !== texts[key])) apply(code, catalog);
+}
 
 /** Lets the server answer in the chosen language: same-origin /api requests carry it as Accept-Language (unless a caller set
  * one). Installed once at start-up, so the many plain fetch() calls need no change. Also shares identical GETs

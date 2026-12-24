@@ -26,7 +26,7 @@ body:has(.lp) .app-tabbar { display: none; }   /* the app's tabs mean nothing be
 /* Buttons */
 .lp-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .lp-primary, .lp-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border-radius: 999px;
-  font-weight: 800; font-size: 1.05rem; line-height: 1; text-decoration: none; cursor: pointer; transition-property: transform, box-shadow, background-color; transition-duration: 180ms; transition-timing-function: var(--ds-ease, ease-out); }
+  font-weight: 800; font-size: 1.05rem; line-height: 1.25; padding-block: 10px; text-align: center; text-decoration: none; cursor: pointer; transition-property: transform, box-shadow, background-color; transition-duration: 180ms; transition-timing-function: var(--ds-ease, ease-out); }
 .lp-primary { color: #fff; background: linear-gradient(135deg, #0f8f7f, #065f54); box-shadow: 0 1px 0 #ffffff40 inset, 0 12px 24px -12px #065f54cc; border: 0; }
 .lp-primary:hover { box-shadow: 0 1px 0 #ffffff40 inset, 0 18px 30px -12px #065f54e6; transform: translateY(-1px); }
 .lp-secondary { color: var(--lp-brand-ink); background: var(--lp-surface); border: 2px solid color-mix(in srgb, var(--lp-brand) 35%, transparent); }
@@ -42,12 +42,17 @@ body:has(.lp) .app-tabbar { display: none; }   /* the app's tabs mean nothing be
 /* Hero */
 .lp-hero { display: grid; gap: 36px; padding: 20px 0 40px; align-items: center; }
 .lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--ds-indigo-soft, #dff3ef); color: var(--lp-brand-ink); font-weight: 700; font-size: .9rem; }
-.lp .lp-hero h1 { margin-top: 18px; font-size: clamp(2.35rem, 8.5vw, 4.1rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 850; }
+.lp .lp-hero h1 { margin-top: 18px; font-size: var(--lp-head-size, clamp(2.35rem, 8.5vw, 4.1rem)); line-height: var(--lp-head-lh, 1.04); letter-spacing: -.035em; font-weight: 850; }
 .lp .lp-hero h1 span { background: linear-gradient(100deg, #0b8f7f 10%, #16a36a 45%, #e8720c 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lp-lede { margin: 18px 0 26px; font-size: clamp(1.05rem, 2.6vw, 1.2rem); line-height: 1.6; color: var(--lp-muted); max-width: 36em; }
 .lp-assure { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; color: var(--lp-muted); font-weight: 600; font-size: .95rem; }
 .lp-assure li { display: inline-flex; align-items: center; gap: 6px; }
 .lp-assure svg { color: var(--ds-green, #16a36a); }
+
+/* Scripts with marks above and below the letters (Indian scripts, Arabic, Urdu) need more room between lines than Latin. */
+.lp:is(:lang(hi), :lang(bn), :lang(mr), :lang(te), :lang(ta), :lang(kn), :lang(ml), :lang(gu), :lang(pa), :lang(ar), :lang(ur)) {
+  --lp-head-lh: 1.32; --lp-head-size: clamp(2rem, 7vw, 3.4rem); --lp-h2-lh: 1.3;
+}
 
 /* Hero preview: an example day, drawn in CSS */
 .lp-preview { position: relative; justify-self: center; width: min(100%, 380px); padding: 28px 18px 18px; margin-bottom: 40px; }
@@ -96,7 +101,7 @@ html[data-theme="dark"] .lp-marquee li:nth-child(6n+5) { color: #fcd34d; } html[
 /* Sections */
 .lp-section { padding: 56px 0 8px; }
 .lp-kicker { font-weight: 800; color: var(--lp-brand-ink); letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
-.lp .lp-section h2, .lp .lp-final h2 { margin-top: 8px; font-size: clamp(1.75rem, 5.5vw, 2.6rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 850; }
+.lp .lp-section h2, .lp .lp-final h2 { margin-top: 8px; font-size: clamp(1.75rem, 5.5vw, 2.6rem); line-height: var(--lp-h2-lh, 1.1); letter-spacing: -.03em; font-weight: 850; }
 .lp-center { text-align: center; }
 
 .lp-features { display: grid; gap: 16px; margin-top: 26px; }
@@ -136,6 +141,9 @@ html[data-theme="dark"] .lp-marquee li:nth-child(6n+5) { color: #fcd34d; } html[
 .lp-final .lp-primary:focus-visible, .lp-final .lp-secondary:focus-visible { outline-color: #e9fbd9; }
 .lp-final img { position: absolute; width: 84px; height: auto; opacity: .95; display: none; }
 .lp-final-a { inset-inline-start: 28px; bottom: 18px; } .lp-final-b { inset-inline-end: 28px; top: 22px; }
+
+/* Narrow phones: the hero's own "Start free" is just below, so the bar keeps only "Sign in" (long translations would not fit). */
+@media (max-width: 479px) { .lp-bar .lp-small { display: none; } }
 
 /* Wider screens */
 @media (min-width: 640px) {

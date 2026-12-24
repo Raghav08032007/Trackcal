@@ -25,7 +25,7 @@ const destinations=[
 const more=[['/barcode',msg("Barcode lookup")],['/describe',msg("Describe a meal")],['/food-library',msg("Search foods")],['/journal',msg("Device journal")],['/recipes',msg("Recipes")],['/tools',msg("Smart planning tools")],['/routine',msg("Reminders & coaching")],['/progress',msg("Progress & reports")],['/account',msg("Account & data")],['/guide',msg("Guided test drive")]] as const;
 // Signed-out visitors first see what TrackCal is (landing-page.tsx, loaded only for them). "Try it first" opens this guest home and is
 // remembered; a guest who already has meals, targets or workouts on this device goes straight to them.
-const LandingPage=lazy(()=>import('./landing-page').then(m=>({default:m.LandingPage})));
+const LandingPage=lazy(()=>import('./landing-page').then(async m=>{await m.loadLandingTexts().catch(()=>{/* English until it arrives */});return {default:m.LandingPage};}));   // its texts before the first draw
 export const EXPLORE_KEY='trackcal:explore';
 export function exploringAsGuest(){try{if(localStorage.getItem(EXPLORE_KEY)==='1')return true;for(let i=0;i<localStorage.length;i++)if(/^trackcal:(journal|burn|target|wellness):/.test(localStorage.key(i)||''))return true;return false;}catch{return true;}}
 export function HomeDashboard(){const {ready,user}=useAccount();const [exploring,setExploring]=useState(exploringAsGuest);const loading=<main className="account-loading">{t("Opening your workspace…")}</main>;

@@ -3,12 +3,17 @@
 // app's first-screen download is unchanged. Example numbers in the preview are labelled as an example; nothing here claims users,
 // ratings or reviews TrackCal doesn't have.
 import "@/app/landing.css";
-import { t } from "@/lib/i18n";
+import { useEffect, useSyncExternalStore } from "react";
+import { loadScreenTexts, locale, subscribe, t, textsVersion, type LocaleCode } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
 import Link from "@/lib/navigation";
 import { ArrowRight, Camera, Check, Flame, Gauge, HeartHandshake, Leaf, Moon, ShieldCheck, Sparkles } from "lucide-react";
 
 type Props = { onTry: () => void };
+
+// This page's texts in each language (lib/i18n/screens/landing, built by scripts/i18n/screens/landing.py): only visitors download them.
+const TEXTS = import.meta.glob<{ default: Record<string, string> }>("../lib/i18n/screens/landing/*.json");
+export const loadLandingTexts = (code?: LocaleCode) => loadScreenTexts(TEXTS, code);
 
 const FEATURES = [
   { who: "pip", tone: "food", title: "Food that looks like your plate", text: "Snap a photo, scan a barcode or just describe it. Dosa, ramen, feijoada or a home-cooked thali, with estimates you can check and correct." },
@@ -58,6 +63,9 @@ function Preview() {
 }
 
 export function LandingPage({ onTry }: Props) {
+  useSyncExternalStore(subscribe, textsVersion, textsVersion);   // redraw when this page's texts arrive
+  const code = locale();
+  useEffect(() => { loadLandingTexts(code).catch(() => { /* offline: English until the file arrives */ }); }, [code]);   // after a language switch
   const languages = LOCALES.map(l => l.native);
   return <main className="lp">
     <header className="lp-bar">
