@@ -1,5 +1,5 @@
 // What a signed-out visitor sees first at "/": what TrackCal is, in their language, with two ways in: an account, or trying the app
-// as a guest (home-dashboard.tsx remembers that choice). Loaded only for visitors, with its own stylesheet (app/landing.css), so the
+// as a guest (home-gate.tsx remembers that choice). Loaded only for visitors, with its own stylesheet (app/landing.css), so the
 // app's first-screen download is unchanged. Example numbers in the preview are labelled as an example; nothing here claims users,
 // ratings or reviews TrackCal doesn't have.
 import "@/app/landing.css";

@@ -1,5 +1,5 @@
 // Signed-out visitors first see what TrackCal is (components/landing-page.tsx); "Try it first" opens the guest home and is remembered,
-// and a guest who already keeps data on this device goes straight to it (components/home-dashboard.tsx).
+// and a guest who already keeps data on this device goes straight to it (components/home-gate.tsx).
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import { it, expect, vi, afterEach, describe } from "vitest";
 import fs from "node:fs";
@@ -7,7 +7,7 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const account = vi.hoisted(() => ({ ready: true, user: null as null | { id: number } }));
 vi.mock("@/lib/navigation", async importOriginal => ({ ...(await importOriginal<typeof import("@/lib/navigation")>()), usePathname: () => "/", useRouter: () => router }));
 vi.mock("../src/components/account-session", () => ({ useAccount: () => account, useWorkspaceScope: () => "guest", AccountLink: () => null }));
-import { HomeDashboard, EXPLORE_KEY, exploringAsGuest } from "../src/components/home-dashboard";
+import { HomeDashboard, EXPLORE_KEY, exploringAsGuest } from "../src/components/home-gate";
 import { LOCALES } from "../src/lib/i18n/locales";
 import { setLocale } from "../src/lib/i18n";
 
@@ -53,6 +53,14 @@ it("keeps meal ideas shared by link working for visitors", async () => {
   render(<HomeDashboard />);
   await screen.findByRole("heading", { name: "What would help you today?" }, wait);
   expect(router.replace).toHaveBeenCalledWith("/describe?mealIdea=poha");
+});
+
+it("downloads the dashboard only for people who get it: the home page and its gate never import it directly", () => {
+  const sources = ["src/app/page.tsx", "src/components/home-gate.tsx"].map(f => fs.readFileSync(f, "utf8")).join("\n");
+  expect(sources).not.toMatch(/from\s+["'](?:@\/components|\.)\/home-dashboard["']/);
+  expect(sources).not.toMatch(/from\s+["'](?:@\/components|\.)\/landing-page["']/);
+  expect(sources).toContain('import("./home-dashboard")');
+  expect(sources).toContain('import("./landing-page")');
 });
 
 describe("the landing page in other languages", () => {

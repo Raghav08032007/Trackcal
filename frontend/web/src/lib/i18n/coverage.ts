@@ -16,6 +16,7 @@ export const TRANSLATED_FILES = [
   "src/components/auth-form.tsx",
   "src/components/account-recovery.tsx",
   "src/components/home-dashboard.tsx",
+  "src/components/home-gate.tsx",
   "src/components/coach-card.tsx",
   "src/components/today-tasks.tsx",
   "src/components/recovery-checkin.tsx",
@@ -343,7 +344,7 @@ export const WAVE_1 = ["hi", "bn", "mr", "te", "ta", "es", "pt", "id", "ar"] as 
 export const CORE_PHASES = [
   [ // 1: navigation, sign-in, Today, quick add, search
     "src/lib/sections.ts", "src/components/app-navigation.tsx", "src/components/section-hub.tsx", "src/components/language-picker.tsx",
-    "src/app/root-layout.tsx", "src/components/auth-form.tsx", "src/components/account-session.tsx", "src/components/home-dashboard.tsx",
+    "src/app/root-layout.tsx", "src/components/auth-form.tsx", "src/components/account-session.tsx", "src/components/home-dashboard.tsx", "src/components/home-gate.tsx",
     "src/components/coach-card.tsx", "src/components/quick-add.tsx", "src/components/command-search.tsx", "src/components/held-notice.tsx",
     "src/components/today-tasks.tsx", "src/components/day-card.tsx", "src/components/daily-progress-hub.tsx", "src/components/recovery-checkin.tsx",
     "src/components/retest-reminder.tsx", "src/components/first-steps.tsx", "src/components/photos.tsx", "src/components/quick-log.tsx",

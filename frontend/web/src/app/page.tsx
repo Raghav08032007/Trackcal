@@ -1,2 +1,2 @@
-import {HomeDashboard} from "@/components/home-dashboard";
+import {HomeDashboard} from "@/components/home-gate";
 export default function Home(){return <HomeDashboard/>;}
