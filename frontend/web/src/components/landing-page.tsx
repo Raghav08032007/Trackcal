@@ -20,7 +20,7 @@ const FEATURES = [
   { who: "rio", tone: "move", title: "A coach that counts with you", text: "Point your camera and TrackCal counts your reps and checks your form, with a 3D coach to follow. Counting happens on your device." },
   { who: "luna", tone: "sleep", title: "Sleep and recovery", text: "Note how you slept and how you feel, and get gentle advice on when to push and when to rest." },
   { who: "sage", tone: "calm", title: "Habits that stick", text: "Small daily steps and reminders at your pace. No perfect days required." },
-  { who: "nova", tone: "play", title: "Rewards that keep you going", text: "Earn XP, level up your character and unlock new companions as you show up." },
+  { who: "nova", tone: "play", title: "Rewards that keep you going", text: "Make a 3D character from one photo of you, earn XP as you show up and unlock new outfits and companions." },
   { who: "milo", tone: "people", title: "Never on your own", text: "Join clubs, events and friendly challenges with people like you." },
 ] as const;
 
