@@ -1,46 +1,52 @@
-# Handoff: where the work stands (19 November 2026)
+# Handoff: where the work stands (25 December 2026)
 
 Read this first in a new session, then `docs/LANGUAGES.md`, `docs/RELEASE_CHECKLIST.md` and `docs/GO_LIVE_KEYS.md`.
 
-## Done and committed (local git only, nothing pushed)
+## State
 
-- Product phases 1–10 and D–I (food, Move and camera workouts, Play and social, Me, billing, push, email, release prep).
-- Languages, steps 1–7: the whole web app in hi, bn, mr, te, ta, es, pt (Brazil), id and ar (right to left), 4,505
-  texts each, plus tab titles and the offline journal.
+- All 24 phases in `docs/PHASE_PLAN.md` are built. The branch `bakeoff/version-b` is pushed to GitHub as `main`.
+- 17 languages (English plus hi, bn, mr, te, ta, kn, ml, gu, pa, es, pt, id, fr, de, ar, ur), web app and server messages.
+  Every translation is a draft until a native speaker has reviewed it.
+- GitHub CI ("Verify TrackCal") still fails at two checks, both waiting on uncommitted work: the first-screen stylesheet
+  is 113 kB against an 80 kB budget (a stylesheet split is in progress), and one free-account history test needs the
+  owner's change in `backend/routers/workout_history.py`.
 
-## Done: step 8, the server's messages in the person's language
+## Recent (December 2026)
 
-Everything the server sends (tasks, Health Score, plans, meal ideas, blood report, recovery, about 380 error messages,
-emails and push notifications) is translated: 1,005 texts per language. How it works and what stays English:
-`docs/LANGUAGES.md`, "Server messages". Add a new server text with `tr("...")` (or `msg()` in a data table), add its row to a
-table in `backend/i18n/tables/`, then run `backend/.venv/Scripts/python backend/i18n/build.py`; `backend/tests/test_i18n.py`
-fails until every language has it.
-
-Backend tests: about 40 fail until `alembic upgrade head` adds migrations 0026-0029 (segments, challenge flag review, accuracy samples, coach clients) to the database the tests use, and a few
-need a writable temp folder on Windows (`pytest --basetemp=<folder>`). One meal-summary test fails between midnight and
-05:30 India time (UTC and local days differ).
-
-## Next
-
-See README "What's next": owner tasks (keys, host, policies, under-18 rule, reviews), features still to build (event
-reports, moderation screen, ...) and real-device checks.
+- Signed-out visitors see a landing page at "/" (`src/components/landing-page.tsx`), in all 17 languages from its own
+  text files. `src/components/home-gate.tsx` decides who gets it, so visitors never download the dashboard; the early
+  script `scripts/locale-preload.ts` starts the landing page's files for first-time visitors.
+- Link previews and search engines: `?lang=xx` addresses get a translated copy of the page header
+  (`scripts/localized-shells.ts`, served by `frontend/web/Caddyfile`); the sitemap lists every public page per language.
+- Per-screen text files: a screen whose texts can't go in the shared catalog keeps them in
+  `src/lib/i18n/screens/<screen>/<code>.json`, written by `scripts/i18n/screens/<screen>.py` and loaded with
+  `loadScreenTexts()`. Used by the landing page and the character studio.
+- "Make the coach from my photo" (`src/lib/photo-look.ts`): skin and hair from the face and, in a photo from head to toe,
+  top, bottoms and shoes. Read on the device and discarded.
+- Fixed: the security policy blocked the 3D coach's textures in production, so its face rendered white
+  (`connect-src` now allows `blob:`). Still to do: skin on the textured model looks lighter than the chosen swatch; the
+  adjustment is in `src/components/avatar-3d.tsx` (`multiplyScalar` in `applyLook`).
+- A sweep of all 91 pages against the production build (guest and signed in, every feature on) found no policy, script
+  or request errors.
 
 ## House rules
 
 - Secrets stay only in the git-ignored `backend/.env`. Never print, commit or put them in `VITE_` variables.
-- Push to GitHub only when the owner asks. Use the test database `trackcal_phase3_test` for checks and delete test accounts afterwards.
-- Leave these pre-existing uncommitted files alone: `backend/routers/workout_history.py`, `docs/bench/*`, `docs/p*.png`,
-  `docs/phase*`.
-- Explain each phase before doing it, and report scores out of 100 per area.
+- Push to GitHub only when the owner asks. Use the test database `trackcal_phase3_test` for checks.
+- Two Claude sessions may work in this folder at once: commit with explicit paths (`git commit -- <files>`), never
+  `git add -u`, and leave files you didn't change alone. Also leave these alone: `backend/routers/workout_history.py`,
+  `docs/bench/*`, `docs/p*.png`, `docs/phase*`, `frontend/web/AGENTS.md`.
+- Check work on a clean copy of the branch (a separate worktree): the shared folder holds other uncommitted edits.
+- Report scores out of 100 per area.
 
 ## Only the owner can do
 
-Run `alembic upgrade head`; add the SMTP and Razorpay (Test Mode first) keys; decide GST, terms of sale and a refund policy;
-set up a host, a domain and the every-minute scheduler; decide the under-18 rules for the feed; get native and legal review
+Commit or finish the stylesheet split and the history-limit change (CI goes green); run `alembic upgrade head` and
+`seed_standard_recipes.py`; add the SMTP and Razorpay keys; set `APP_DOMAIN` when deploying (link previews and the
+sitemap need it); schedule backups; set real prices; decide GST, terms of sale and refunds; get native and legal review
 of the translations.
 
 ## Repository
 
 One git repository since 17 November 2026: `frontend/web` used to be a separate repo inside this one, and its history is
-now merged in (its older commits show paths without the `frontend/web/` prefix). GitHub: a private repository; the branch
-`bakeoff/version-b` is pushed as `main`.
+now merged in (its older commits show paths without the `frontend/web/` prefix). GitHub: a private repository.
