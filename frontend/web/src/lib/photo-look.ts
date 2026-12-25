@@ -1,10 +1,18 @@
-/* "Make my character from a photo", entirely on this device: the same pose model the camera uses finds the face in the
- * photo, a few pixels are read from the cheeks and above the forehead, and the nearest skin and hair swatches are chosen.
- * The photo is never uploaded or kept: the image and the model are released as soon as the two colours are picked. */
+/* "Make my character from a photo", entirely on this device: the same pose model the camera uses finds the face and body in
+ * the photo, a few patches of pixels are read (cheeks, above the forehead, chest, thighs, shoes), and the nearest swatches are
+ * chosen. A full-length photo gives clothes too; a selfie gives skin and hair. The photo is never uploaded or kept: the image
+ * and the model are released as soon as the colours are picked. */
 import {HAIR,SKIN,nearest} from './avatar-look';
 
 type Pt={x:number;y:number;visibility?:number};
-export type PhotoLook={skin:string;hair:string|null};
+type Rgb=[number,number,number];
+type Pixels={width:number;height:number;data:ArrayLike<number>};
+export type Part='skin'|'hair'|'top'|'shorts'|'shoes';
+export type PhotoLook={skin:string|null;hair:string|null;top:string|null;shorts:string|null;shoes:string|null;
+ /** Clothes whose closest colour unlocks at a later level, so a near one you have was used instead. */
+ later:Part[]};
+/** Outfit colours: all of them, and the ones this person has unlocked (the photo only picks from those). */
+export type Palette={all:string[];open:string[]};
 
 async function landmarks(bitmap:ImageBitmap,width:number,height:number):Promise<Pt[]|null>{
  const worker=new Worker('/pose-worker.js');
@@ -21,15 +29,91 @@ async function landmarks(bitmap:ImageBitmap,width:number,height:number):Promise<
  }finally{worker.terminate();}
 }
 
-/** The middle colour of a small patch, so a shadow or a highlight doesn't decide it. */
-function patch(img:ImageData,cx:number,cy:number,r:number):[number,number,number]|null{
- const px:[number,number,number][]=[];
+function pixels(img:Pixels,cx:number,cy:number,r:number):Rgb[]{
+ const px:Rgb[]=[];
  for(let y=Math.round(cy-r);y<=cy+r;y++)for(let x=Math.round(cx-r);x<=cx+r;x++){if(x<0||y<0||x>=img.width||y>=img.height)continue;const i=(y*img.width+x)*4;px.push([img.data[i],img.data[i+1],img.data[i+2]]);}
- if(px.length<5)return null;
+ return px;
+}
+
+/** The middle colour of a small patch, so a shadow or a highlight doesn't decide it. */
+function patch(img:Pixels,cx:number,cy:number,r:number):Rgb|null{
+ const px=pixels(img,cx,cy,r);if(px.length<5)return null;
  px.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));return px[Math.floor(px.length/2)];
 }
 
-export async function lookFromPhoto(file:Blob):Promise<PhotoLook|null>{
+/** The colour most of these pixels share (in coarse buckets), averaged within that bucket: a striped or printed shirt gives
+ *  its main colour, not a muddy mix of the stripes. Null when there is too little to go on. */
+export function dominant(px:Rgb[]):Rgb|null{
+ if(px.length<12)return null;
+ const buckets=new Map<number,{n:number;sum:Rgb}>();
+ for(const [r,g,b] of px){const key=(r>>5)<<6|(g>>5)<<3|(b>>5),cell=buckets.get(key)??{n:0,sum:[0,0,0]};cell.n++;cell.sum[0]+=r;cell.sum[1]+=g;cell.sum[2]+=b;buckets.set(key,cell);}
+ let best={n:0,sum:[0,0,0] as Rgb};for(const cell of buckets.values())if(cell.n>best.n)best=cell;
+ return best.sum.map(v=>Math.round(v/best.n)) as Rgb;
+}
+
+/** The nearest unlocked colour, and whether a closer one exists among those still locked. */
+function cloth(rgb:Rgb|null,palette:Palette):{color:string|null;later:boolean}{
+ if(!rgb)return {color:null,later:false};
+ const color=nearest(rgb,palette.open.length?palette.open:palette.all);
+ return {color,later:nearest(rgb,palette.all)!==color};
+}
+
+/** Reads the colours from a photo's pixels and the pose model's 33 landmarks (normalised 0-1). Each part needs its own
+ *  landmarks to be clearly seen, so a selfie never guesses at shoes and a photo from behind never guesses at a face. */
+export function readLook(img:Pixels,p:Pt[],palette:Palette):PhotoLook|null{
+ if(p.length<11)return null;
+ const {width,height}=img,at=(i:number)=>({x:p[i].x*width,y:p[i].y*height}),seen=(...ids:number[])=>ids.every(i=>p[i]&&(p[i].visibility??1)>.5);
+ const look:PhotoLook={skin:null,hair:null,top:null,shorts:null,shoes:null,later:[]};
+ const face=seen(0,2,5);
+ let skinRgb:Rgb|null=null;
+ if(face){
+  const nose=at(0),eyeL=at(2),eyeR=at(5),eyes={x:(eyeL.x+eyeR.x)/2,y:(eyeL.y+eyeR.y)/2};
+  const span=Math.hypot(eyeL.x-eyeR.x,eyeL.y-eyeR.y)||10,r=Math.max(2,span*.12);
+  // Cheeks: a little way from the nose towards each ear, just below the eyes.
+  const cheeks=[7,8].filter(e=>p[e]).map(e=>{const ear=at(e),c={x:nose.x+(ear.x-nose.x)*.4,y:nose.y+(ear.y-nose.y)*.4+span*.1};return patch(img,c.x,c.y,r);}).filter(Boolean) as Rgb[];
+  const mouth=p[9]&&p[10]?{x:(at(9).x+at(10).x)/2,y:(at(9).y+at(10).y)/2}:{x:nose.x,y:nose.y+span*.6};
+  // Up from the eyes by k times the eyes-to-mouth distance: the forehead around k=.45, hair from about k=.7 to 2.
+  const above=(k:number,radius:number)=>patch(img,eyes.x+(eyes.x-mouth.x)*k,eyes.y+(eyes.y-mouth.y)*k,radius);
+  const far=(a:Rgb,b:Rgb)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  if(cheeks.length){
+   const mean=(list:Rgb[])=>list.reduce((a,c)=>[a[0]+c[0]/list.length,a[1]+c[1]/list.length,a[2]+c[2]/list.length],[0,0,0]) as Rgb;
+   // The forehead joins the cheeks when it is skin too (dark hair or a cap is much further away), so shade from glasses or a beard
+   // on the cheeks weighs less.
+   const forehead=above(.45,r);skinRgb=mean(forehead&&far(forehead,mean(cheeks))<90?[...cheeks,forehead]:cheeks);
+   look.skin=nearest(skinRgb,SKIN);
+   // Hair: the first few patches above the forehead that aren't skin. Only the nearest ones count, because further up a small
+   // head in a full-length photo soon gives way to the wall behind it.
+   const hair:Rgb[]=[];
+   for(let k=.7;k<=2.05&&hair.length<3;k+=.1){const c=above(k,r*1.2);if(c&&far(c,skinRgb)>45)hair.push(c);}
+   if(hair.length===3){hair.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));look.hair=nearest(hair[1],HAIR);}
+  }
+ }
+ if(p.length>=33&&seen(11,12)){
+  const sL=at(11),sR=at(12),width2=Math.hypot(sL.x-sR.x,sL.y-sR.y)||20,r=Math.max(1,width2*.03);
+  // A hip the model can't see (cropped photo) is placed where it usually is: about 1.3 shoulder widths below.
+  const hip=(h:number,s:{x:number;y:number})=>seen(h)?at(h):{x:s.x,y:s.y+width2*1.3};
+  const hL=hip(23,sL),hR=hip(24,sR);
+  // Top: a grid over the middle of the chest and belly, away from the arms at the sides.
+  const top:Rgb[]=[];
+  for(let v=.2;v<=.66;v+=.115)for(let u=.28;u<=.73;u+=.112){const a={x:sL.x+(sR.x-sL.x)*u,y:sL.y+(sR.y-sL.y)*u},b={x:hL.x+(hR.x-hL.x)*u,y:hL.y+(hR.y-hL.y)*u};top.push(...pixels(img,a.x+(b.x-a.x)*v,a.y+(b.y-a.y)*v,r));}
+  const t=cloth(dominant(top),palette);look.top=t.color;if(t.later)look.later.push('top');
+  // Shorts or trousers: down the middle of each thigh.
+  if(seen(23,24,25,26)){
+   const legs:Rgb[]=[];
+   for(const [h,k] of [[23,25],[24,26]]){const a=at(h),b=at(k);for(let s=.25;s<=.7;s+=.09)legs.push(...pixels(img,a.x+(b.x-a.x)*s,a.y+(b.y-a.y)*s,r));}
+   const s=cloth(dominant(legs),palette);look.shorts=s.color;if(s.later)look.later.push('shorts');
+  }
+  // Shoes: along each foot, from heel to toes.
+  if(seen(29,31)||seen(30,32)){
+   const feet:Rgb[]=[];
+   for(const [h,f] of [[29,31],[30,32]]){if(!seen(h,f))continue;const a=at(h),b=at(f);for(let s=.25;s<=.75;s+=.125)feet.push(...pixels(img,a.x+(b.x-a.x)*s,a.y+(b.y-a.y)*s,Math.max(1,r*.8)));}
+   const f=cloth(dominant(feet),palette);look.shoes=f.color;if(f.later)look.later.push('shoes');
+  }
+ }
+ return look.skin||look.top?look:null;
+}
+
+export async function lookFromPhoto(file:Blob,palette:Palette):Promise<PhotoLook|null>{
  const source=await createImageBitmap(file),scale=Math.min(1,640/Math.max(source.width,source.height));
  const width=Math.round(source.width*scale),height=Math.round(source.height*scale);
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
@@ -38,19 +122,6 @@ export async function lookFromPhoto(file:Blob):Promise<PhotoLook|null>{
   if(!ctx)return null;
   ctx.drawImage(source,0,0,width,height);
   const p=await landmarks(await createImageBitmap(canvas),width,height);if(!p||p.length<11)return null;
-  const at=(i:number)=>({x:p[i].x*width,y:p[i].y*height}),seen=(i:number)=>(p[i].visibility??1)>.5;
-  if(![0,2,5].every(seen))return null;   // no face clear enough: say so, rather than guess
-  const img=ctx.getImageData(0,0,width,height),nose=at(0),eyeL=at(2),eyeR=at(5),eyes={x:(eyeL.x+eyeR.x)/2,y:(eyeL.y+eyeR.y)/2};
-  const span=Math.hypot(eyeL.x-eyeR.x,eyeL.y-eyeR.y)||10,r=Math.max(2,span*.12);
-  // Cheeks: a little way from the nose towards each ear, just below the eyes.
-  const cheeks=[7,8].map(e=>{const ear=at(e),c={x:nose.x+(ear.x-nose.x)*.4,y:nose.y+(ear.y-nose.y)*.4+span*.1};return patch(img,c.x,c.y,r);}).filter(Boolean) as [number,number,number][];
-  if(!cheeks.length)return null;
-  const skinRgb=cheeks.map(c=>c).reduce((a,c)=>[a[0]+c[0]/cheeks.length,a[1]+c[1]/cheeks.length,a[2]+c[2]/cheeks.length],[0,0,0]) as [number,number,number];
-  // Hair: above the forehead, as far above the eyes as the mouth is below them, and a bit more.
-  const mouth=p[9]&&p[10]?{x:(at(9).x+at(10).x)/2,y:(at(9).y+at(10).y)/2}:{x:nose.x,y:nose.y+span*.6};
-  const hairRgb=patch(img,eyes.x+(eyes.x-mouth.x)*2.1,eyes.y+(eyes.y-mouth.y)*2.1,r*1.4);
-  const skin=nearest(skinRgb,SKIN);
-  const differs=hairRgb&&Math.hypot(hairRgb[0]-skinRgb[0],hairRgb[1]-skinRgb[1],hairRgb[2]-skinRgb[2])>45;
-  return {skin,hair:differs?nearest(hairRgb!,HAIR):null};
+  return readLook(ctx.getImageData(0,0,width,height),p,palette);
  }finally{source.close();ctx?.clearRect(0,0,width,height);canvas.width=0;}
 }

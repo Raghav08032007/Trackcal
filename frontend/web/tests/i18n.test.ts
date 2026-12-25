@@ -9,7 +9,11 @@ import { LOCALES } from "@/lib/i18n/locales";
 import { EN_PLURALS } from "@/lib/i18n/en-plurals";
 import { detectLocale, locale, number, setCatalogForTests, setLocale, t } from "@/lib/i18n";
 
-const catalog = (code: string) => JSON.parse(fs.readFileSync(`src/lib/i18n/messages/${code}.json`, "utf8")) as Record<string, string | Record<string, string>>;
+// A screen's own text files (src/lib/i18n/screens/<screen>/<code>.json, loaded by that screen with loadScreenTexts) count too: at run
+// time they join the catalog the same way. scripts/i18n/screens/*.py check that each file's texts are the ones its screen shows.
+const screenTexts = (code: string) => Object.assign({}, ...fs.readdirSync("src/lib/i18n/screens").map(dir => `src/lib/i18n/screens/${dir}/${code}.json`)
+  .filter(file => fs.existsSync(file)).map(file => JSON.parse(fs.readFileSync(file, "utf8")))) as Record<string, string>;
+const catalog = (code: string) => ({ ...screenTexts(code), ...JSON.parse(fs.readFileSync(`src/lib/i18n/messages/${code}.json`, "utf8")) }) as Record<string, string | Record<string, string>>;
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 const keys = [...new Set([...TRANSLATED_FILES.flatMap(f => keysOf(f, fs.readFileSync(f, "utf8"))), ...RUNTIME_KEYS])];
 

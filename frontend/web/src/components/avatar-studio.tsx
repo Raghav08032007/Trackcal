@@ -1,13 +1,19 @@
 'use client';
-/* Your character: dress the 3D coach your way, or start from a photo of yourself (read on this device, never kept).
+/* Your character: dress the 3D coach your way, or make it from a photo of yourself (read on this device, never kept): skin and
+ * hair from your face, and from a photo from head to toe your top, shorts or trousers and shoes too.
  * Outfit colours and accessories unlock as you train: a new level every 4 active days. Optionally the exercise demos
  * show your character instead of the coach. */
-import { t, msg } from "@/lib/i18n";
-import {lazy,Suspense,useCallback,useRef,useState} from 'react';
+import { t, msg, locale, loadScreenTexts, subscribe, textsVersion } from "@/lib/i18n";
+import { localeOf } from "@/lib/i18n/locales";
+import {lazy,Suspense,useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {Lock,Sparkles,Camera,RotateCcw} from 'lucide-react';
 import {ACCESSORIES,DEFAULT_LOOK,HAIR,OUTFIT,SKIN,avatarLevel,clearLook,saveLook,saveSnapshot,unlocked,useAvatarLook,useProfileCoach,type AvatarLook} from '@/lib/avatar-look';
 import {MOVES} from '@/lib/pose/exercise-motions';
 import {useActiveDays} from '@/lib/workouts';
+
+// This screen's newer texts in each language (lib/i18n/screens/character, built by scripts/i18n/screens/character.py).
+const TEXTS=import.meta.glob<{default:Record<string,string>}>("../lib/i18n/screens/character/*.json");
+const PART_LABEL={skin:msg("Skin"),hair:msg("Hair"),top:msg("Top"),shorts:msg("Shorts"),shoes:msg("Shoes")} as const;
 
 const Avatar3D=lazy(()=>import('./avatar-3d').then(module=>({default:module.Avatar3D})));
 const PREVIEW=[['squat',"Squat"],['jack',"Jumping jack"],['curl',"Curl"]] as const;
@@ -24,6 +30,8 @@ function Swatches({label,colors,value,level,onPick}:{label:string;colors:{color:
 }
 
 export function AvatarStudio(){
+ useSyncExternalStore(subscribe,textsVersion,textsVersion);const code=locale();
+ useEffect(()=>{loadScreenTexts(TEXTS,code).catch(()=>{/* offline: English until the file arrives */});},[code]);
  const saved=useAvatarLook(),profileModel=useProfileCoach(),look=saved??{...DEFAULT_LOOK,model:profileModel},days=useActiveDays(),{level,next}=avatarLevel(days.length);
  const [step,setStep]=useState<Step>('you'),[move,setMove]=useState<(typeof PREVIEW)[number][0]>('squat'),[failed,setFailed]=useState(false),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
  const file=useRef<HTMLInputElement>(null);
@@ -34,9 +42,14 @@ export function AvatarStudio(){
 
  async function fromPhoto(blob:File){
   setBusy(true);setStatus(t("Looking at your photo on this device…"));
-  try{const {lookFromPhoto}=await import('@/lib/photo-look');const found=await lookFromPhoto(blob);
-   if(!found)setStatus(t("I couldn't find a face clearly. Try a well-lit photo facing the camera, or pick the colours yourself."));
-   else{set({skin:found.skin,...(found.hair?{hair:found.hair}:{})});setStatus(found.hair?t("Done: skin and hair picked from your photo. The photo was not kept."):t("Done: skin tone picked from your photo. Choose your hair colour below. The photo was not kept."));}}
+  try{const {lookFromPhoto}=await import('@/lib/photo-look');
+   const found=await lookFromPhoto(blob,{all:OUTFIT.map(o=>o.color),open:OUTFIT.filter(o=>unlocked(level,o.level)).map(o=>o.color)});
+   if(!found)setStatus(t("I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself."));
+   else{
+    const parts=(['skin','hair','top','shorts','shoes'] as const).filter(part=>found[part]);
+    set(Object.fromEntries(parts.map(part=>[part,found[part]])) as Partial<AvatarLook>);
+    const list=new Intl.ListFormat(localeOf(code).format,{type:'conjunction'}).format(parts.map(part=>t(PART_LABEL[part])));
+    setStatus(t("Picked from your photo: {parts}. The photo was not kept.",{parts:list})+(found.later.length?' '+t("Some clothes use the nearest colour you have unlocked; closer ones unlock as you train."):''));}}
   catch(error){console.warn("photo look:",error instanceof Error?error.message:error);setStatus(t("That photo couldn't be read. Try a JPG or PNG, or pick the colours yourself."));}
   finally{setBusy(false);if(file.current)file.current.value='';}
  }
@@ -62,7 +75,7 @@ export function AvatarStudio(){
      <div className="studio-photo">
       <button type="button" className="account-primary" disabled={busy} onClick={()=>file.current?.click()}><Camera size={18} aria-hidden="true"/> {t("Start from a photo of me")}</button>
       <input ref={file} type="file" accept="image/*" capture="user" hidden onChange={e=>{const f=e.target.files?.[0];if(f)void fromPhoto(f);}}/>
-      <small>{t("Your photo is read on this device to pick a skin tone and hair colour, then discarded. It is never uploaded or saved.")}</small>
+      <small>{t("Read on this device, then discarded: never uploaded or saved. A photo from head to toe gives your clothes too.")}</small>
       {status&&<p role="status">{status}</p>}
      </div>
      <fieldset className="studio-body"><legend>{t("Body")}</legend><div role="radiogroup" aria-label={t("Body")}>

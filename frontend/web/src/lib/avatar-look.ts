@@ -11,9 +11,11 @@ export type AvatarLook={model:'f'|'m';skin:string;hair:string;top:string;shorts:
 export const SKIN=['#efc6a8','#e4b08c','#e0a982','#c98e66','#b0744e','#8d5a3b','#6b4129','#4a2c1c'];
 export const HAIR=['#1b1512','#3b2418','#5e3a22','#8a5a33','#b8864e','#d9b77a','#a33a2a','#9a9a9a','#e8e3da'];
 type Swatch={color:string;level:number;name:string};
-/** Outfit colours: the basics at once, brighter sets as you level up, gold for the most consistent. */
+/** Outfit colours: the basics at once (with the everyday colours clothes really come in, so a photo of you finds yours),
+ *  brighter sets as you level up, gold for the most consistent. */
 export const OUTFIT:Swatch[]=[
  {color:'#3a1ed8',level:1,name:msg("Violet")},{color:'#111827',level:1,name:msg("Black")},{color:'#f4f4f5',level:1,name:msg("White")},{color:'#2563eb',level:1,name:msg("Blue")},
+ {color:'#1f2f5c',level:1,name:msg("Navy")},{color:'#6b7280',level:1,name:msg("Grey")},{color:'#d6c6a5',level:1,name:msg("Beige")},{color:'#6b4423',level:1,name:msg("Brown")},{color:'#7a1f2b',level:1,name:msg("Maroon")},
  {color:'#dc2626',level:2,name:msg("Red")},{color:'#16a34a',level:2,name:msg("Green")},{color:'#0d9488',level:3,name:msg("Teal")},{color:'#db2777',level:3,name:msg("Pink")},
  {color:'#f97316',level:4,name:msg("Orange")},{color:'#a3e635',level:5,name:msg("Lime")},{color:'#22d3ee',level:6,name:msg("Ice blue")},{color:'#d4a017',level:8,name:msg("Gold")}];
 export const ACCESSORIES:{id:Accessory;level:number;name:string}[]=[{id:'none',level:1,name:msg("None")},{id:'headband',level:2,name:msg("Headband")},
