@@ -16,7 +16,8 @@ export function exploringAsGuest() {
 }
 
 /** Someone who has used TrackCal on this device before (anything saved besides a language or theme choice) most likely gets the
- *  dashboard, so it starts downloading at once, together with the sign-in check, rather than after it. */
+ *  dashboard, so it starts downloading at once, together with the sign-in check, rather than after it. The early script in
+ *  index.html (scripts/locale-preload.ts, FIRST_VISIT_KEYS) uses the same rule to start the landing page's files for everyone else. */
 function returning() {
   try {
     for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i) || ""; if (key.startsWith("trackcal:") && !/^trackcal:(locale|appearance|theme)$/.test(key)) return true; }
