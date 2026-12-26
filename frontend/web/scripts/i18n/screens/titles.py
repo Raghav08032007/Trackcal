@@ -7,12 +7,17 @@ writes src/lib/i18n/screens/titles/<code>.json for each language below. src/rout
 with loadScreenTexts() when a page sets its tab title. It stops if a title in the pages (their `metadata`) or src/routes.tsx is
 missing from both the shared catalog and this table, a row here is no longer used, a row is already in that language's shared
 catalog (then delete it here), or a row has the wrong number of languages. Rows are the part after "TrackCal — " unless the
-title is written out in full. Drafts, waiting for a native speaker's review (docs/LANGUAGES.md)."""
+title is written out in full. Titles made of a text the landing page already translates (FROM_LANDING) are taken from
+its files (src/lib/i18n/screens/landing), in every language. Drafts, waiting for a native speaker's review (docs/LANGUAGES.md)."""
 import json
 import re
 from pathlib import Path
 
 LANGS = ['kn', 'ml', 'gu', 'pa', 'fr', 'de', 'ur']
+ALL = ['hi', 'bn', 'mr', 'te', 'ta', 'kn', 'ml', 'gu', 'pa', 'es', 'pt', 'id', 'fr', 'de', 'ar', 'ur']
+
+# The tab title of pages without their own (src/routes.tsx), the same words as the page header (index.html).
+FROM_LANDING = {"TrackCal — Food · Movement · Sleep · Habits": "Food · Movement · Sleep · Habits"}
 
 T = {
     "TrackCal Play — Quests, Move Games & Label Detective": [
@@ -31,10 +36,6 @@ T = {
     "TrackCal — Describe": ['ವಿವರಿಸಿ', 'വിവരിക്കുക', 'વર્ણન કરો', 'ਵਰਣਨ ਕਰੋ', 'Décrire', 'Beschreiben', 'بیان کریں'],
     "TrackCal — Design system": ['ವಿನ್ಯಾಸ ವ್ಯವಸ್ಥೆ', 'ഡിസൈൻ സിസ്റ്റം', 'ડિઝાઇન સિસ્ટમ', 'ਡਿਜ਼ਾਈਨ ਸਿਸਟਮ', 'Système de design', 'Designsystem', 'ڈیزائن سسٹم'],
     "TrackCal — Fasting": ['ಉಪವಾಸ', 'ഉപവാസം', 'ઉપવાસ', 'ਵਰਤ', 'Jeûne', 'Fasten', 'روزہ'],
-    "TrackCal — Food & Nutrition Journal": [
-        'ಆಹಾರ ಮತ್ತು ಪೋಷಣೆ ದಿನಚರಿ', 'ഭക്ഷണ, പോഷകാഹാര ഡയറി', 'ખોરાક અને પોષણ ડાયરી', 'ਭੋਜਨ ਅਤੇ ਪੋਸ਼ਣ ਡਾਇਰੀ',
-        'Journal alimentaire et nutritionnel', 'Ernährungstagebuch', 'کھانے اور غذائیت کی ڈائری',
-    ],
     "TrackCal — Food Library": ['ಆಹಾರ ಗ್ರಂಥಾಲಯ', 'ഭക്ഷണ ലൈബ്രറി', 'ખોરાક લાઇબ્રેરી', 'ਭੋਜਨ ਲਾਇਬ੍ਰੇਰੀ', "Bibliothèque d'aliments", 'Lebensmittel-Bibliothek', 'کھانوں کی لائبریری'],
     # Held exercises (planks and the like), not held-back posts.
     "TrackCal — Holds": ['ಹೋಲ್ಡ್\u200cಗಳು', 'ഹോൾഡുകൾ', 'હોલ્ડ', 'ਹੋਲਡ', 'Gainage', 'Halteübungen', 'ہولڈ ورزشیں'],
@@ -75,6 +76,7 @@ T = {
 WEB = Path(__file__).resolve().parents[3]
 OUT = WEB / 'src/lib/i18n/screens/titles'
 SHARED = WEB / 'src/lib/i18n/messages'
+LANDING = WEB / 'src/lib/i18n/screens/landing'
 TITLE = re.compile(r'(?:title:\s*(?:msg\()?|\b(?:t|msg)\()"(TrackCal(?: Play)? — [^"]*)"')
 
 
@@ -89,21 +91,24 @@ def full(key, value):
 
 def main():
     used = titles()
-    assert not set(T) - used, f'not used any more: {sorted(set(T) - used)}'
-    for i, code in enumerate(LANGS):
+    ours = set(T) | set(FROM_LANDING)
+    assert not ours - used, f'not used any more: {sorted(ours - used)}'
+    for code in ALL:
         shared = json.loads((SHARED / f'{code}.json').read_text(encoding='utf-8'))
-        missing = used - set(shared)
-        assert missing <= set(T), f'{code}: not translated: {sorted(missing - set(T))}'
-        assert not set(T) - missing, f'{code}: already in the shared catalog, delete here: {sorted(set(T) - missing)}'
+        missing, here = used - set(shared), set(FROM_LANDING) | (set(T) if code in LANGS else set())
+        assert missing <= here, f'{code}: not translated: {sorted(missing - here)}'
+        assert not here - missing, f'{code}: already in the shared catalog, delete here: {sorted(here - missing)}'
     for key, row in T.items():
         assert len(row) == len(LANGS), f'"{key}" has {len(row)} translations for {len(LANGS)} languages'
         assert all(value.strip() for value in row), f'"{key}" has an empty translation'
     OUT.mkdir(parents=True, exist_ok=True)
-    for i, code in enumerate(LANGS):
-        texts = {key: full(key, row[i]) for key, row in sorted(T.items())}
-        (OUT / f'{code}.json').write_text(json.dumps(texts, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f'titles: {len(T)} titles x {len(LANGS)} languages -> {OUT}')
-
+    for code in ALL:
+        landing = json.loads((LANDING / f'{code}.json').read_text(encoding='utf-8'))
+        texts = {key: f'TrackCal — {landing[part]}' for key, part in FROM_LANDING.items()}
+        if code in LANGS:
+            texts |= {key: full(key, row[LANGS.index(code)]) for key, row in T.items()}
+        (OUT / f'{code}.json').write_text(json.dumps(dict(sorted(texts.items())), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'titles: {len(T)} titles x {len(LANGS)} languages, {len(FROM_LANDING)} from the landing page x {len(ALL)} -> {OUT}')
 
 if __name__ == '__main__':
     main()

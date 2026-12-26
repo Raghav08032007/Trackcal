@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router";
 import { LOCALES } from "@/lib/i18n/locales";
 import { setCatalogForTests } from "@/lib/i18n";
 import { routes } from "@/routes";
+import { SHELL_TEXTS } from "../scripts/localized-shells";
 
 const pages = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? pages(path.join(dir, entry.name)) : entry.name === "page.tsx" ? [path.join(dir, entry.name)] : []);
@@ -19,7 +20,7 @@ const json = (file: string) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(
 afterEach(() => { cleanup(); setCatalogForTests("en", {}); });
 
 describe("tab titles", () => {
-  it("finds the pages' titles", () => { expect(titles.length).toBeGreaterThan(60); expect(titles).toContain("TrackCal — Food & Nutrition Journal"); });
+  it("finds the pages' titles", () => { expect(titles.length).toBeGreaterThan(60); expect(titles).toContain("TrackCal — Food · Movement · Sleep · Habits"); });
 
   for (const { code } of LOCALES.filter(l => l.code !== "en")) {
     it(`every tab title is translated in ${code}`, () => {
@@ -28,6 +29,15 @@ describe("tab titles", () => {
       expect(missing, code).toEqual([]);
     });
   }
+
+  it("gives pages without their own title the page header's words, in every language", () => {
+    const fallback = SHELL_TEXTS.title.join("");
+    expect(fs.readFileSync("src/routes.tsx", "utf8")).toContain(`DEFAULT_TITLE = msg(${JSON.stringify(fallback)})`);
+    for (const { code } of LOCALES.filter(l => l.code !== "en")) {
+      const header = SHELL_TEXTS.title.map(part => (json(`src/lib/i18n/screens/landing/${code}.json`)[part] as string | undefined) ?? part).join("");
+      expect(json(`src/lib/i18n/screens/titles/${code}.json`)[fallback], code).toBe(header);
+    }
+  });
 
   it("loads a language's missing titles when a page sets its title, and keeps English as it is", async () => {
     const notFound = routes[0].children!.find(r => r.path === "*")!.element;

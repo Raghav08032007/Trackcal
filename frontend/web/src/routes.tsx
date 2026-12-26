@@ -6,7 +6,7 @@ import { Link } from "@/lib/navigation";
 import { loadScreenTexts, locale, msg, t, subscribe } from "@/lib/i18n";
 import { reportError } from "@/lib/launch";
 
-const DEFAULT_TITLE = msg("TrackCal — Food & Nutrition Journal");
+const DEFAULT_TITLE = msg("TrackCal — Food · Movement · Sleep · Habits");   // as the page header (index.html)
 type PageModule = { default: ComponentType; metadata?: { title?: string } };
 /** Tab titles the shared catalog lacks in some languages (scripts/i18n/screens/titles.py); a language with none has no file. */
 const TITLES = import.meta.glob<{ default: Record<string, string> }>("./lib/i18n/screens/titles/*.json");
