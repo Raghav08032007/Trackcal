@@ -13,7 +13,9 @@ it('exports a selected range with quoted names and normalized clock times that r
 });
 it('protects formula-like names and refuses empty, malformed or reversed exports',()=>{
   const entry={'trackcal:journal:2026-10-23':[{...meal,name:'=HYPERLINK("bad")'}]};
-  expect(parseFoodHistory(foodHistoryCsv(entry,'2026-10-23','2026-10-23'))[0].meal.name).toMatch(/^'/);
+  // In the file, a spreadsheet sees text, not a formula; back in TrackCal the name is the one it was, so it isn't added twice.
+  const csv=foodHistoryCsv(entry,'2026-10-23','2026-10-23');expect(csv).toContain(`"'=HYPERLINK(""bad"")"`);
+  const rows=parseFoodHistory(csv);expect(rows[0].meal.name).toBe('=HYPERLINK("bad")');expect(mergeFoodHistory(entry,rows).duplicates).toBe(1);
   for(const [entries,from,to] of [[{},'2026-10-23','2026-10-23'],[entry,'2026-10-24','2026-10-23'],[entry,'2026-02-30','2026-10-23'],[{'trackcal:journal:2026-10-23':[{...meal,time:'bad'}]},'2026-10-23','2026-10-23']] as const)expect(()=>foodHistoryCsv(entries,from,to)).toThrow();
 });
 it('downloads only guest workspace meals and leaves stored data unchanged',()=>{
@@ -24,3 +26,11 @@ it('downloads only guest workspace meals and leaves stored data unchanged',()=>{
   expect(screen.getByRole('status').textContent).toContain('CSV downloaded');expect(click).toHaveBeenCalledOnce();expect(localStorage.getItem('trackcal:journal:2026-10-23')).toBe(before);click.mockRestore();
 });
 
+it('reads files from other spreadsheets: European decimals, 12-hour times, and an empty file says what is wrong',()=>{
+  const eu=parseFoodHistory('date;time;name;calories;protein;carbs;fat\n2026-12-20;8:05;Idli;120,5;4,2;24;1');
+  expect(eu[0].meal).toMatchObject({name:'Idli',time:'08:05',calories:120.5,protein:4.2,carbs:24,fat:1});
+  expect(parseFoodHistory('date,time,name,calories,protein,carbs,fat\n2026-12-20,1:05 PM,Idli,120,4,24,1')[0].meal.time).toBe('13:05');
+  expect(()=>parseFoodHistory('date,time,name,calories,protein,carbs,fat\n2026-12-20,08:00,Idli,"120,5",4,24,1')).toThrow(/calories/);   // a comma file keeps commas out of numbers
+  expect(()=>parseFoodHistory('')).toThrow('Import between 1 and 5,000 meal rows.');
+  expect(()=>parseFoodHistory('date,time,name,calories,protein,carbs,fat\n2026-12-20,25:00,Idli,120,4,24,1')).toThrow(/Row 2/);
+});
