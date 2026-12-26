@@ -70,20 +70,25 @@ def compute(prefs, latest_weight=None, report_plan=None, minor=False):
     elif per_kg:
         explanation.append(tr('Protein: {per_kg} g per kg of body weight for your goal.', per_kg=per_kg))
     protein = max(protein, 40)
-    fat = round(calories * 0.28 / 9)
-    carbs = max(round((calories - protein * 4 - fat * 9) / 4), 50)
+    # A value the person set wins, and the numbers they did not set are worked out from it, so protein, carbs and fat
+    # still add up to the calories (a manual 3,000 kcal used to keep the carbs and fat of the calculated 1,450).
+    override = getattr(prefs, 'target_override', None) or {}
+    manual = [k for k in ('calories', 'protein', 'carbs', 'fat') if override.get(k)]
+    calories = override.get('calories') or calories
+    protein = override.get('protein') or protein
+    fat = override.get('fat') or round(calories * 0.28 / 9)
+    if override.get('carbs'):
+        carbs = override['carbs']
+        if not override.get('fat'): fat = max(round((calories - protein * 4 - carbs * 4) / 9), round(calories * 0.20 / 9))
+    else:
+        carbs = max(round((calories - protein * 4 - fat * 9) / 4), 50)
     targets = (report_plan or {}).get('targets', {})
     fibre = max(targets.get('fibre_g', 0), round(calories / 1000 * 14))
     sugar = min(targets.get('added_sugar_g', 999), round(calories * 0.10 / 4))
     if targets:
         explanation.append(tr('Fibre and sugar follow your health report.'))
     out = {'calories': calories, 'protein': protein, 'carbs': carbs, 'fat': fat, 'fibre': fibre, 'added_sugar_max': sugar,
-           'complete': complete, 'basis': basis, 'explanation': explanation, 'manual': []}
-    override = getattr(prefs, 'target_override', None) or {}
-    for key in ('calories', 'protein', 'carbs', 'fat'):
-        if override.get(key):
-            out[key] = override[key]
-            out['manual'].append(key)
+           'complete': complete, 'basis': basis, 'explanation': explanation, 'manual': manual}
     if out['manual']:
         explanation.append('You set ' + ', '.join(out['manual']) + ' yourself; the rest are calculated.')
     return out

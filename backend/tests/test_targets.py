@@ -55,6 +55,17 @@ def test_manual_values_win_and_are_named():
         Preferences(target_override={'calories': 300})
 
 
+@pytest.mark.parametrize('override', [{'calories': 1500}, {'calories': 3000}, {'protein': 150}, {'calories': 1600, 'carbs': 100},
+                                      {'calories': 2200, 'fat': 60}, {'carbs': 90}])
+def test_the_numbers_not_set_by_hand_are_worked_out_from_the_ones_that_were(override):
+    # A manual 3,000 kcal used to keep the carbs and fat of the calculated 1,400, so the day's macros added up to less than half.
+    t = targets.compute(prefs(target_override=override))
+    assert all(t[k] == v for k, v in override.items()) and t['manual'] == list(override)
+    assert abs(t['protein'] * 4 + t['carbs'] * 4 + t['fat'] * 9 - t['calories']) <= 0.03 * t['calories']
+    assert t['fibre'] == round(t['calories'] / 1000 * 14) and t['added_sugar_max'] == round(t['calories'] * 0.10 / 4)
+    assert targets.compute(prefs(target_override={'calories': 3000}))['carbs'] > 2 * targets.compute(prefs())['carbs']
+
+
 def test_targets_through_the_gateway():
     from tests.test_web_gateway import browser, signed_up, post
     c = browser(); signed_up(c)
