@@ -191,14 +191,16 @@ def grant_lifetime(db, user_id, order, payment_entity, now=None):
 
 
 def record_refund(db, payment, refund_id, amount, now=None, end_access=False):
-    """Money returned on a payment: stored once per refund id, with a credit note; the plan ends now if asked."""
+    """Money returned on a payment: stored once per refund id (Razorpay sends refund.created and refund.processed for each,
+    perhaps after a later refund), with a credit note for each refund; the plan ends now if asked."""
     from services import invoices
     now = now or utcnow()
-    if refund_id and payment.refund_id == refund_id: return False
+    if refund_id and (payment.refund_id == refund_id or db.query(models.Invoice).filter_by(
+            payment_id=payment.id, kind='credit_note', refund_key=refund_id[:64]).first()): return False
     payment.refunded_minor = min(payment.amount_cents, (payment.refunded_minor or 0) + int(amount))
     payment.refund_id, payment.refunded_at = refund_id, now
     payment.status = 'refunded' if payment.refunded_minor >= payment.amount_cents else 'partially_refunded'
-    invoices.credit_note(db, payment, int(amount))
+    invoices.credit_note(db, payment, int(amount), refund_id)
     if end_access and payment.subscription_id:
         row = db.query(models.Subscription).filter_by(id=payment.subscription_id).with_for_update().first()
         if row: row.status, row.lifetime, row.current_period_end, row.cancelled_at = models.SubscriptionStatus.expired, False, now, row.cancelled_at or now

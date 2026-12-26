@@ -227,6 +227,30 @@ def test_the_operator_refunds_part_of_a_payment_and_razorpays_echo_changes_nothi
     assert note['total'] == 5000 and note['taxable'] + note['cgst'] + note['sgst'] == 5000
 
 
+def test_each_partial_refund_gets_its_own_credit_note_and_late_echoes_count_once(gw):
+    # Two refunds made in Razorpay's dashboard: created A, created B, then A's late "processed". A used to be counted
+    # twice (the payment showed as fully refunded after ₹50 of ₹99) and B got no credit note.
+    _, h = account()
+    _, sub = subscribe(h, 'premium_monthly'); paid = charge(sub, 9900)
+    for event, rid, amount in [('refund.created', 'rfnd_A', 3000), ('refund.created', 'rfnd_B', 2000),
+                               ('refund.processed', 'rfnd_A', 3000), ('refund.processed', 'rfnd_B', 2000)]:
+        hook(event, {'refund': {'entity': {'id': rid, 'payment_id': paid, 'amount': amount}}})
+    [row] = client.get(f'{S}/history', headers=h).json()['payments']
+    assert (row['refunded'], row['status']) == (5000, 'partially_refunded')
+    notes = [client.get(f"{S}/invoices/{p['id']}", headers=h).json() for p in papers(h) if p['kind'] == 'credit_note']
+    assert sorted(n['total'] for n in notes) == [2000, 3000] and all(n['taxable'] + n['cgst'] + n['sgst'] == n['total'] for n in notes)
+    assert row['credit_note_id'] in {n['id'] for n in notes}
+    # The operator refunds the rest through TrackCal: a third credit note, and together they equal the invoice.
+    boss = admin()
+    done = client.post(f'{S}/admin/refund', headers=boss, json={'payment_id': row['id'], 'reason': 'goodwill'}).json()
+    assert done == {'refunded': 4900, 'currency': 'INR', 'status': 'refunded'}
+    notes = [p for p in papers(h) if p['kind'] == 'credit_note']
+    assert len(notes) == 3 and sum(client.get(f"{S}/invoices/{n['id']}", headers=h).json()['total'] for n in notes) == 9900
+    with database.SessionLocal() as db:
+        payment = db.query(models.Payment).filter_by(external_payment_id=paid).one()
+        assert invoices.credit_note(db, payment, 100, 'rfnd_extra') is None          # nothing left to credit
+
+
 def test_a_refund_made_in_razorpays_dashboard_arrives_by_webhook(gw):
     _, h = account()
     _, sub = subscribe(h, 'premium_monthly'); paid = charge(sub, 9900)

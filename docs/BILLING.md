@@ -50,8 +50,8 @@ A 7-day free trial comes with the first subscription (Premium or Premium+), once
 7. **Refunds.** *Changed your mind:* within 7 days of a payment, once per person, the person refunds it in full on the
    Premium page, and the plan ends at once. *Operator:* any payment, in full or in part, choosing whether the plan ends
    (Premium page → Operator tools, shown only to admins). Refunds made in Razorpay's dashboard arrive by webhook and are
-   recorded the same way. Each refunded payment gets one credit note (a second partial refund of the same payment is
-   recorded on the payment, but not on a second credit note: a known limit).
+   recorded the same way. Each refund gets its own credit note, so a payment refunded in parts has one per part, and
+   together they never exceed the invoice (migration 0050).
 8. **Entitlements**: `services/billing.entitlements()` is the only authority; the browser shows what the server says.
 
 No card details ever reach TrackCal.

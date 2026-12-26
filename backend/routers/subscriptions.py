@@ -93,7 +93,8 @@ def billing_history(user: models.User = Depends(get_current_active_user), db: Se
     sub = db.query(models.Subscription).filter(models.Subscription.user_id == user.id).first()
     query = db.query(models.Payment).filter((models.Payment.user_id == str(user.id)) | ((models.Payment.subscription_id == sub.id) if sub else False))
     payments = query.order_by(models.Payment.created_at.desc()).all()
-    papers = {(i.payment_id, i.kind): i for i in db.query(models.Invoice).filter(models.Invoice.payment_id.in_([p.id for p in payments])).all()} if payments else {}
+    papers = {(i.payment_id, i.kind): i for i in db.query(models.Invoice).filter(models.Invoice.payment_id.in_([p.id for p in payments]))
+              .order_by(models.Invoice.issued_at, models.Invoice.number).all()} if payments else {}   # the latest credit note when there are several
     return {"payments": [{"id": p.id, "amount_usd": p.amount_cents / 100, "amount": p.amount_cents / 100, "amount_minor": p.amount_cents, "currency": p.currency,
                           "status": p.status, "kind": p.kind, "plan": p.plan_id, "refunded": (p.refunded_minor or 0), "created_at": p.created_at.isoformat(),
                           "invoice_id": getattr(papers.get((p.id, "invoice")), "id", None), "credit_note_id": getattr(papers.get((p.id, "credit_note")), "id", None)}

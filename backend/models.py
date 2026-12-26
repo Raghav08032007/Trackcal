@@ -1074,9 +1074,9 @@ class InvoiceCounter(Base):
 
 
 class Invoice(Base):
-    """A tax invoice for a payment, or a credit note for its refund. Fixed once issued: seller and buyer are copied in."""
+    """A tax invoice for a payment, or a credit note for one of its refunds. Fixed once issued: seller and buyer are copied in."""
     __tablename__ = 'invoices'
-    __table_args__ = (UniqueConstraint('payment_id', 'kind', name='uq_invoices_payment_kind'),)
+    __table_args__ = (UniqueConstraint('payment_id', 'kind', 'refund_key', name='uq_invoices_payment_kind_refund'),)
     id = Column(CHAR(36), primary_key=True, default=_uuid)
     number = Column(String(16), nullable=False, unique=True)
     kind = Column(String(12), nullable=False)
@@ -1094,6 +1094,7 @@ class Invoice(Base):
     tax_mode = Column(String(12), nullable=False)
     seller = Column(JSON, nullable=False)
     buyer = Column(JSON, nullable=False)
+    refund_key = Column(String(64), nullable=False, default='', server_default='')   # the refund a credit note documents; '' on invoices
 
 
 class BillingEvent(Base):

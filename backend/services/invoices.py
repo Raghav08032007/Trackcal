@@ -90,17 +90,22 @@ def issue(db, payment):
     return invoice
 
 
-def credit_note(db, payment, amount):
-    """A credit note against the payment's invoice for a refund (once per payment), with the tax reversed in proportion."""
+def credit_note(db, payment, amount, refund_id=None):
+    """A credit note against the payment's invoice for one refund (once per refund id), with the tax reversed in proportion.
+    Several partial refunds get one each, and together they never exceed the invoice."""
     original = issue(db, payment)
-    if not original or db.query(models.Invoice).filter_by(payment_id=payment.id, kind='credit_note').first(): return None
-    amount = min(int(amount), original.total_minor)
+    if not original: return None
+    key = (refund_id or '')[:64]
+    notes = db.query(models.Invoice).filter_by(payment_id=payment.id, kind='credit_note').all()
+    if any(n.refund_key == key for n in notes): return None
+    amount = min(int(amount), original.total_minor - sum(n.total_minor for n in notes))
+    if amount <= 0: return None
     if original.tax_mode in ('intra', 'inter'): taxable, cgst, sgst, igst = split(amount, original.tax_mode)
     else: taxable, cgst, sgst, igst = amount, 0, 0, 0
     note = models.Invoice(number=next_number(db, 'TCN', utcnow()), kind='credit_note', user_id=original.user_id, payment_id=payment.id, original_id=original.id,
                           issued_at=utcnow(), description='Refund: ' + original.description, currency=original.currency, total_minor=amount,
                           taxable_minor=taxable, cgst_minor=cgst, sgst_minor=sgst, igst_minor=igst, tax_mode=original.tax_mode,
-                          seller=original.seller, buyer=original.buyer)
+                          seller=original.seller, buyer=original.buyer, refund_key=key)
     db.add(note); db.flush()
     return note
 
