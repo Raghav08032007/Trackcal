@@ -13,7 +13,11 @@ import { detectLocale, locale, number, setCatalogForTests, setLocale, t } from "
 // time they join the catalog the same way. scripts/i18n/screens/*.py check that each file's texts are the ones its screen shows.
 const screenTexts = (code: string) => Object.assign({}, ...fs.readdirSync("src/lib/i18n/screens").map(dir => `src/lib/i18n/screens/${dir}/${code}.json`)
   .filter(file => fs.existsSync(file)).map(file => JSON.parse(fs.readFileSync(file, "utf8")))) as Record<string, string>;
-const catalog = (code: string) => ({ ...screenTexts(code), ...JSON.parse(fs.readFileSync(`src/lib/i18n/messages/${code}.json`, "utf8")) }) as Record<string, string | Record<string, string>>;
+const read = new Map<string, Record<string, string | Record<string, string>>>();   // each language is read from disk once
+const catalog = (code: string) => {
+  if (!read.has(code)) read.set(code, { ...screenTexts(code), ...JSON.parse(fs.readFileSync(`src/lib/i18n/messages/${code}.json`, "utf8")) });
+  return { ...read.get(code)! };   // a copy, so one test cannot change what the next one reads
+};
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 const keys = [...new Set([...TRANSLATED_FILES.flatMap(f => keysOf(f, fs.readFileSync(f, "utf8"))), ...RUNTIME_KEYS])];
 
