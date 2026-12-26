@@ -1,8 +1,10 @@
 {
  "Beige": "बेज",
  "Brown": "तपकिरी",
+ "Charcoal": "गडद राखाडी",
  "Grey": "राखाडी",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "तुम्ही स्पष्ट दिसला नाहीत. कॅमेऱ्याकडे पाहत, चांगल्या प्रकाशातील फोटो वापरून पाहा, किंवा रंग स्वतः निवडा.",
+ "Light grey": "फिकट राखाडी",
  "Maroon": "मरून",
  "Navy": "नेव्ही",
  "Picked from your photo: {parts}. The photo was not kept.": "तुमच्या फोटोतून निवडले: {parts}. फोटो ठेवलेला नाही.",

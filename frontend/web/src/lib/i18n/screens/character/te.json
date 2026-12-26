@@ -1,8 +1,10 @@
 {
  "Beige": "లేత గోధుమ",
  "Brown": "గోధుమ",
+ "Charcoal": "ముదురు బూడిద",
  "Grey": "బూడిద",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "మిమ్మల్ని స్పష్టంగా గుర్తించలేకపోయాను. కెమెరా వైపు చూస్తూ మంచి వెలుతురులో తీసిన ఫోటో ప్రయత్నించండి, లేదా రంగులను మీరే ఎంచుకోండి.",
+ "Light grey": "లేత బూడిద",
  "Maroon": "మెరూన్",
  "Navy": "నేవీ",
  "Picked from your photo: {parts}. The photo was not kept.": "మీ ఫోటో నుండి ఎంచుకున్నవి: {parts}. ఫోటోను ఉంచలేదు.",

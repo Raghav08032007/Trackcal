@@ -1,8 +1,10 @@
 {
  "Beige": "بيج",
  "Brown": "بني",
+ "Charcoal": "رمادي فحمي",
  "Grey": "رمادي",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "لم أتمكن من رؤيتك بوضوح. جرّب صورة جيدة الإضاءة وأنت تنظر إلى الكاميرا، أو اختر الألوان بنفسك.",
+ "Light grey": "رمادي فاتح",
  "Maroon": "عنابي",
  "Navy": "كحلي",
  "Picked from your photo: {parts}. The photo was not kept.": "اختير من صورتك: {parts}. لم يتم الاحتفاظ بالصورة.",

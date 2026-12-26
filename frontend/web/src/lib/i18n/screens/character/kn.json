@@ -1,8 +1,10 @@
 {
  "Beige": "ತಿಳಿ ಕಂದು",
  "Brown": "ಕಂದು",
+ "Charcoal": "ಗಾಢ ಬೂದು",
  "Grey": "ಬೂದು",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "ನಿಮ್ಮನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಗುರುತಿಸಲಾಗಲಿಲ್ಲ. ಕ್ಯಾಮೆರಾದತ್ತ ಮುಖ ಮಾಡಿದ, ಉತ್ತಮ ಬೆಳಕಿನ ಫೋಟೋ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬಣ್ಣಗಳನ್ನು ನೀವೇ ಆರಿಸಿ.",
+ "Light grey": "ತಿಳಿ ಬೂದು",
  "Maroon": "ಮರೂನ್",
  "Navy": "ನೇವಿ",
  "Picked from your photo: {parts}. The photo was not kept.": "ನಿಮ್ಮ ಫೋಟೋದಿಂದ ಆರಿಸಲಾಗಿದೆ: {parts}. ಫೋಟೋವನ್ನು ಇಟ್ಟುಕೊಂಡಿಲ್ಲ.",

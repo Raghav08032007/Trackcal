@@ -1,8 +1,10 @@
 {
  "Beige": "வெளிர் பழுப்பு",
  "Brown": "பழுப்பு",
+ "Charcoal": "அடர் சாம்பல்",
  "Grey": "சாம்பல்",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "உங்களைத் தெளிவாகக் கண்டறிய முடியவில்லை. கேமராவை நோக்கிய, நல்ல வெளிச்சத்தில் எடுத்த புகைப்படத்தை முயற்சிக்கவும், அல்லது நிறங்களை நீங்களே தேர்ந்தெடுக்கவும்.",
+ "Light grey": "வெளிர் சாம்பல்",
  "Maroon": "மரூன்",
  "Navy": "கடற்படை நீலம்",
  "Picked from your photo: {parts}. The photo was not kept.": "உங்கள் புகைப்படத்திலிருந்து தேர்ந்தெடுத்தவை: {parts}. புகைப்படம் வைத்துக்கொள்ளப்படவில்லை.",

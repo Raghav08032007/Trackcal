@@ -1,8 +1,10 @@
 {
  "Beige": "বেইজ",
  "Brown": "বাদামি",
+ "Charcoal": "গাঢ় ধূসর",
  "Grey": "ধূসর",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "আপনাকে স্পষ্ট দেখতে পাইনি। ক্যামেরার দিকে মুখ করে ভালো আলোয় তোলা ছবি দিন, অথবা নিজেই রং বেছে নিন।",
+ "Light grey": "হালকা ধূসর",
  "Maroon": "মেরুন",
  "Navy": "নেভি",
  "Picked from your photo: {parts}. The photo was not kept.": "আপনার ছবি থেকে বেছে নেওয়া হয়েছে: {parts}। ছবিটি রাখা হয়নি।",

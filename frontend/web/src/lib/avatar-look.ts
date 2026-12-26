@@ -15,7 +15,7 @@ type Swatch={color:string;level:number;name:string};
  *  brighter sets as you level up, gold for the most consistent. */
 export const OUTFIT:Swatch[]=[
  {color:'#3a1ed8',level:1,name:msg("Violet")},{color:'#111827',level:1,name:msg("Black")},{color:'#f4f4f5',level:1,name:msg("White")},{color:'#2563eb',level:1,name:msg("Blue")},
- {color:'#1f2f5c',level:1,name:msg("Navy")},{color:'#6b7280',level:1,name:msg("Grey")},{color:'#d6c6a5',level:1,name:msg("Beige")},{color:'#6b4423',level:1,name:msg("Brown")},{color:'#7a1f2b',level:1,name:msg("Maroon")},
+ {color:'#1f2f5c',level:1,name:msg("Navy")},{color:'#374151',level:1,name:msg("Charcoal")},{color:'#6b7280',level:1,name:msg("Grey")},{color:'#b4b8bf',level:1,name:msg("Light grey")},{color:'#d6c6a5',level:1,name:msg("Beige")},{color:'#6b4423',level:1,name:msg("Brown")},{color:'#7a1f2b',level:1,name:msg("Maroon")},
  {color:'#dc2626',level:2,name:msg("Red")},{color:'#16a34a',level:2,name:msg("Green")},{color:'#0d9488',level:3,name:msg("Teal")},{color:'#db2777',level:3,name:msg("Pink")},
  {color:'#f97316',level:4,name:msg("Orange")},{color:'#a3e635',level:5,name:msg("Lime")},{color:'#22d3ee',level:6,name:msg("Ice blue")},{color:'#d4a017',level:8,name:msg("Gold")}];
 export const ACCESSORIES:{id:Accessory;level:number;name:string}[]=[{id:'none',level:1,name:msg("None")},{id:'headband',level:2,name:msg("Headband")},
@@ -50,8 +50,11 @@ export const unlocksAt=(level:number)=>[...OUTFIT.filter(o=>o.level===level).map
 export function useAvatarLook():AvatarLook|null{return useSyncExternalStore(f=>{listeners.add(f);return()=>listeners.delete(f);},read,()=>null);}
 
 /** The swatch closest to a sampled colour (by perceived difference), so a photo only ever picks from these. */
+/** A colour in CIE L*a*b*, where distance follows how different two colours look. */
+export function lab(c:[number,number,number]):[number,number,number]{const [r,g,b]=c.map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92;});const x=(r*.4124+g*.3576+b*.1805)/.9505,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.089;const f=(t:number)=>t>.008856?Math.cbrt(t):7.787*t+16/116;return [116*f(y)-16,500*(f(x)-f(y)),200*(f(y)-f(z))];}
+/** How different two colours look (CIE76: about 2 is just noticeable, 10 plainly different). */
+export const contrast=(a:[number,number,number],b:[number,number,number])=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);};
 export function nearest(rgb:[number,number,number],swatches:string[]){
- const lab=(c:[number,number,number])=>{const [r,g,b]=c.map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92;});const x=(r*.4124+g*.3576+b*.1805)/.9505,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.089;const f=(t:number)=>t>.008856?Math.cbrt(t):7.787*t+16/116;return [116*f(y)-16,500*(f(x)-f(y)),200*(f(y)-f(z))];};
  const hex=(h:string):[number,number,number]=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)) as [number,number,number];
  const a=lab(rgb);let best=swatches[0],d=Infinity;for(const s of swatches){const b=lab(hex(s)),e=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(e<d){d=e;best=s;}}return best;
 }

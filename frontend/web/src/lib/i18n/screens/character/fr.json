@@ -1,8 +1,10 @@
 {
  "Beige": "Beige",
  "Brown": "Marron",
+ "Charcoal": "Anthracite",
  "Grey": "Gris",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "Je n'ai pas pu bien vous voir. Essayez une photo bien éclairée, face à l'appareil, ou choisissez les couleurs vous-même.",
+ "Light grey": "Gris clair",
  "Maroon": "Bordeaux",
  "Navy": "Bleu marine",
  "Picked from your photo: {parts}. The photo was not kept.": "Repris de votre photo : {parts}. La photo n'a pas été conservée.",

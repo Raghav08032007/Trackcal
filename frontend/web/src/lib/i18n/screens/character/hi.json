@@ -1,8 +1,10 @@
 {
  "Beige": "बेज",
  "Brown": "भूरा",
+ "Charcoal": "गहरा स्लेटी",
  "Grey": "स्लेटी",
  "I couldn't find you clearly. Try a well-lit photo facing the camera, or pick the colours yourself.": "मैं आपको साफ़ नहीं देख पाया। कैमरे की ओर मुँह करके अच्छी रोशनी वाली फ़ोटो आज़माएँ, या रंग खुद चुनें।",
+ "Light grey": "हल्का स्लेटी",
  "Maroon": "मैरून",
  "Navy": "नेवी",
  "Picked from your photo: {parts}. The photo was not kept.": "आपकी फ़ोटो से चुना गया: {parts}। फ़ोटो रखी नहीं गई।",
