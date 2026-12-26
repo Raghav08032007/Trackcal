@@ -3,11 +3,29 @@ import { useEffect, type ComponentType } from "react";
 import { createBrowserRouter, isRouteErrorResponse, matchPath, useRouteError, type RouteObject } from "react-router";
 import { RootLayout } from "@/app/root-layout";
 import { Link } from "@/lib/navigation";
-import { msg, t, subscribe } from "@/lib/i18n";
+import { loadScreenTexts, locale, msg, t, subscribe } from "@/lib/i18n";
 import { reportError } from "@/lib/launch";
 
 const DEFAULT_TITLE = msg("TrackCal — Food & Nutrition Journal");
 type PageModule = { default: ComponentType; metadata?: { title?: string } };
+/** Tab titles the shared catalog lacks in some languages (scripts/i18n/screens/titles.py); a language with none has no file. */
+const TITLES = import.meta.glob<{ default: Record<string, string> }>("./lib/i18n/screens/titles/*.json");
+const titlesAsked = new Set<string>();
+let shownTitle: string | null = null;   // the open page's title, before translation
+/** Puts the open page's title in the tab, in the current language, and fetches that language's missing titles once. */
+function showTitle() {
+  if (shownTitle) document.title = t(shownTitle);
+  const code = locale();
+  if (titlesAsked.has(code)) return;
+  titlesAsked.add(code);   // the redraw their arrival causes calls this again, which stops here
+  loadScreenTexts(TITLES, code).catch(() => { titlesAsked.delete(code); /* offline: English until the next language change */ });
+}
+// One listener for the whole app, not one per page: a page's own effects can be torn down while it stays on screen (a
+// suspended part of the tree), and the title must still follow a language change or the titles arriving.
+if (typeof document !== "undefined") subscribe(showTitle);
+function useTabTitle(title: string) {
+  useEffect(() => { shownTitle = title; showTitle(); }, [title]);
+}
 
 const pages: Record<string, () => Promise<PageModule>> = {
   "/": () => import("@/app/page"),
@@ -123,7 +141,7 @@ if (import.meta.env.PROD && typeof location !== "undefined") pageFor(location.pa
 /** A page whose tab title follows its `metadata` (and the language). */
 function titled(module: PageModule): ComponentType {
   const Page = module.default, title = module.metadata?.title || DEFAULT_TITLE;
-  return function TitledPage() { useEffect(() => { const show = () => { document.title = t(title); }; show(); return subscribe(show); }, []); return <Page />; };
+  return function TitledPage() { useTabTitle(title); return <Page />; };
 }
 
 const RELOADED = "trackcal:chunk-reload";
@@ -136,7 +154,7 @@ async function loadPage(load: () => Promise<PageModule>): Promise<ComponentType>
 }
 
 function NotFound() {
-  useEffect(() => { const show = () => { document.title = t("TrackCal — Page not found"); }; show(); return subscribe(show); }, []);
+  useTabTitle(msg("TrackCal — Page not found"));
   return <main className="account-page"><section className="account-card"><h1>{t("Page not found")}</h1><p>{t("This address does not match a TrackCal page.")}</p><p><Link href="/">{t("Go to the workspace →")}</Link></p></section></main>;
 }
 
