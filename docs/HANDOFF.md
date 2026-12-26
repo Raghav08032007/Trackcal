@@ -35,6 +35,15 @@ Read this first in a new session, then `docs/LANGUAGES.md`, `docs/RELEASE_CHECKL
   When changing `photo-look.ts`, also try it on real photos and altered copies (smaller, darker, tilted, mirrored, JPEG),
   kept out of the repo.
 - CSV import reads its own exports unchanged and European, 12-hour and tab files (`src/lib/food-history.ts`).
+- Checked with sample files and histories (26 December), and fixed:
+  - Glucose import (`backend/services/cgm_import.py`) refused every real LibreView mg/dL export (its Ketone mmol/L
+    column made the file look mmol/L) and dropped Dexcom "Low"/"High" in mmol/L files. Tests now use the full column
+    lists. Still open: a one-day export whose dates all have day numbers of 12 or less is read day-first.
+  - Cycle (`backend/services/cycle.py`): a late period predicted a new fertile window and said "Follicular" or
+    "Fertile window"; now it stays luteal with no window until the next period is logged.
+  - Targets (`backend/services/targets.py`): numbers not set by hand now follow the ones that were (a manual 3,000 kcal
+    kept the carbs and fat of 1,450). Still open: "You set calories yourself; the rest are calculated." is English
+    only and names fields in English; translating it means rebuilding `backend/i18n/messages`.
 - A sweep of all 91 pages against the production build (guest and signed in, every feature on) found no policy, script
   or request errors.
 
