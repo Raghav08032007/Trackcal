@@ -25,8 +25,16 @@ Read this first in a new session, then `docs/LANGUAGES.md`, `docs/RELEASE_CHECKL
 - "Make the coach from my photo" (`src/lib/photo-look.ts`): skin and hair from the face and, in a photo from head to toe,
   top, bottoms and shoes. Read on the device and discarded.
 - Fixed: the security policy blocked the 3D coach's textures in production, so its face rendered white
-  (`connect-src` now allows `blob:`). Still to do: skin on the textured model looks lighter than the chosen swatch; the
-  adjustment is in `src/components/avatar-3d.tsx` (`multiplyScalar` in `applyLook`).
+  (`connect-src` now allows `blob:`).
+- Still to do, measured (26 December): the 3D character's skin doesn't follow the swatch. Rendered with swatches 1 (fairest)
+  to 8, the photo reader saw 3 2 2 1 3 1 3 1 on the committed code: every tone looks light. The uncommitted
+  `src/components/avatar-3d.tsx` gives 6 5 7 6 8 7 8 8: right direction, 4-5 steps too dark at the fair end and the
+  darkest three alike. Aim for 1-8 in order (`applyLook` and the skin material set-up).
+- Photo reading is measured: `tests/photo-look-accuracy.test.ts` reads 16 renders of our own character with known colours
+  (`tests/fixtures/photo-look`, rebuilt by `generate.mjs` there) and must stay at 85% or better (57 of 64 now).
+  When changing `photo-look.ts`, also try it on real photos and altered copies (smaller, darker, tilted, mirrored, JPEG),
+  kept out of the repo.
+- CSV import reads its own exports unchanged and European, 12-hour and tab files (`src/lib/food-history.ts`).
 - A sweep of all 91 pages against the production build (guest and signed in, every feature on) found no policy, script
   or request errors.
 
