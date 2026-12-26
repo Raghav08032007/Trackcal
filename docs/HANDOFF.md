@@ -20,7 +20,8 @@ Read this first in a new session, then `docs/LANGUAGES.md`, `docs/RELEASE_CHECKL
   (`scripts/localized-shells.ts`, served by `frontend/web/Caddyfile`); the sitemap lists every public page per language.
 - Per-screen text files: a screen whose texts can't go in the shared catalog keeps them in
   `src/lib/i18n/screens/<screen>/<code>.json`, written by `scripts/i18n/screens/<screen>.py` and loaded with
-  `loadScreenTexts()`. Used by the landing page and the character studio.
+  `loadScreenTexts()`. Used by the landing page, the character studio and the tab titles (`titles`: the 31 titles the
+  shared catalog lacks in kn, ml, gu, pa, fr, de and ur; delete a row there once the shared catalog has it, the script says which).
 - "Make the coach from my photo" (`src/lib/photo-look.ts`): skin and hair from the face and, in a photo from head to toe,
   top, bottoms and shoes. Read on the device and discarded.
 - Fixed: the security policy blocked the 3D coach's textures in production, so its face rendered white
