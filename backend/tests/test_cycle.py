@@ -160,6 +160,14 @@ def test_a_late_period_rolls_the_forecast_forward_and_the_page_says_how_late():
     page = client.get(C, headers=h).json()
     assert page['forecast']['late_by'] >= 10
     assert date.fromisoformat(page['forecast']['next_start']) >= TODAY
+    # The cycle is still open: no new ovulation or fertile window is predicted before the next period, on the page or the calendar.
+    assert page['phase'] == 'luteal' and page['forecast']['ovulation'] is None and page['forecast']['fertile'] is None
+    assert page['upcoming'][0]['fertile'] is None and page['upcoming'][1]['fertile'] is not None
+    assert c.partner_view(page, ['fertile', 'phase'], None) == {'fertile': None, 'phase': 'luteal', 'cycle_day': page['cycle_day']}
+    # Once the period comes, predictions start again.
+    log(h, TODAY, flow='medium')
+    page = client.get(C, headers=h).json()
+    assert page['forecast']['late_by'] == 0 and page['phase'] == 'menstrual' and page['forecast']['fertile'] is not None
 
 
 # ── Modes and notices ───────────────────────────────────────────────────────────────────────────────────────────────

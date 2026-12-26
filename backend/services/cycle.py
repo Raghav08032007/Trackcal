@@ -22,6 +22,9 @@ Predictions (see docs/CYCLE-ACCURACY.md):
 - Ovulation is estimated 14 days before the next start, or the person's own luteal length when positive ovulation (LH)
   tests were logged in at least two cycles. Fertile days: five days before ovulation to one day after. Not shown with
   hormonal contraception (there is no ovulation to predict), and never presented as contraception.
+- A late period (no bleeding logged by the end of the expected range) keeps the cycle open: the phase stays luteal and no
+  new ovulation or fertile window is predicted until the next period is logged, since that cycle has not begun. The next
+  start rolls forward so the calendar still shows when to expect it.
 
 Nothing here diagnoses. Notices ask the person to see a doctor for: cycles repeatedly under 21 or over 35 days, no period
 for 90 days (when not pregnant), very heavy bleeding several days running, bleeding after 12 months without periods, and
@@ -221,6 +224,7 @@ class Forecast:
     fertile: tuple[date, date] | None
     luteal: int
     luteal_learned: bool
+    late: bool = False          # the expected range has passed with no period logged
 
 
 def forecast(starts: list[date], typical: int, today: date, logged: dict[date, dict] | None = None, fertile: bool = True) -> Forecast:
@@ -232,10 +236,10 @@ def forecast(starts: list[date], typical: int, today: date, logged: dict[date, d
     variation = statistics.pstdev(recent) if len(recent) >= 3 else None
     regular = None if variation is None else variation <= 3
     spread = 2 if regular in (None, True) else min(7, max(3, round(variation)))
-    nxt = None
+    nxt, late = None, False
     if starts:
         nxt = starts[-1] + timedelta(days=round(length))
-        while nxt + timedelta(days=spread) < today: nxt += timedelta(days=round(length))   # a late period rolls forward
+        while nxt + timedelta(days=spread) < today: nxt, late = nxt + timedelta(days=round(length)), True   # a late period rolls forward
     luteal, learned = LUTEAL, False
     if logged and starts:
         seen = []
@@ -243,10 +247,10 @@ def forecast(starts: list[date], typical: int, today: date, logged: dict[date, d
             lh = [d for d in sorted(logged) if a <= d < b and logged[d].get('lh') == 'positive']
             if lh and 8 <= (b - lh[0]).days - 1 <= 18: seen.append((b - lh[0]).days - 1)
         if len(seen) >= 2: luteal, learned = round(statistics.median(seen)), True
-    ov = nxt - timedelta(days=luteal) if nxt and fertile else None
+    ov = nxt - timedelta(days=luteal) if nxt and fertile and not late else None   # late: the next cycle has not begun
     if ov and starts and ov <= starts[-1]: ov = None
     return Forecast(nxt, spread, round(length, 1), regular, None if variation is None else round(variation, 1), len(lengths),
-                    ov, (ov - timedelta(days=5), ov + timedelta(days=1)) if ov else None, luteal, learned)
+                    ov, (ov - timedelta(days=5), ov + timedelta(days=1)) if ov else None, luteal, learned, late)
 
 
 def phase_of(today: date, starts: list[date], f: Forecast, logged: dict) -> tuple[str | None, int | None]:
@@ -255,6 +259,7 @@ def phase_of(today: date, starts: list[date], f: Forecast, logged: dict) -> tupl
     day = (today - starts[-1]).days + 1
     lengths = period_lengths(logged, starts[-1:])
     if day <= lengths[0] or logged.get(today, {}).get('flow') in BLEEDING: return 'menstrual', day
+    if f.late: return 'luteal', day   # still waiting for the period that ends this cycle
     if f.fertile and f.fertile[0] <= today <= f.fertile[1]: return 'fertile', day
     if f.ovulation and today > f.ovulation: return 'luteal', day
     if f.next_start and today >= f.next_start - timedelta(days=f.luteal): return 'luteal', day
@@ -330,7 +335,7 @@ def overview(db, user, today: date) -> dict:
     if f.next_start and s['mode'] in ('cycle', 'perimenopause'):
         for k in range(3):
             st = f.next_start + timedelta(days=round(f.length) * k)
-            ov = st - timedelta(days=f.luteal) if fertile_ok else None
+            ov = st - timedelta(days=f.luteal) if fertile_ok and not (f.late and k == 0) else None   # late: that cycle hasn't begun
             upcoming.append({'start': st.isoformat(), 'ovulation': ov.isoformat() if ov else None,
                              'fertile': [(ov - timedelta(days=5)).isoformat(), (ov + timedelta(days=1)).isoformat()] if ov else None})
     count = {}
